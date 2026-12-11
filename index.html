@@ -229,6 +229,10 @@ body.dropping .dropzone, .dropzone:hover{ border-color:var(--rot); }
 #rectList{ display:flex; flex-wrap:wrap; gap:6px; }
 #rectList .chip{ max-width:100%; white-space:nowrap; }
 .helplink{ text-align:center; margin:22px 0 110px; }
+.collintro{ white-space:pre-line; margin:0 0 16px; color:var(--ink2); }
+.chap{ margin:0 0 22px; }
+.chap .results{ margin:6px 0 0; }
+.collbar{ margin-top:10px; }
 .helplink span{ color:var(--ink2); }
 .helplink button{ border:0; background:none; color:var(--ink2); text-decoration:underline; font:inherit; font-size:14px; padding:8px; }
 .help{ padding-bottom:60px; max-width:720px; }
@@ -1005,6 +1009,7 @@ async function seedIfNew(){
   for(const [i,s] of SEEDS.entries()){ const r={...blankRecipe(), ...s, by:'', via:'', createdAt:now-i*1000, source:{name:'Beispielrezept',author:'',page:'',url:''}}; Object.assign(r, flattenGroups({ing:r.ingGroups, steps:r.stepGroups})); await persist(r); }
 }
 async function initStore(){
+  loadColls();
   try{
     recipes = await idbAll();
     for(const r of recipes){ if(migrateRecipe(r)) await idbTx(s=>s.put(r)); }
@@ -1026,6 +1031,66 @@ async function removeRecipe(id){
   recipes = recipes.filter(r=>r.id!==id);
   try{ await idbTx(s=>s.delete(id)); }catch(e){}
 }
+/* ===================== Sammlungen: Datenmodell (localStorage rkCollections) ===================== */
+const COLL_KEY='rkCollections';
+const LAB = (()=>{ try{ const q=new URLSearchParams(location.search); if(q.has('sammlung')) localStorage.setItem('rkLab', q.get('sammlung')==='aus'?'0':'1'); return localStorage.getItem('rkLab')==='1'; }catch(e){ return false; } })();
+let colls=[];
+function normColl(c){ return {...c, id:c.id, title:String(c.title||''), author:c.author||'', intro:c.intro||'', book:(c.book&&typeof c.book==='object')?c.book:null,
+  chapters:(Array.isArray(c.chapters)?c.chapters:[]).filter(h=>h&&h.id).map(h=>({...h, id:h.id, title:h.title||'', text:h.text||''})),
+  via:c.via||'', createdAt:c.createdAt||Date.now(), updatedAt:c.updatedAt||c.createdAt||Date.now()}; }
+function loadColls(){ try{ const a=JSON.parse(localStorage.getItem(COLL_KEY)||'[]'); colls=(Array.isArray(a)?a:[]).filter(c=>c&&c.id&&c.title).map(normColl); }catch(e){ colls=[]; } }
+function saveColls(){ try{ localStorage.setItem(COLL_KEY, JSON.stringify(colls)); }catch(e){ toast('Sammlung konnte nicht gespeichert werden'); } }
+const getColl = id => colls.find(c=>c.id===id);
+const blankColl = () => normColl({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), title:''});
+const newChapId = () => 'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function memberships(r){ return (Array.isArray(r.memberships)?r.memberships:[]).filter(m=>m&&getColl(m.c)); }
+function chapterOf(c,id){ return c.chapters.find(h=>h.id===id)||null; }
+function collRecipes(id){
+  const c=getColl(id); if(!c) return [];
+  const idx=h=>{ const i=c.chapters.findIndex(x=>x.id===h); return i<0?999:i; };
+  return recipes.map(r=>({r, m:(Array.isArray(r.memberships)?r.memberships:[]).find(m=>m&&m.c===id)})).filter(x=>x.m)
+    .sort((a,b)=> idx(a.m.ch)-idx(b.m.ch) || (a.m.no||0)-(b.m.no||0) || (a.r.title||'').localeCompare(b.r.title||'','de'));
+}
+function memLine(r){ const m=memberships(r)[0]; if(!m) return ''; const c=getColl(m.c), h=chapterOf(c,m.ch); return 'Aus: '+[c.title,h&&h.title].filter(Boolean).join(', '); }
+function collsFor(items, only){ const ids=new Set(); items.forEach(r=>(r.memberships||[]).forEach(m=>{ if(m&&getColl(m.c)&&(!only||m.c===only)) ids.add(m.c); })); return colls.filter(c=>ids.has(c.id)).map(c=>({...c})); }
+function mergeColls(list, from, update){
+  let n=0;
+  for(const raw of (Array.isArray(list)?list:[])){
+    if(!raw||typeof raw!=='object'||!raw.id||!raw.title) continue;
+    const c=normColl(raw), ex=getColl(c.id);
+    if(!ex){ if(from) c.via=from; colls.push(c); n++; }
+    else if(update && (c.updatedAt||0)>(ex.updatedAt||0)){ if(from) c.via=from; colls[colls.indexOf(ex)]=c; n++; }
+  }
+  if(n) saveColls();
+  return n;
+}
+/* schema.org (JSON-LD), zusätzlich zum eigenen Format */
+const isoDur = m => { if(m==null||isNaN(m)) return undefined; const h=Math.floor(m/60), mm=m%60; return 'PT'+(h?h+'H':'')+((mm||!h)?mm+'M':''); };
+function recipeLD(r){
+  const src=r.source||{}, G=getGroups(r);
+  const ing=[]; G.ing.forEach(g=>plainIngLines(g.text).forEach(x=>{ if(!x.h) ing.push([x.a,x.n].filter(Boolean).join(' ')); }));
+  const stepsOf=g=>parseStepsText(g.text).filter(s=>!s.h).map(s=>({'@type':'HowToStep', text:s.t}));
+  const sections = G.steps.length>1 || G.steps.some(g=>g.t);
+  const instr = sections ? G.steps.map(g=>({'@type':'HowToSection', name:g.t||undefined, itemListElement:stepsOf(g)})) : G.steps.flatMap(stepsOf);
+  const t=totalMin(r);
+  const parts=memberships(r).map(m=>{ const c=getColl(m.c); return collLD(c, false); });
+  return { '@type':'Recipe', '@id':'urn:rezeptkasten:recipe:'+r.id, name:r.title, description:r.intro||undefined, inLanguage:'de',
+    author:(src.author||r.by)?{'@type':'Person', name:src.author||r.by}:undefined,
+    isBasedOn:(src.name||src.url)?{'@type':'CreativeWork', name:src.name||undefined, url:src.url||undefined}:undefined,
+    recipeYield:r.servings?`${r.servings} ${r.servingsUnit||'Portionen'}`:undefined,
+    prepTime:isoDur(r.prep), cookTime:isoDur(r.cook), totalTime:isoDur(t),
+    recipeCategory:(r.courses||[]).length?r.courses:undefined, keywords:(r.tags||[]).length?r.tags.join(', '):undefined,
+    recipeIngredient:ing, recipeInstructions:instr, isPartOf:parts.length?parts:undefined,
+    dateCreated:r.createdAt?new Date(r.createdAt).toISOString():undefined };
+}
+function collLD(c, full){
+  const b=c.book&&c.book.title;
+  return { '@type':b?'Book':'CreativeWork', '@id':'urn:rezeptkasten:collection:'+c.id, name:b?c.book.title:c.title,
+    alternateName:b?c.title:undefined, author:(b&&c.book.author)?{'@type':'Person',name:c.book.author}:(c.author?{'@type':'Person',name:c.author}:undefined),
+    description:full&&c.intro?c.intro:undefined, isbn:(b&&c.book.isbn)||undefined };
+}
+const ldScript = nodes => `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':nodes}).replace(/</g,'\\u003c')}<\/script>`;
+
 function onDataChanged(){
   if(route.v==='list'){ renderFilters(); renderResults(); updateCount(); }
   else if(route.v==='detail'){ if(!getR(route.id)) go({v:'list'}); else renderDetail(true); }
@@ -1131,6 +1196,9 @@ function render(){
   else if(route.v==='detail') renderDetail();
   else if(route.v==='help') renderHelp();
   else if(route.v==='info') renderInfo();
+  else if(route.v==='colls') renderColls();
+  else if(route.v==='coll') renderColl();
+  else if(route.v==='collEdit') renderCollEdit();
   else renderEditor();
 }
 
@@ -1239,11 +1307,102 @@ function renderInfo(){
   </div>`;
 }
 
+/* ===================== Sammlungen: Oberfläche (nur mit Schalter LAB) ===================== */
+let cdraft=null;
+const collTabs = on => `<div class="quiet collbar"><span class="seg"><button class="${on==='r'?'on':''}" data-act="tabrez">Rezepte</button><button class="${on==='c'?'on':''}" data-act="colls">Sammlungen</button></span></div>`;
+const collSub = c => [(c.book&&c.book.title)||'', (c.book&&c.book.author)||c.author||''].filter(Boolean).join(' · ');
+function collCover(c){ const f=collRecipes(c.id)[0]; return f ? cover(f.r) : `<div style="display:grid;place-items:center;height:100%;color:var(--ink2)"><span style="width:34px;height:34px;display:block">${ICON.folder}</span></div>`; }
+const collCard = r => `<li class="rcard" data-act="open" data-id="${r.id}"><div class="cov">${cover(r)}</div><div><h3>${esc(r.title||'Ohne Titel')}</h3><div class="meta">${(r.courses||[]).slice(0,2).map(esc).join(', ')}</div></div></li>`;
+function renderColls(){
+  app.innerHTML = `<div class="wrap"><div class="masthead"><h1>Sammlungen</h1></div>${collTabs('c')}
+  <ul class="results">${colls.length ? colls.map(c=>{ const n=collRecipes(c.id).length; return `<li class="rcard" data-act="opencoll" data-id="${c.id}"><div class="cov">${collCover(c)}</div><div><h3>${esc(c.title)}</h3><div class="meta"><span class="mono">${n} ${n===1?'Rezept':'Rezepte'}</span>${collSub(c)?`<span>${esc(collSub(c))}</span>`:''}</div></div></li>`; }).join('')
+    : `<li class="empty"><h2>Noch keine Sammlung.</h2><p>Fasse Rezepte zu einem Thema oder einem Buch zusammen, zum Beispiel „Weihnachten 2026“.</p></li>`}</ul></div>
+  <button class="fab" data-act="newcoll">${ICON.plus}Neue Sammlung</button>`;
+}
+function renderColl(){
+  const c=getColl(route.id); if(!c){ go({v:'colls'}); return; }
+  const rows=collRecipes(c.id);
+  const rest=rows.filter(x=>!c.chapters.some(h=>h.id===x.m.ch));
+  const list=a=>`<ul class="results">${a.map(x=>collCard(x.r)).join('')}</ul>`;
+  app.innerHTML = `<div class="bar"><div class="wrap">
+    <button class="iconbtn backbtn" data-act="colls">${ICON.back}Sammlungen</button><span class="grow"></span>
+    <button class="iconbtn" data-act="editcoll" aria-label="Bearbeiten">${ICON.edit}</button>
+    <button class="iconbtn" data-act="collshare" aria-label="Teilen">${ICON.share}</button></div></div>
+  <div class="wrap"><h1 class="dtitle">${esc(c.title)}</h1>
+    ${(collSub(c)||c.author||c.via)?`<p class="byline">${esc([collSub(c), c.via?'geteilt von '+c.via:(c.book&&c.book.title&&c.author?'zusammengestellt von '+c.author:'')].filter(Boolean).join(' · '))}</p>`:''}
+    ${c.intro?`<p class="collintro">${esc(c.intro)}</p>`:''}
+    ${c.chapters.map(h=>{ const a=rows.filter(x=>x.m.ch===h.id); return `<section class="chap"><h2 class="sechead">${esc(h.title||'Kapitel')}</h2>${h.text?`<p class="collintro">${esc(h.text)}</p>`:''}${a.length?list(a):'<p class="muted">Noch keine Rezepte in diesem Kapitel.</p>'}</section>`; }).join('')}
+    ${rest.length?`<section class="chap">${c.chapters.length?'<h2 class="sechead">Weitere Rezepte</h2>':''}${list(rest)}</section>`:''}
+    ${rows.length?'':'<p class="muted">Noch keine Rezepte in dieser Sammlung.</p>'}
+    <p style="margin:18px 0 110px"><button class="btn" data-act="collpick">${ICON.plus} Rezepte hinzufügen</button></p>
+  </div>`;
+}
+const chapEditHTML = h => `<div class="gcard" data-cid="${h.id}"><label class="fld"><span>Kapiteltitel</span><input class="in ct" value="${esc(h.title)}" placeholder="z. B. Plätzchen"></label><label class="fld"><span>Erklärung zum Kapitel (optional)</span><textarea class="ta cx">${esc(h.text)}</textarea></label><button type="button" class="btn ghost" data-act="delchap">${ICON.trash} Kapitel entfernen</button></div>`;
+function renderCollEdit(){
+  const c=cdraft, exists=!!getColl(c.id);
+  app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="cancelcoll">${ICON.back}Abbrechen</button><span class="grow"></span><button class="btn primary" data-act="savecoll" style="height:40px">Speichern</button></div></div>
+  <div class="wrap"><div class="form">
+    <div class="fset"><h2>Sammlung</h2>
+      <label class="fld"><span>Titel</span><input class="in" id="c_title" value="${esc(c.title)}" placeholder="z. B. Weihnachten 2026"></label>
+      <label class="fld"><span>Zusammengestellt von</span><input class="in" id="c_author" value="${esc(c.author)}" placeholder="${esc(myName()||'Name')}"></label>
+      <label class="fld"><span>Vortext</span><textarea class="ta" id="c_intro" placeholder="Gemeinsamer Text für die ganze Sammlung">${esc(c.intro)}</textarea></label>
+    </div>
+    <div class="fset"><h2>Buch (optional)</h2>
+      <label class="fld"><span>Buchtitel</span><input class="in" id="c_btitle" value="${esc((c.book&&c.book.title)||'')}" placeholder="z. B. Ottolenghi Simple"></label>
+      <label class="fld"><span>Autor:in des Buchs</span><input class="in" id="c_bauthor" value="${esc((c.book&&c.book.author)||'')}"></label>
+    </div>
+    <div class="fset"><h2>Kapitel (optional)</h2>
+      <div id="chBox">${c.chapters.map(chapEditHTML).join('')}</div>
+      <button type="button" class="btn" data-act="addchap">${ICON.plus} Kapitel hinzufügen</button>
+    </div>
+    <div id="formErr" class="err"></div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px">${exists?`<button class="btn danger" data-act="delcoll">${ICON.trash} Löschen</button>`:''}</div>
+  </div></div>`;
+}
+function collectColl(){
+  const c=cdraft;
+  c.title=$('#c_title').value.trim(); c.author=$('#c_author').value.trim(); c.intro=$('#c_intro').value.trim();
+  const bt=$('#c_btitle').value.trim(), ba=$('#c_bauthor').value.trim();
+  c.book = (bt||ba) ? {...(c.book||{}), title:bt, author:ba} : null;
+  c.chapters=[...document.querySelectorAll('#chBox [data-cid]')].map(el=>({id:el.dataset.cid, title:el.querySelector('.ct').value.trim(), text:el.querySelector('.cx').value.trim()}));
+  return c;
+}
+function collPickSheet(id){
+  const c=getColl(id); if(!c) return;
+  const inColl=new Set(collRecipes(id).map(x=>x.r.id));
+  const rows=[...recipes].sort((a,b)=>(a.title||'').localeCompare(b.title||'','de'));
+  sheet(`<h2>Rezepte hinzufügen</h2>
+    ${c.chapters.length?`<label class="fld"><span>Kapitel</span><select class="in" id="pickCh">${c.chapters.map(h=>`<option value="${h.id}">${esc(h.title||'Kapitel')}</option>`).join('')}<option value="">Ohne Kapitel</option></select></label>`:''}
+    <div class="stack" style="max-height:46vh;overflow:auto;margin-bottom:12px">${rows.map(r=>`<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" data-pick="${r.id}" ${inColl.has(r.id)?'checked disabled':''} style="width:20px;height:20px">${esc(r.title||'Ohne Titel')}</label>`).join('')}</div>
+    <div class="stack"><button class="btn primary" data-act="collpickgo" data-id="${id}">Hinzufügen</button><button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
+}
+async function collPickGo(id){
+  const ch=($('#pickCh')||{value:''}).value;
+  const picked=[...document.querySelectorAll('[data-pick]:checked:not(:disabled)')].map(el=>el.dataset.pick);
+  let no=collRecipes(id).reduce((m,x)=>Math.max(m,x.m.no||0),0);
+  for(const rid of picked){ const r=getR(rid); if(!r) continue; r.memberships=(r.memberships||[]).filter(m=>m&&m.c!==id).concat([{c:id, ch, no:++no}]); await persist(r); }
+  closeSheet(); renderColl(); if(picked.length) toast(`${picked.length} hinzugefügt`);
+}
+function collEditorSection(d){
+  if(!LAB || !colls.length) return '';
+  return `<div class="fset"><h2>Sammlungen</h2>${colls.map(c=>{ const m=(d.memberships||[]).find(x=>x&&x.c===c.id);
+    return `<div class="fld"><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" data-cm="${c.id}" ${m?'checked':''} style="width:20px;height:20px">${esc(c.title)}</label>${c.chapters.length?`<select class="in" data-cmch="${c.id}" style="margin-top:6px"><option value="">Ohne Kapitel</option>${c.chapters.map(h=>`<option value="${h.id}" ${m&&m.ch===h.id?'selected':''}>${esc(h.title||'Kapitel')}</option>`).join('')}</select>`:''}</div>`; }).join('')}</div>`;
+}
+function readMemberships(d){
+  if(!LAB || !colls.length) return;
+  const keep=(d.memberships||[]).filter(m=>m&&!getColl(m.c));
+  const cur=(d.memberships||[]);
+  d.memberships=keep.concat(colls.filter(c=>{ const el=document.querySelector(`[data-cm="${c.id}"]`); return el&&el.checked; }).map(c=>{
+    const sel=document.querySelector(`[data-cmch="${c.id}"]`), old=cur.find(x=>x&&x.c===c.id);
+    return {c:c.id, ch:sel?sel.value:'', no:(old&&old.no)||collRecipes(c.id).reduce((m,x)=>Math.max(m,x.m.no||0),0)+1}; }));
+  if(!d.memberships.length) delete d.memberships;
+}
+
 /* ===================== Liste ===================== */
 function renderList(){
   app.innerHTML = `
   <div class="wrap">
-    <div class="masthead"><h1>Rezepte</h1></div>
+    <div class="masthead"><h1>Rezepte</h1></div>${LAB?collTabs('r'):''}
     <div class="quiet">
       <button data-act="sharelib">${ICON.share}Teilen & sichern</button>
       <button data-act="importfile">${ICON.folder}Importieren</button>
@@ -1352,6 +1511,7 @@ function renderDetail(keep){
     <div class="hero ${r.photo?'':'nophoto'}"><div class="cov">${cover(r,true)}</div></div>
     <h1 class="dtitle">${esc(r.title||'Ohne Titel')}</h1>
     ${personLine(r)?`<p class="byline">${esc(personLine(r))}${r.via&&r.importedAt?` <span class="muted">am ${fmtDate(r.importedAt)}</span>`:''}</p>`:''}
+    ${LAB&&memberships(r).length?`<p class="byline"><button type="button" class="linkish" data-act="opencoll" data-id="${memberships(r)[0].c}" style="border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline">${esc(memLine(r))}</button></p>`:''}
     <div class="marks">${(r.courses||[]).map(c=>`<span class="course">${glyph(c)}${esc(c)}</span>`).join('')}${(r.tags||[]).map(t=>`<span class="tagtxt">#${esc(t)}</span>`).join('')}</div>
     ${facts.length?`<dl class="facts">${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[2]?f[1]:esc(f[1])}</dd></div>`).join('')}</dl>`:''}
     ${r.intro?`<details class="intro"><summary>Einleitung</summary><div class="txt">${esc(r.intro)}</div></details>`:''}
@@ -1460,6 +1620,7 @@ function renderEditor(keep){
       ${draft.via?'':`<button type="button" class="linkish" data-act="showvia" id="viaLink" style="border:0;background:none;padding:4px 0 10px;text-decoration:underline;color:var(--ink2)">+ Geteilt von</button>`}
       <label class="fld ${draft.via?'':'hidden'}" id="viaFld"><span>Geteilt von</span><input class="in" id="f_via" value="${esc(draft.via||'')}" placeholder="z. B. Monika"></label>
     </div>
+    ${collEditorSection(draft)}
     <div id="formErr" class="err"></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px">
       <button class="btn primary" data-act="save">Speichern</button>
@@ -1532,6 +1693,7 @@ function collectForm(){
   d.intro=$('#f_intro').value.trim(); d.notes=$('#f_notes').value.trim();
   d.via=$('#f_via').value.trim(); if(!d.by) d.by=myName();
   d.source=parseSrc($('#f_src').value, $('#f_auth').value.trim());
+  readMemberships(d);
   return d;
 }
 function fillFromParse(p){
@@ -1663,6 +1825,7 @@ function recipeBody(r, withPhoto, h){
   return `${withPhoto&&r.photo?`<img class="photo" src="${r.photo}" alt="">`:''}
 <${H} style="font:var(--disp-w) clamp(30px,7vw,52px)/1 var(--f-disp);letter-spacing:var(--disp-ls);margin:0 0 12px">${esc(r.title)}</${H}>
 ${personLine(r)?`<p class="by">${esc(personLine(r))}</p>`:''}
+${memberships(r).length?`<p class="by">${esc(memLine(r))}</p>`:''}
 <div class="marks">${courseMarks}${(r.tags||[]).map(t=>`<span class="t">#${esc(t)}</span>`).join('')}</div>
 ${facts.length?`<dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join('')}</dl>`:''}
 ${r.intro?`<p class="intro">${esc(r.intro)}</p>`:''}
@@ -1697,7 +1860,12 @@ async function loadFontCSS(){
 }
 const APP_URL='https://lepettre.github.io/Rezeptesammlung/';
 function madeWith(name){ const l=`<a href="${APP_URL}">${APP_URL.replace(/\/$/,'')}</a>`; return name ? `Geteilt aus der Rezeptesammlung von ${esc(name)}, erstellt mit ${l}` : `Erstellt mit ${l}`; }
-function cleanForExport(r, withPhoto){ const c={...r}; delete c._local; delete c.scans; if(!withPhoto) c.photo=''; if(!c.by && myName() && !c.via) c.by=myName(); return c; }
+function cleanForExport(r, withPhoto, opt){
+  opt=opt||{}; const c={...r}; delete c._local; delete c.scans; if(!withPhoto) c.photo=''; if(!c.by && myName() && !c.via) c.by=myName();
+  if(opt.coll===false) delete c.memberships;
+  else if(Array.isArray(c.memberships)){ c.memberships=c.memberships.filter(m=>m&&getColl(m.c)&&(!opt.only||m.c===opt.only)); if(!c.memberships.length) delete c.memberships; }
+  return c;
+}
 function dataScript(obj){ return `<script type="application/json" id="rezeptkasten-data">${JSON.stringify(obj).replace(/</g,'\\u003c')}<\/script>`; }
 /* ===================== Drucklayout (Hoch- und Querformat, vorab berechnet) ===================== */
 const PRINT_CSS = `
@@ -1793,39 +1961,56 @@ const PRINT_SWITCH=`@media screen{.pp{display:none}}
 @media (orientation:landscape){.pp.p{display:none}.pp.l{display:block}}}
 @page{margin:14mm}`;
 
-function exportHTML(r){
-  const c = cleanForExport(r, true);
+function exportHTML(r, opt){
+  opt=opt||{};
+  const c = cleanForExport(r, true, opt), cs = opt.coll===false ? [] : collsFor([c], opt.only);
   return `<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(r.title)}</title><style>${exportFontCSS()}${themeVarsCSS()}${EXPORT_CSS}${PRINT_CSS}${PRINT_SWITCH}</style></head>
 <body><main class="screen">${recipeBody(c, true)}
 <footer>${madeWith(myName())}</footer>
 </main>${printLayouts(c)}
-${dataScript({format:'rezeptkasten', version:2, kind:'recipe', from:myName(), exported:new Date().toISOString(), recipe:c})}
+${dataScript({format:'rezeptkasten', version:2, kind:'recipe', from:myName(), exported:new Date().toISOString(), recipe:c, ...(cs.length?{collections:cs}:{})})}
+${ldScript([recipeLD(c)])}
 </body></html>`;
 }
-function exportLibraryHTML(list, withPhoto){
-  const items = list.map(r=>cleanForExport(r, withPhoto));
+function exportLibraryHTML(list, withPhoto, opt){
+  opt=opt||{};
+  const items = list.map(r=>cleanForExport(r, withPhoto, opt));
+  const cs = opt.coll===false ? [] : collsFor(items, opt.only);
   const name = myName();
-  const head = name ? `Rezepte von ${esc(name)}` : 'Rezeptesammlung';
+  const head = (opt.only && cs[0]) ? esc(cs[0].title) : (name ? `Rezepte von ${esc(name)}` : 'Rezeptesammlung');
+  const li = (r,i)=>`<li><a href="#r${i}">${esc(r.title)}</a></li>`;
+  const inAny = r => (r.memberships||[]).some(m=>cs.some(c=>c.id===m.c));
+  const collBlocks = cs.map(c=>{
+    const rows=items.map((r,i)=>({r,i,m:(r.memberships||[]).find(m=>m.c===c.id)})).filter(x=>x.m);
+    const rest=rows.filter(x=>!c.chapters.some(h=>h.id===x.m.ch));
+    return `<section class="collhead"><h2>${esc(c.title)}</h2>${collSub(c)?`<p class="by">${esc(collSub(c))}</p>`:''}${c.intro?`<p class="intro" style="white-space:pre-line">${esc(c.intro)}</p>`:''}`
+      + c.chapters.map(h=>`<h3>${esc(h.title||'Kapitel')}</h3>${h.text?`<p class="intro" style="white-space:pre-line">${esc(h.text)}</p>`:''}<ul class="toc">${rows.filter(x=>x.m.ch===h.id).map(x=>li(x.r,x.i)).join('')}</ul>`).join('')
+      + (rest.length?`${c.chapters.length?'<h3>Weitere Rezepte</h3>':''}<ul class="toc">${rest.map(x=>li(x.r,x.i)).join('')}</ul>`:'') + '</section>';
+  }).join('');
+  const others = items.map((r,i)=>[r,i]).filter(x=>!inAny(x[0]));
+  const ld = [...items.map(recipeLD), ...cs.map(c=>({...collLD(c,true), hasPart:items.map((r,i)=>(r.memberships||[]).some(m=>m.c===c.id)?{'@id':'urn:rezeptkasten:recipe:'+r.id}:null).filter(Boolean)}))];
   const d = new Date().toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
   return `<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${head}</title><style>${exportFontCSS()}${themeVarsCSS()}${EXPORT_CSS}${PRINT_CSS}${PRINT_SWITCH}@media print{main{display:none}.ppr+.ppr{break-before:page}}</style></head>
 <body><main id="top">
 <header class="libhead"><h1>${head}</h1><p>${items.length} ${items.length===1?'Rezept':'Rezepte'}, Stand ${d}.</p></header>
-<ul class="toc">${items.map((r,i)=>`<li><a href="#r${i}">${esc(r.title)}</a><small>${[(r.courses||[]).join(', '), personKey(r)!=='–'&&personKey(r)!==name?'von '+esc(personKey(r)):''].filter(Boolean).join(' – ')}</small></li>`).join('')}</ul>
+${cs.length?collBlocks+(others.length?`<section class="collhead"><h3>Weitere Rezepte</h3><ul class="toc">${others.map(x=>li(x[0],x[1])).join('')}</ul></section>`:''):''}
+${cs.length?'':`<ul class="toc">${items.map((r,i)=>`<li><a href="#r${i}">${esc(r.title)}</a><small>${[(r.courses||[]).join(', '), personKey(r)!=='–'&&personKey(r)!==name?'von '+esc(personKey(r)):''].filter(Boolean).join(' – ')}</small></li>`).join('')}</ul>`}
 ${items.map((r,i)=>`<article id="r${i}">${recipeBody(r, withPhoto, 'h2')}<p><a class="top" href="#top">↑ Inhalt</a></p></article>`).join('\n')}
 <footer>${madeWith(name)}</footer>
 </main>${items.map(r=>'<section class="ppr">'+printLayouts(r)+'</section>').join('')}
-${dataScript({format:'rezeptkasten', version:2, kind:'library', from:name, exported:new Date().toISOString(), recipes:items})}
+${dataScript({format:'rezeptkasten', version:2, kind:'library', from:name, exported:new Date().toISOString(), recipes:items, ...(cs.length?{collections:cs}:{})})}
+${ldScript(ld)}
 </body></html>`;
 }
-function shareLibrary(scope, withPhoto){
+function shareLibrary(scope, withPhoto, withColl){
   const list = scope==='filter' ? filtered() : recipes;
   if(!list.length){ toast('Noch keine Rezepte zum Teilen'); return; }
   const fn = (myName()?`rezepte-${slug(myName())}`:'rezepte') + (scope==='filter'?'-auswahl':'') + '.html';
-  saveFile(fn, exportLibraryHTML(list, withPhoto), 'text/html');
+  saveFile(fn, exportLibraryHTML(list, withPhoto, {coll: withColl!==false}), 'text/html');
 }
 function fmtSize(b){ return b<1e6 ? Math.max(1,Math.round(b/1e3))+' KB' : (b/1e6).toFixed(1).replace('.',',')+' MB'; }
 function libSheet(){
@@ -1843,6 +2028,7 @@ function libSheet(){
      <button class="btn primary" data-act="libshare" data-v="all">${n===1?'Das eine Rezept speichern':`Alle ${n} Rezepte speichern`}</button>
      ${nf!==n?`<button class="btn" data-act="libshare" data-v="filter">Nur aktuelle Auswahl (${nf}) speichern</button>`:''}
      <label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libPhotos" checked style="width:20px;height:20px">Mit Fotos teilen <span class="muted" style="font-weight:400">${photoBytes?`(ca. ${fmtSize(textBytes+photoBytes)}, ohne Fotos ca. ${fmtSize(textBytes)})`:''}</span></label>
+     ${LAB&&colls.length?`<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libColl" checked style="width:20px;height:20px"><span>Sammlungen mitgeben <span class="muted" style="font-weight:400">(Zugehörigkeit, Vortext, Kapitel)</span></span></label>`:''}
      <p class="muted" style="font-size:13px;margin:0">${statusText()}</p>
      <div class="stack addopts">${imp}</div>
      <button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
@@ -1883,14 +2069,14 @@ async function copyText(t){
 async function importFile(file){
   if(!file) return;
   const text = await file.text();
-  let items=[], from='', kind='';
+  let items=[], from='', kind='', inColls=[];
   try{
     if(/^\s*[\[{]/.test(text)){
       const j=JSON.parse(text);
-      if(Array.isArray(j)) items=j; else { items = j.recipes || (j.recipe?[j.recipe]:[j]); from=j.from||''; kind=j.kind||(j.recipes?'backup':'recipe'); }
+      if(Array.isArray(j)) items=j; else { items = j.recipes || (j.recipe?[j.recipe]:[j]); from=j.from||''; kind=j.kind||(j.recipes?'backup':'recipe'); inColls=j.collections||[]; }
     } else {
       const m = text.match(/<script[^>]*id="rezeptkasten-data"[^>]*>([\s\S]*?)<\/script>/i);
-      if(m){ const j=JSON.parse(m[1]); items = j.recipes || [j.recipe]; from=j.from||''; kind=j.kind||'recipe'; }
+      if(m){ const j=JSON.parse(m[1]); items = j.recipes || [j.recipe]; from=j.from||''; kind=j.kind||'recipe'; inColls=j.collections||[]; }
       else {
         const doc = new DOMParser().parseFromString(text,'text/html');
         const p = parseRecipeText(doc.body ? doc.body.innerText || doc.body.textContent : text);
@@ -1922,7 +2108,8 @@ async function importFile(file){
       if(!r.createdAt) r.createdAt=Date.now();
       await persist(r); added++; lastId=r.id;
     }
-    const msg=[added?`${added} neu`:'', updated?`${updated} aktualisiert`:''].filter(Boolean).join(', ');
+    const nc=mergeColls(inColls, foreign?from:'', updateDupes);
+    const msg=[added?`${added} neu`:'', updated?`${updated} aktualisiert`:'', nc?`${nc} ${nc===1?'Sammlung':'Sammlungen'}`:''].filter(Boolean).join(', ');
     toast(msg ? msg+(foreign?` – von ${from}`:'') : 'Nichts Neues dabei');
     if(items.length===1 && lastId) go({v:'detail', id:lastId}); else go({v:'list'});
   };
@@ -1940,7 +2127,7 @@ async function importFile(file){
   if($('#impUpd')) $('#impUpd').onclick=()=>{ closeSheet(); doImport(true); };
 }
 function backup(){
-  const data = JSON.stringify({format:'rezeptkasten', version:2, kind:'backup', name:myName(), exported:new Date().toISOString(), recipes:recipes.map(r=>{ const c={...r}; delete c._local; return c; })}, null, 1);
+  const data = JSON.stringify({format:'rezeptkasten', version:2, kind:'backup', name:myName(), exported:new Date().toISOString(), recipes:recipes.map(r=>{ const c={...r}; delete c._local; return c; }), ...(colls.length?{collections:colls}:{})}, null, 1);
   const d=new Date(); saveFile(`rezeptkasten-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`, data, 'application/json');
 }
 
@@ -2580,7 +2767,7 @@ document.addEventListener('click', async e=>{
     case 'setstyle': pref.style=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setsym': pref.symbols=v; savePref(); lookSheet(); render(); break;
     case 'sharelib': closeSheet(); if(recipes.length) withName(libSheet); else libSheet(); break;
-    case 'libshare': { const ph=$('#libPhotos')?$('#libPhotos').checked:true; closeSheet(); shareLibrary(v, ph); break; }
+    case 'libshare': { const ph=$('#libPhotos')?$('#libPhotos').checked:true, co=$('#libColl')?$('#libColl').checked:true; closeSheet(); shareLibrary(v, ph, co); break; }
     case 'closesheet': closeSheet(); break;
     case 'confirmyes': closeSheet(); if(confirmCb){ const cb=confirmCb; confirmCb=null; cb(); } break;
     /* Detail */
@@ -2593,7 +2780,7 @@ document.addEventListener('click', async e=>{
     case 'wake': toggleWake(); break;
     case 'fav': { const r=getR(route.id); if(r){ r.fav=!r.fav; await persist(r); renderDetail(true); } break; }
     case 'edit': draft=null; go({v:'edit', id:route.id}); break;
-    case 'share': { const r=getR(route.id); if(r) withName(()=>saveFile(slug(r.title)+'.html', exportHTML(getR(r.id)), 'text/html')); break; }
+    case 'share': { const r=getR(route.id); if(r) withName(()=>saveFile(slug(r.title)+'.html', exportHTML(getR(r.id), {coll:false}), 'text/html')); break; }
     case 'copytext': { const r=getR(route.id); if(r) copyText(exportText(r)); break; }
     case 'print': {
       const r=getR(route.id); if(!r) break;
@@ -2628,6 +2815,26 @@ document.addEventListener('click', async e=>{
     case 'tagmore': tagShowAll=!tagShowAll; renderTagChips(); break;
     case 'printpdf': { closeSheet(); const r=getR(route.id); if(r) sharePDF(r); break; }
     case 'help': go({v:'help'}); break;
+    case 'tabrez': go({v:'list'}); break;
+    case 'colls': go({v:'colls'}); break;
+    case 'newcoll': cdraft=blankColl(); go({v:'collEdit', id:null}); break;
+    case 'opencoll': go({v:'coll', id:el.dataset.id}); break;
+    case 'editcoll': cdraft=JSON.parse(JSON.stringify(getColl(route.id))); go({v:'collEdit', id:route.id}); break;
+    case 'cancelcoll': { const id=route.id; cdraft=null; go(id?{v:'coll', id}:{v:'colls'}); break; }
+    case 'savecoll': { const c=collectColl(); if(!c.title){ $('#formErr').textContent='Titel fehlt.'; $('#c_title').focus(); break; }
+      c.updatedAt=Date.now(); const i=colls.findIndex(x=>x.id===c.id); if(i>=0) colls[i]=c; else colls.unshift(c); saveColls(); cdraft=null; go({v:'coll', id:c.id}); break; }
+    case 'delcoll': { const id=cdraft.id, c=getColl(id); if(!c) break;
+      confirmSheet('Sammlung löschen?', `„${c.title}“ wird entfernt. Die Rezepte bleiben erhalten.`, 'Löschen', async()=>{
+        colls=colls.filter(x=>x.id!==id); saveColls();
+        for(const r of recipes){ if((r.memberships||[]).some(m=>m&&m.c===id)){ r.memberships=r.memberships.filter(m=>m&&m.c!==id); if(!r.memberships.length) delete r.memberships; await persist(r); } }
+        cdraft=null; go({v:'colls'}); toast('Gelöscht'); }); break; }
+    case 'addchap': collectColl(); cdraft.chapters.push({id:newChapId(), title:'', text:''}); renderCollEdit(); break;
+    case 'delchap': { collectColl(); const id=el.closest('[data-cid]').dataset.cid; cdraft.chapters=cdraft.chapters.filter(h=>h.id!==id); renderCollEdit(); break; }
+    case 'collpick': collPickSheet(route.id); break;
+    case 'collpickgo': await collPickGo(el.dataset.id); break;
+    case 'collshare': { const c=getColl(route.id); if(!c) break; const rows=collRecipes(c.id).map(x=>x.r);
+      if(!rows.length){ toast('Noch keine Rezepte in der Sammlung'); break; }
+      withName(()=>saveFile('sammlung-'+slug(c.title)+'.html', exportLibraryHTML(rows, true, {only:c.id}), 'text/html')); break; }
     case 'info': go({v:'info'}); break;
     case 'addgroup': { collectForm(); (v==='ig'?draft.ingGroups:draft.stepGroups).push({t:'',text:''}); const p=$('#pasteText')?$('#pasteText').value:null; renderEditor(true); if(p!=null) $('#pasteText').value=p; const cards=document.querySelectorAll('.gcard.'+v); const last=cards[cards.length-1]; if(last){ last.scrollIntoView({block:'center'}); const t=last.querySelector('.gh'); if(t) t.focus(); } break; }
     case 'rmgroup': { collectForm(); const [k,i]=v.split(':'); const arr=k==='ig'?draft.ingGroups:draft.stepGroups; arr.splice(+i,1); if(!arr.length) arr.push({t:'',text:''}); const p=$('#pasteText')?$('#pasteText').value:null; renderEditor(true); if(p!=null) $('#pasteText').value=p; break; }

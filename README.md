@@ -47,5 +47,6 @@ Der eigene Code steht unter MIT-0 ([LICENSE](LICENSE)), also frei nutzbar ohne N
 
 ## Weiteres
 
+- [Dateiformat](FORMAT.md): Aufbau der Exportdateien, auch für andere Programme
 - [Versionsverlauf](VERSIONEN.md)
 - [Fremdbestandteile und Lizenzen](lizenzen/HINWEISE.md)

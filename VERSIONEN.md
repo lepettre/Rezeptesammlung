@@ -57,3 +57,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v52: Knopf „Als eigenes Rezept übernehmen“
 - v53: Lizenz MIT-0 und fehlende Lizenztexte der Fremdbestandteile ergänzt, Lizenzabschnitt in der App, Knopf „Importieren“ in der Liste
 - v54: Name und Anschrift aus „Version und Rechtliches“ entfernt, Kontakt nur noch per E-Mail
+- v55: Datenmodell für Sammlungen (Kapitel, Vortext, optionales Buch, Zugehörigkeit je Rezept) in Export, Import und Sicherung, schema.org-Daten in jeder Exportdatei, FORMAT.md. Oberfläche noch hinter Schalter und nicht sichtbar
