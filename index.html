@@ -1030,6 +1030,7 @@ const ICON = {
   camera:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
   folder:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h7l2 2h9v11H3z"/></svg>',
   imp:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12M7 10l5 5 5-5M5 15v5h14v-5"/></svg>',
+  sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>',
   palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a2.5 2.5 0 0 1 0-5h2a3 3 0 0 0 3-3"/></svg>',
   user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-6.5 8-6.5s7 2 8 6.5"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
@@ -1309,9 +1310,12 @@ const SCHRIFTEN=[
 const ECKEN=[['sharp','Eckig',0,0,0],['soft','Weich',10,12,18],['round','Rund',22,26,30]];
 const MODI=[['light','Hell'],['dark','Dunkel'],['auto','Automatisch']];
 /* Übernahme der früheren Stile: [Farbwelt, Schrift, Ecken, Modus] */
-const ALT_STILE={graphit:['rot-rose','klar','soft','light'],abend:['gelb-silber','klar','soft','dark'],bauhaus:['rot-rose','plakat','sharp','light'],nordisch:['limette-tanne','manuskript','soft','light'],altrosa:['rosa-blau','redaktion','soft','light'],kontrast:['mint-marine','raster','soft','light'],zitrone:['gelb-silber','plakat','round','dark'],bonbon:['rosa-blau','redaktion','round','light'],wald:['limette-tanne','raster','sharp','dark'],meer:['mint-marine','klar','soft','light'],pop:['atelier','plakat','round','dark'],sorbet:['rosa-blau','redaktion','round','light'],neon:['limette-tanne','raster','sharp','dark'],marine:['mint-marine','klar','soft','light']};
+const ALT_STILE={graphit:['rot-rose','klar','soft','light'],abend:['gelb-silber','klar','soft','dark'],bauhaus:['rot-rose','plakat','sharp','light'],nordisch:['orange-creme','gerundet','round','light'],altrosa:['rosa-blau','redaktion','soft','light'],kontrast:['mint-marine','raster','soft','light'],zitrone:['gelb-silber','plakat','round','dark'],bonbon:['rosa-blau','redaktion','round','light'],wald:['limette-tanne','raster','sharp','dark'],meer:['mint-marine','klar','soft','light'],pop:['atelier','plakat','round','dark'],sorbet:['rosa-blau','redaktion','round','light'],neon:['limette-tanne','raster','sharp','dark'],marine:['mint-marine','klar','soft','light']};
 (function migrateLook(){ if(PAL_ALT[pref.pal]){ pref.pal=PAL_ALT[pref.pal]; savePref(); }
-  if(pref.pal) return; const m=ALT_STILE[pref.style]||ALT_STILE.nordisch; pref.pal=m[0]; pref.font=m[1]; pref.corner=m[2]; pref.mode=pref.night?'dark':m[3]; delete pref.night; savePref(); })();
+  if(!pref.pal){ const m=ALT_STILE[pref.style]||ALT_STILE.nordisch; pref.pal=m[0]; pref.font=m[1]; pref.corner=m[2]; pref.mode=pref.night?'dark':m[3]; delete pref.night; pref.defv=2; if(!pref.view) pref.view='tiles'; savePref(); }
+  /* neue Standards (Orange · Creme, Nunito, Rund, Kacheln): nur wer noch den alten Standard hat oder nie gewählt hat */
+  if((pref.defv||0)<2){ if(pref.pal==='limette-tanne' && pref.font==='manuskript' && (pref.corner||'soft')==='soft'){ pref.pal='orange-creme'; pref.font='gerundet'; pref.corner='round'; } if(!pref.view) pref.view='tiles'; pref.defv=2; savePref(); }
+})();
 const mixHex=a=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p('#fdfbf4');return'#'+x.map((v,i)=>Math.round(v*.6+y[i]*.4).toString(16).padStart(2,'0')).join('')};
 const CAT_IDX=[2,0,1,2,0,1,2,1,0,1,2,1];
 let CUR_PAIRS=null;
@@ -1320,7 +1324,7 @@ const modeNow=()=> pref.mode==='dark' ? 'dark' : pref.mode==='auto' ? (window.ma
 /* Farbpaar einer Kategorie in der aktuellen Farbwelt (Kacheln und Kochansicht) */
 function buntPair(course){ if(!CUR_PAIRS) return null; const i=COURSES.findIndex(x=>x[0]===course); return CUR_PAIRS[i<0?CUR_PAIRS.length-1:i]; }
 function applyLook(){
-  const F=FARBEN.find(x=>x.id===pref.pal)||FARBEN.find(x=>x.id==='limette-tanne'), Sc=SCHRIFTEN.find(x=>x.id===pref.font)||SCHRIFTEN[3], E=ECKEN.find(x=>x[0]===pref.corner)||ECKEN[1];
+  const F=FARBEN.find(x=>x.id===pref.pal)||FARBEN.find(x=>x.id==='orange-creme'), Sc=SCHRIFTEN.find(x=>x.id===pref.font)||SCHRIFTEN.find(x=>x.id==='gerundet'), E=ECKEN.find(x=>x[0]===pref.corner)||ECKEN[2];
   const dark=modeNow()==='dark', h=document.documentElement;
   let v, themeBg;
   if(F.ha){
@@ -1354,7 +1358,8 @@ function lookSheet(){
   const sym = pref.symbols==='icons'?'icons':'shapes', tiles=pref.view==='tiles';
   const row=(label,opts,act,val)=>`<div class="lrow"><span>${label}</span><span class="seg small">${opts.map(([k,l])=>`<button class="${val===k?'on':''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</span></div>`;
   const stripe=F=>{ const c=F.sw||[F.ha.d[0],F.ha.l[0],F.ha.l[2]]; const w=100/c.length; return `linear-gradient(90deg,${c.map((x,i)=>`${x} ${i*w}% ${(i+1)*w}%`).join(',')})`; };
-  sheet(`<h2>Darstellung</h2>
+  sheet(`<h2>Einstellungen</h2>
+   <label class="fld" style="margin-bottom:10px"><span>Name <small class="muted" style="font-weight:400">erscheint bei geteilten Rezepten</small></span><input class="in" id="nameInL" value="${esc(myName())}" placeholder="z. B. Jan" autocomplete="given-name"></label>
    ${row('Modus',MODI,'setmode',pref.mode||'light')}
    <div class="lrow lcap"><span>Farbwelt</span></div>
    <div class="looks2">${FARBEN.map(F=>`<button class="look2 ${F.id===pref.pal?'on':''}" data-act="setpal" data-v="${F.id}" aria-label="${F.n}"><i class="sw" style="background:${stripe(F)}"></i><small>${F.n}</small></button>`).join('')}</div>
@@ -1362,8 +1367,10 @@ function lookSheet(){
    <div class="looks2">${SCHRIFTEN.map(S=>`<button class="look2 ${S.id===pref.font?'on':''}" data-act="setfont" data-v="${S.id}" aria-label="${S.n}"><i style="background:var(--card);color:var(--ink);font-family:${S.d.replace(/"/g,"'")};font-weight:${S.w}">Aa</i><small>${S.n}</small></button>`).join('')}</div>
    ${row('Ecken',ECKEN.map(e=>[e[0],e[1]]),'setcorner',pref.corner||'soft')}
    ${row('Ansicht',[['list','Liste'],['tiles','Kacheln']],'view',tiles?'tiles':'list')}
+   ${row('Foto im Kochmodus',[['off','Aus'],['on','An']],'setkmphoto',pref.kmPhoto?'on':'off')}
    ${tiles?'':row('Symbole',[['shapes','Formen'],['icons','Zeichnungen']],'setsym',sym)}
    <div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
+  { const ni=$('#nameInL'); if(ni) ni.addEventListener('change', async()=>{ const v=ni.value.trim(); await saveName(v); toast(v?'Name gespeichert':'Name entfernt'); onDataChanged(); }); }
 }
 /* Zeit und Sortierung: Knopf in der Filterzeile, genaue Auswahl im Fenster */
 const SORTS=[['new','Neueste'],['az','A–Z'],['fast','Schnellste']];
@@ -1384,15 +1391,18 @@ function personLine(r){
   return `Von ${via||by} geteilt`;
 }
 const fmtDate = t => t ? new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'}) : '';
+async function saveName(v){
+  const old=myName(); pref.name=v; savePref();
+  // eigene Rezepte ohne Person bekommen den Namen
+  if(v){ for(const r of recipes){ if(!r.via && (!r.by || r.by===old) && r.by!==v){ r.by=v; await persist(r); } } }
+}
 function askName(then){
   sheet(`<h2>Dein Name</h2><p>Erscheint bei geteilten Rezepten.</p>
     <input class="in" id="nameIn" value="${esc(myName())}" placeholder="z. B. Jan" autocomplete="given-name" style="margin-bottom:12px">
     <div class="stack"><button class="btn primary" id="nameSave">Speichern</button>${then?'<button class="btn ghost" id="nameSkip">Ohne Namen weiter</button>':'<button class="btn ghost" data-act="closesheet">Abbrechen</button>'}</div>`, true);
   $('#nameIn').focus();
   $('#nameSave').onclick=async()=>{
-    const old=myName(); const v=$('#nameIn').value.trim(); pref.name=v; savePref();
-    // eigene Rezepte ohne Person bekommen den Namen
-    if(v){ for(const r of recipes){ if(!r.via && (!r.by || r.by===old) && r.by!==v){ r.by=v; await persist(r); } } }
+    const v=$('#nameIn').value.trim(); await saveName(v);
     closeSheet(); toast(v?'Name gespeichert':'Name entfernt'); const nb=$('#nameBtn'); if(nb) nb.textContent=v||'Name'; if(then) then(); else onDataChanged();
   };
   if(then) $('#nameSkip').onclick=()=>{ closeSheet(); then(); };
@@ -1673,8 +1683,7 @@ function renderList(){
     <div class="masthead"><h1>Rezepte</h1><div class="mbtns">
       ${LAB?`<button class="mb" data-act="colls" aria-label="Sammlungen">${ICON.folder}</button>`:''}
       <button class="mb" data-act="sharelib" aria-label="Teilen, sichern und importieren">${ICON.swap}</button>
-      <button class="mb" data-act="look" aria-label="Darstellung">${ICON.palette}</button>
-      <button class="mb" data-act="setname" aria-label="Name"><span id="nameBtn" hidden></span>${ICON.user}</button></div></div>
+      <button class="mb" data-act="look" aria-label="Einstellungen">${ICON.sliders}</button></div></div>
     <div class="search">${ICON.search}<input id="q" type="search" placeholder="Suchen" value="${esc(filt.q)}" autocomplete="off" enterkeyhint="search"></div>
   </div>
   <div class="wrap"><div class="filters" id="filters"></div>
@@ -1829,7 +1838,7 @@ function renderDetail(keep){
 function cookStart(){const r=getR(route.id);if(!r||!ds)return;const factor=ds.shown/(r.servings||1),G=getGroups(r),steps=[];
  G.steps.forEach(g=>parseStepsText(g.text).forEach(st=>{if(st.h)return;steps.push({g:G.steps.length>1||g.t?g.t||'':'',html:factor!==1?scaleStepText(st.t,factor):esc(st.t)})}));if(!steps.length)return;
  let k=-1;const ingHTML=G.ing.map(g=>((G.ing.length>1||g.t)&&g.t?`<h4 class="grphead">${esc(g.t)}</h4>`:'')+'<ul class="inglist">'+parseIngredientsText(g.text).map(it=>{if(it.h)return`<li class="grp">${esc(it.h)}</li>`;k++;const d=renderIng(it,factor,ds.mode,ds.over[k]);return`<li class="ing" data-act="kmIngChk" data-i="${k}"><span class="qty">${d.amount?`${d.approx?'ca. ':''}${esc(d.amount)}${d.unit?' '+esc(d.unit):''}`:''}</span> <span class="nm">${esc(d.name)}</span></li>`}).join('')+'</ul>').join('');
- const unitName=r.servingsUnit||(r.servings?'Portionen':'');kmOpen({pair:buntPair((r.courses||[])[0]||''),rid:r.id,photo:r.photo||'',credit:r.photoCredit||null,title:r.title||'Rezept',steps,ingHTML,servLabel:r.servings?`${fmtFrac(ds.shown)} ${unitName}`:''})}
+ const unitName=r.servingsUnit||(r.servings?'Portionen':'');kmOpen({pair:buntPair((r.courses||[])[0]||''),rid:r.id,photo:pref.kmPhoto?(r.photo||''):'',credit:pref.kmPhoto?(r.photoCredit||null):null,title:r.title||'Rezept',steps,ingHTML,servLabel:r.servings?`${fmtFrac(ds.shown)} ${unitName}`:''})}
 function stepServings(dir){
   const r=getR(route.id); if(!r) return;
   const base=r.servings||1;
@@ -3137,6 +3146,7 @@ document.addEventListener('click', async e=>{
     case 'clearfilters': filt.courses.clear(); filt.tags.clear(); filt.people.clear(); filt.time='all'; filt.fav=false; filt.q=''; renderList(); break;
     case 'importfile': closeSheet(); $('#fileImport').click(); break;
     case 'setname': closeSheet(); askName(); break;
+    case 'setkmphoto': pref.kmPhoto=(v==='on'); savePref(); lookSheet(); break;
     case 'look': lookSheet(); break;
     case 'setpal': pref.pal=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setfont': pref.font=v; savePref(); applyLook(); lookSheet(); render(); break;
