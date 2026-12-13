@@ -1580,10 +1580,10 @@ function renderHelp(){
       'Rezepte liegen nur auf diesem Gerät. Kein Konto, keine Übertragung, offline nutzbar.',
       'Werden App- oder Browserdaten gelöscht, sind auch die Rezepte weg. Darum regelmäßig sichern, siehe „Sichern und wiederherstellen“.']))}
     ${S('Sammlungen', L([
-      'Der Ordner oben rechts öffnet die Sammlungen. Eine Sammlung fasst Rezepte zu einem Thema oder einem Buch zusammen, mit Vortext, Kapiteln und Titel.',
-      'Rezepte kommen über „Rezepte hinzufügen“ in eine Sammlung oder im Rezeptformular unter „Sammlungen“.',
-      'Oben in der Sammlung wechseln Raster, Strecke und Inhalt die Ansicht. Beim Teilen lässt sich die Sammlung mitgeben.',
-      'Drucken beginnt mit Titelseite und Inhalt, danach folgt jedes Rezept auf einer neuen Seite. Auf dem iPhone als PDF über Teilen drucken.']))}
+      'Der Ordner oben rechts führt zu den Sammlungen. Sie fassen Rezepte zu einem Thema oder Buch zusammen, mit Vortext und Kapiteln.',
+      'Zugeordnet wird über „Rezepte hinzufügen“ in der Sammlung oder im Rezeptformular unter „Sammlungen“.',
+      'Oben wechselt die Ansicht zwischen Raster, Strecke und Inhalt. Unter „Teilen & sichern“ nimmt „Mit Sammlungen teilen“ Vortext, Kapitel und Zuordnung in die Datei auf.',
+      'Der Druck beginnt mit Titelseite und Inhalt, danach folgt jedes Rezept auf einer neuen Seite. Auf dem iPhone entsteht dafür ein PDF, das sich über Teilen drucken lässt.']))}
     ${S('Hinzufügen', L([
       '„Hinzufügen“ öffnet ein neues Rezept. Oben Foto, Screenshot oder Datei antippen oder hineinziehen, oder Text einfügen und „Übernehmen“ tippen.',
       'Fotos werden auf dem Gerät gelesen. Beim ersten Mal werden etwa 45 MB geladen. Kopierter Text ist genauer als ein Foto.',
@@ -1604,7 +1604,7 @@ function renderHelp(){
     ${S('Sichern und wiederherstellen', L([
       '„Teilen &amp; sichern“ oben in der Liste speichert alle Rezepte in einer HTML-Datei. Sie dient als Sicherung, ist ohne App lesbar und lässt sich Freunden schicken.',
       'Die Datei in iCloud, Google Drive oder einem anderen Speicher ablegen.',
-      'Wiederherstellen oder Sammlung eines Freundes einlesen: „Teilen &amp; sichern“, dann „Sicherung oder Sammlung importieren“. Das geht auch bei leerer Sammlung.',
+      'Wiederherstellen oder die Datei eines Freundes einlesen: „Teilen &amp; sichern“, dann „Sicherung oder Sammlung importieren“. Das geht auch, wenn noch keine Rezepte vorhanden sind.',
       'Rezepte von Freunden erhalten den Vermerk „geteilt von“ und lassen sich danach filtern. Die eigene Sicherung wird mit „Als eigenes Rezept übernehmen“ ohne den Vermerk übernommen. Vorhandene Rezepte werden nicht doppelt angelegt.']))}
     ${S('Drucken', L(['Hoch- oder Querformat im Druckdialog wählen. Auf dem iPhone als PDF über Teilen drucken.']))}
     ${S('Darstellung', L(['Modus (Hell, Dunkel, Automatisch), dreizehn Farbwelten, acht Schriften, drei Eckenformen und zwei Symbolarten. Gilt nur auf diesem Gerät.']))}
@@ -1642,7 +1642,7 @@ const HISTORY = [
   ['4.4','Schrift Nunito (Gerundet) eingebettet, Kachelfarben nach den Paletten der Kartensammlung'],
   ['4.5','Schriften unter ihrem echten Namen, Foto-Knopf neben dem Stift, Unsplash-Suche immer mit dem Rezepttitel']
   ['4.6','Sammlungen mit Vortext, Kapiteln und optionalem Buch in drei Ansichten (Raster, Strecke, Inhalt), neue Standards Orange · Creme, Nunito, Rund und Kacheln, Einstellungen mit Name, Foto im Kochmodus nur auf Wunsch'],
-  ['4.7','Sammlungen auf der Startseite als Karten, Einführung beim ersten Aufruf, Sammlungen drucken mit Titelseite, Inhalt und je Rezept eine neue Seite, Importhinweis auf Sammlungen'],
+  ['4.7','Sammlungen als Karten auf der Startseite, Einführung beim ersten Aufruf, Druck mit Titelseite und Inhalt, jedes Rezept auf einer neuen Seite, Hinweis im Importdialog'],
 ];
 function renderInfo(){
   const S=(t,b)=>`<section class="hsec"><h2>${t}</h2>${b}</section>`;
@@ -1724,7 +1724,7 @@ function collBanner(){
 }
 function collIntro(){
   pref.collIntro=1; savePref();
-  sheet(`<div class="cintro">${collBanner()}<h2>Eine neue aufregende Art Rezept zu sammeln</h2><p>Sammlungen vereinen mehrere Rezepte und zeigen, was zusammengehört. Egal, ob von einer Köchin oder passend zur Jahreszeit. Jetzt auf der Startseite entdecken.</p><div class="stack"><button class="btn primary fin" data-act="collintrogo">Entdecken</button></div></div>`);
+  sheet(`<div class="cintro">${collBanner()}<h2>Eine neue, aufregende Art, Rezepte zu sammeln</h2><p>Sammlungen vereinen mehrere Rezepte und zeigen, was zusammengehört. Egal, ob von einer Köchin oder passend zur Jahreszeit. Jetzt auf der Startseite entdecken.</p><div class="stack"><button class="btn primary fin" data-act="collintrogo">Entdecken</button></div></div>`);
 }
 const COLL_VIEWS=[['raster','Raster'],['strecke','Strecke'],['inhalt','Inhalt']];
 function collHeadHTML(c, n){
@@ -2638,7 +2638,7 @@ function libSheet(){
      <button class="btn primary" data-act="libshare" data-v="all">${n===1?'Das eine Rezept speichern':`Alle ${n} Rezepte speichern`}</button>
      ${nf!==n?`<button class="btn" data-act="libshare" data-v="filter">Nur aktuelle Auswahl (${nf}) speichern</button>`:''}
      <label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libPhotos" checked style="width:20px;height:20px">Mit Fotos teilen <span class="muted" style="font-weight:400">${photoBytes?`(ca. ${fmtSize(textBytes+photoBytes)}, ohne Fotos ca. ${fmtSize(textBytes)})`:''}</span></label>
-     ${LAB&&colls.length?`<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libColl" checked style="width:20px;height:20px"><span>Sammlungen mitgeben <span class="muted" style="font-weight:400">(Zugehörigkeit, Vortext, Kapitel)</span></span></label>`:''}
+     ${LAB&&colls.length?`<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libColl" checked style="width:20px;height:20px"><span>Mit Sammlungen teilen <span class="muted" style="font-weight:400">(Vortext, Kapitel, Zuordnung)</span></span></label>`:''}
      <p class="muted" style="font-size:13px;margin:0">${statusText()}</p>
      <div class="stack addopts">${imp}</div>
      <button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
@@ -2725,8 +2725,8 @@ async function importFile(file){
   };
   const maybeMine = foreign && !myName();
   if(items.length===1 && !dupes && !maybeMine){ doImport(false); return; }
-  sheet(`<h2>${foreign?`Sammlung von ${esc(from)}`:kind==='backup'?'Backup einspielen':'Rezepte importieren'}</h2>
-    <p>${items.length} ${items.length===1?'Rezept':'Rezepte'} in der Datei${dupes?`, davon ${dupes} schon in deiner Sammlung`:''}.${inColls.length?` Dazu ${inColls.length===1?'die Sammlung':inColls.length+' Sammlungen'} ${inColls.slice(0,2).map(c=>'„'+esc(c.title||'')+'“').join(', ')}${inColls.length>2?' u. a.':''}.`:''}${foreign?` Sie werden mit „geteilt von ${esc(from)}“ markiert und lassen sich danach filtern.${maybeMine?' Stammen sie von dir selbst, etwa aus einer eigenen Sicherung, kannst du sie als deine eigenen übernehmen.':''}`:''}</p>
+  sheet(`<h2>${foreign?`Rezepte von ${esc(from)}`:kind==='backup'?'Backup einspielen':'Rezepte importieren'}</h2>
+    <p>${items.length} ${items.length===1?'Rezept':'Rezepte'} in der Datei${dupes?`, davon ${dupes} schon vorhanden`:''}.${inColls.length?` Dazu ${inColls.length===1?'die Sammlung':inColls.length+' Sammlungen'} ${inColls.slice(0,2).map(c=>'„'+esc(c.title||'')+'“').join(', ')}${inColls.length>2?' u. a.':''}.`:''}${foreign?` Sie werden mit „geteilt von ${esc(from)}“ markiert und lassen sich danach filtern.${maybeMine?' Stammen sie von dir selbst, etwa aus einer eigenen Sicherung, kannst du sie als deine eigenen übernehmen.':''}`:''}</p>
     <div class="stack">
       ${fresh?`<button class="btn primary" id="impNew">${fresh} neue übernehmen</button>`:''}
       ${dupes?`<button class="btn" id="impUpd">Neue übernehmen, vorhandene durch neuere Fassung ersetzen</button>`:''}

@@ -78,3 +78,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v73: Sammlungsseite im Magazinstil mit drei Ansichten (Raster, Strecke, Inhalt), festes Raster, Farben, Schriften, Ecken und Formen aus den Einstellungen; weiter nur mit `?sammlung=1`.
 - v74 (4.6): Sammlungen sichtbar für alle (Ordner-Knopf oben rechts), Hilfeabschnitt „Sammlungen“, Versionsverlauf ergänzt.
 - v75 (4.7): Fehler behoben (Ordner-Knopf öffnete nichts, Sammlungsübersicht fehlte). Sammlungen auf der Startseite (Hinweis, breite Karte bei einer Sammlung, Kartenreihe bei mehreren), Einführung beim ersten Aufruf, Sammlungsübersicht mit Karten, Drucken mit Titelseite und Inhalt und je Rezept eine neue Seite (Browser, Exportdatei, PDF für das iPhone), Importdialog nennt enthaltene Sammlungen.
+- v76: Texte überarbeitet: Rechtschreibung, keine Wortdoppelungen, „Mit Sammlungen teilen“ statt „mitgeben“, Importdialog spricht von Rezepten statt Sammlung.
