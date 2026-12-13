@@ -296,6 +296,38 @@ body.dropping .dropzone, .dropzone:hover{ border-color:var(--rot); }
 .mg .card{ min-width:0; }
 .d2 .card.f .st{ display:none; }
 @media(min-width:700px){ .d2 .card.f .st{ display:block; } }
+.cband{ margin:14px 0 8px; }
+.cband .chead{ display:flex; align-items:baseline; justify-content:space-between; margin:0 0 10px; }
+.cband .chead h2{ font:var(--disp-w) 22px/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:0; }
+.cband .chead button{ border:0; background:none; font:700 13.5px var(--f-body); color:var(--ink2); padding:4px 0; text-decoration:underline; text-underline-offset:3px; }
+.crow{ display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; margin:0 -18px; padding:0 18px 4px; scrollbar-width:none; }
+.crow::-webkit-scrollbar{ display:none; }
+.crow .ccard{ flex:0 0 min(80%,340px); scroll-snap-align:start; }
+.ccard{ position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; min-height:250px; border-radius:var(--rt,22px); overflow:hidden; padding:18px; background:var(--cbg); color:var(--cfg); cursor:pointer; text-decoration:none; }
+.ccard img.bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.ccard .shade{ position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,.04) 72%); z-index:-1; }
+.ccard .ck{ font:700 11.5px var(--f-mono); letter-spacing:.12em; text-transform:uppercase; opacity:.9; }
+.ccard .ct{ font:var(--disp-w) clamp(26px,7vw,40px)/1.05 var(--f-disp); letter-spacing:var(--disp-ls); margin-top:8px; text-wrap:balance; }
+.ccard .cw{ font-size:14px; margin-top:6px; opacity:.92; }
+.ccard .cstk{ position:absolute; top:16px; right:16px; display:flex; }
+.ccard .cstk img{ width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.92); margin-left:-11px; }
+.ccard.hero{ min-height:clamp(240px,58vw,380px); padding:clamp(18px,3vw,32px); }
+.ccard.hero .ct{ font-size:clamp(30px,8vw,56px); max-width:16ch; }
+@media(min-width:900px){ .ccard.hero{ min-height:340px; } .crow{ margin:0; padding:0 0 4px; } .crow .ccard{ flex-basis:340px; } }
+.cgrid{ display:grid; grid-template-columns:1fr; gap:14px; margin:6px 0 120px; }
+@media(min-width:640px){ .cgrid{ grid-template-columns:repeat(2,1fr); } }
+@media(min-width:1000px){ .cgrid{ grid-template-columns:repeat(3,1fr); } }
+.cteaser{ display:flex; align-items:center; gap:12px; margin:14px 0 8px; padding:14px 14px 14px 16px; border-radius:var(--rt,18px); background:var(--gelb); color:var(--on-gelb,var(--ink)); }
+.cteaser > div{ flex:1; display:flex; flex-direction:column; gap:2px; font-size:14px; line-height:1.35; }
+.cteaser b{ font-size:15px; }
+.cteaser .x{ border:0; background:none; font-size:22px; line-height:1; color:inherit; opacity:.6; padding:2px 6px; }
+.cintro{ margin:-20px -18px 0; }
+.cintro .cban{ aspect-ratio:16/7; overflow:hidden; }
+.cintro .cban svg{ display:block; width:100%; height:100%; }
+.cintro .cban.ph3{ display:grid; grid-template-columns:repeat(3,1fr); gap:3px; }
+.cintro .cban.ph3 img{ width:100%; height:100%; object-fit:cover; display:block; }
+.sheet .cintro h2,.sheet .cintro p,.sheet .cintro .stack{ margin-left:18px; margin-right:18px; }
+.sheet .cintro h2{ margin-top:18px; font-size:25px; }
 .mg .vsw{ display:flex; gap:18px; margin:clamp(22px,3vw,34px) 0 0; font:700 12.5px var(--f-mono); letter-spacing:.12em; text-transform:uppercase; }
 .mg .vsw button{ border:0; background:none; padding:6px 0; color:var(--ink2); font:inherit; letter-spacing:inherit; text-transform:inherit; border-bottom:2px solid transparent; }
 .mg .vsw button.on{ color:var(--ink); border-bottom-color:var(--ink); }
@@ -1550,7 +1582,8 @@ function renderHelp(){
     ${S('Sammlungen', L([
       'Der Ordner oben rechts öffnet die Sammlungen. Eine Sammlung fasst Rezepte zu einem Thema oder einem Buch zusammen, mit Vortext, Kapiteln und Titel.',
       'Rezepte kommen über „Rezepte hinzufügen“ in eine Sammlung oder im Rezeptformular unter „Sammlungen“.',
-      'Oben in der Sammlung wechseln Raster, Strecke und Inhalt die Ansicht. Beim Teilen lässt sich die Sammlung mitgeben.']))}
+      'Oben in der Sammlung wechseln Raster, Strecke und Inhalt die Ansicht. Beim Teilen lässt sich die Sammlung mitgeben.',
+      'Drucken beginnt mit Titelseite und Inhalt, danach folgt jedes Rezept auf einer neuen Seite. Auf dem iPhone als PDF über Teilen drucken.']))}
     ${S('Hinzufügen', L([
       '„Hinzufügen“ öffnet ein neues Rezept. Oben Foto, Screenshot oder Datei antippen oder hineinziehen, oder Text einfügen und „Übernehmen“ tippen.',
       'Fotos werden auf dem Gerät gelesen. Beim ersten Mal werden etwa 45 MB geladen. Kopierter Text ist genauer als ein Foto.',
@@ -1583,7 +1616,7 @@ function renderHelp(){
   </div>`;
 }
 
-const APP_VERSION = '4.6';
+const APP_VERSION = '4.7';
 const LEGAL = { mail:'info@jan-petter.de' };
 const HISTORY = [
   ['0.5','Grundgerüst: Rezepte lokal speichern, Zutaten erkennen, Portionen umrechnen, als HTML-Datei teilen'],
@@ -1609,6 +1642,7 @@ const HISTORY = [
   ['4.4','Schrift Nunito (Gerundet) eingebettet, Kachelfarben nach den Paletten der Kartensammlung'],
   ['4.5','Schriften unter ihrem echten Namen, Foto-Knopf neben dem Stift, Unsplash-Suche immer mit dem Rezepttitel']
   ['4.6','Sammlungen mit Vortext, Kapiteln und optionalem Buch in drei Ansichten (Raster, Strecke, Inhalt), neue Standards Orange · Creme, Nunito, Rund und Kacheln, Einstellungen mit Name, Foto im Kochmodus nur auf Wunsch'],
+  ['4.7','Sammlungen auf der Startseite als Karten, Einführung beim ersten Aufruf, Sammlungen drucken mit Titelseite, Inhalt und je Rezept eine neue Seite, Importhinweis auf Sammlungen'],
 ];
 function renderInfo(){
   const S=(t,b)=>`<section class="hsec"><h2>${t}</h2>${b}</section>`;
@@ -1649,6 +1683,49 @@ function renderInfo(){
 let cdraft=null;
 const collSub = c => [(c.book&&c.book.title&&c.book.title!==c.title)?c.book.title:'', (c.book&&c.book.author)||c.author||''].filter(Boolean).join(' · ');
 function collCover(c){ const f=collRecipes(c.id)[0]; return f ? cover(f.r) : `<div style="display:grid;place-items:center;height:100%;color:var(--ink2)"><span style="width:34px;height:34px;display:block">${ICON.folder}</span></div>`; }
+
+/* Karten für Sammlungen: Startseite, Übersicht */
+function collCardHTML(c, hero){
+  const rows=collRecipes(c.id), n=rows.length, photos=rows.map(x=>x.r.photo).filter(Boolean), ph=photos[0];
+  const bk=c.book||{}, mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/), T1=mm?mm[1]:c.title;
+  const who=bk.author||c.author||'';
+  const bp=buntPair(((rows[0]&&rows[0].r.courses)||[])[0]||'')||['var(--rot)','var(--paper)'];
+  const stack=photos.slice(1,4).map(p=>`<img src="${p}" alt="" loading="lazy">`).join('');
+  return `<a class="ccard${hero?' hero':''}${ph?' ph':''}" data-act="opencoll" data-id="${c.id}" style="--cbg:${bp[0]};--cfg:${ph?'#fff':bp[1]}">${ph?`<img class="bg" src="${ph}" alt="" loading="lazy"><span class="shade"></span>`:''}${stack?`<span class="cstk">${stack}</span>`:''}<span class="ck">Sammlung · ${n} ${n===1?'Rezept':'Rezepte'}</span><span class="ct">${esc(T1)}</span>${who?`<span class="cw">${esc(who)}</span>`:''}</a>`;
+}
+function renderColls(){
+  app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="tabrez">${ICON.back}Rezepte</button><span class="grow"></span></div></div>
+  <div class="wrap"><h1 class="dtitle">Sammlungen</h1>
+  ${colls.length?`<div class="cgrid">${colls.map(c=>collCardHTML(c,false)).join('')}</div>`:`<div class="empty"><h2>Noch keine Sammlung.</h2><p>Fasse Rezepte zu einem Thema oder einem Buch zusammen, zum Beispiel „Weihnachten 2026“.</p></div>`}
+  </div>
+  <button class="fab" data-act="newcoll">${ICON.plus}Neue Sammlung</button>`;
+}
+let collIntroDone=false;
+function renderCollBand(){
+  const el=$('#collband'); if(!el) return;
+  const act=filt.fav||filt.courses.size||filt.tags.size||filt.people.size||filt.time!=='all'||filt.q;
+  if(!LAB||!loaded||!recipes.length||act){ el.innerHTML=''; return; }
+  if(!colls.length){
+    el.innerHTML = pref.collTeaser===false ? '' : `<div class="cteaser"><div><b>Neu: Sammlungen</b><span>Rezepte zu einem Thema oder Buch zusammenfassen.</span></div><button class="btn" data-act="newcoll">Anlegen</button><button class="x" data-act="hideteaser" aria-label="Ausblenden">×</button></div>`;
+  } else if(colls.length===1){
+    el.innerHTML = `<section class="cband"><div class="chead"><h2>Sammlung</h2></div>${collCardHTML(colls[0],true)}</section>`;
+  } else {
+    el.innerHTML = `<section class="cband"><div class="chead"><h2>Sammlungen</h2><button data-act="colls">Alle ${colls.length}</button></div><div class="crow">${colls.map(c=>collCardHTML(c,false)).join('')}</div></section>`;
+  }
+  if(LAB && !pref.collIntro && !collIntroDone && route.v==='list'){ collIntroDone=true; setTimeout(()=>{ if(route.v==='list' && !$('#scrim')) collIntro(); },700); }
+}
+function collBanner(){
+  const ph=recipes.map(r=>r.photo).filter(Boolean).slice(0,3);
+  if(ph.length>=3) return `<div class="cban ph3">${ph.map(p=>`<img src="${p}" alt="">`).join('')}</div>`;
+  const T=[['Hauptgerichte','sq',20,34,-7],['Backen','arch',250,18,4],['Salate','circ',450,40,-3]];
+  const tile=([c,shape,x,y,rot],i)=>{ const bp=buntPair(c)||[['var(--rot)','var(--paper)'],['var(--ink)','var(--paper)'],['var(--tint)','var(--tint-ink)']][i];
+    return `<g transform="rotate(${rot} ${x+85} ${y+95})"><rect x="${x}" y="${y}" width="170" height="190" rx="30" fill="${bp[0]}"/><svg x="${x+45}" y="${y+50}" width="80" height="80" viewBox="0 0 100 100" style="color:${bp[1]}" class="gl">${shapePath(shape)}</svg></g>`; };
+  return `<div class="cban"><svg viewBox="0 0 640 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="260" fill="var(--gelb)"/>${T.map(tile).join('')}</svg></div>`;
+}
+function collIntro(){
+  pref.collIntro=1; savePref();
+  sheet(`<div class="cintro">${collBanner()}<h2>Eine neue aufregende Art Rezept zu sammeln</h2><p>Sammlungen vereinen mehrere Rezepte und zeigen, was zusammengehört. Egal, ob von einer Köchin oder passend zur Jahreszeit. Jetzt auf der Startseite entdecken.</p><div class="stack"><button class="btn primary fin" data-act="collintrogo">Entdecken</button></div></div>`);
+}
 const COLL_VIEWS=[['raster','Raster'],['strecke','Strecke'],['inhalt','Inhalt']];
 function collHeadHTML(c, n){
   const bk=c.book||{}, same=bk.title&&bk.title===c.title;
@@ -1683,6 +1760,7 @@ function renderColl(){
   app.innerHTML = `<div class="bar"><div class="wrap">
     <button class="iconbtn backbtn" data-act="colls">${ICON.back}Sammlungen</button><span class="grow"></span>
     <button class="iconbtn" data-act="editcoll" aria-label="Bearbeiten">${ICON.edit}</button>
+    <button class="iconbtn" data-act="collprint" aria-label="Drucken">${ICON.print}</button>
     <button class="iconbtn" data-act="collshare" aria-label="Teilen">${ICON.share}</button></div></div>
   <div class="mg d${{strecke:1,raster:2,inhalt:3}[view]}"><header class="open">${collHeadHTML(c,n)}</header>
     <nav class="vsw" aria-label="Ansicht">${COLL_VIEWS.map(([k,l])=>`<button class="${k===view?'on':''}" data-act="collview" data-v="${k}">${l}</button>`).join('')}</nav>
@@ -1763,6 +1841,7 @@ function renderList(){
       <button class="mb" data-act="sharelib" aria-label="Teilen, sichern und importieren">${ICON.swap}</button>
       <button class="mb" data-act="look" aria-label="Einstellungen">${ICON.sliders}</button></div></div>
     <div class="search">${ICON.search}<input id="q" type="search" placeholder="Suchen" value="${esc(filt.q)}" autocomplete="off" enterkeyhint="search"></div>
+    <div id="collband"></div>
   </div>
   <div class="wrap"><div class="filters" id="filters"></div>
     <div class="sortline"><span id="hits"></span><span class="count" id="count"></span></div>
@@ -1803,6 +1882,7 @@ function renderFilters(){
 }
 function renderResults(){
   const ul=$('#results'); if(!ul) return;
+  renderCollBand();
   if(!loaded){ ul.innerHTML=''; return; }
   if(!recipes.length){
     ul.innerHTML = `<li class="empty"><h2>Noch leer.</h2><p>Tippe auf Hinzufügen oder lies eine Sicherung ein.</p><button class="btn" data-act="sharelib">Sicherung importieren</button></li>`;
@@ -2329,6 +2409,17 @@ function cleanForExport(r, withPhoto, opt){
 function dataScript(obj){ return `<script type="application/json" id="rezeptkasten-data">${JSON.stringify(obj).replace(/</g,'\\u003c')}<\/script>`; }
 /* ===================== Drucklayout (Hoch- und Querformat, vorab berechnet) ===================== */
 const PRINT_CSS = `
+.pp.cov{padding-top:6mm}
+.pp.cov .ceb{font:700 8.5pt var(--f-mono);letter-spacing:.16em;text-transform:uppercase;color:#555;margin:0 0 3mm}
+.pp.cov h1{font:var(--disp-w) 36pt/1 var(--f-disp);letter-spacing:var(--disp-ls);margin:0 0 3mm}
+.pp.cov .csub{font:700 13pt/1.25 var(--f-disp);margin:0 0 2mm}
+.pp.cov .cby{color:#444;margin:0 0 8mm}
+.pp.cov .cin{font-size:10.5pt;line-height:1.5;margin:0 0 9mm;white-space:pre-line;max-width:150mm}
+.pp.cov h2{font:700 9pt var(--f-mono);letter-spacing:.14em;text-transform:uppercase;border-top:.5mm solid #111;padding-top:3mm;margin:0 0 3mm}
+.pp.cov h3{font:var(--disp-w) 12pt/1.1 var(--f-disp);margin:5mm 0 1mm}
+.pp.cov .cl{columns:2;column-gap:10mm;margin:0}
+.pp.cov .cl p{break-inside:avoid;display:flex;justify-content:space-between;gap:4mm;padding:1.3mm 0;margin:0;border-bottom:.2mm solid #ccc;font-size:9.5pt;line-height:1.3}
+.pp.cov .cl p small{color:#666;white-space:nowrap;font-size:8.5pt}
 .pp{font:10pt/1.38 var(--f-body);color:#111;background:#fff}
 .pp h1{font:var(--disp-w) 19pt/1.08 var(--f-disp);letter-spacing:var(--disp-ls);margin:0 0 1.5mm}
 .pp .pmeta{font-size:8.5pt;color:#444;margin:0 0 4mm}
@@ -2415,6 +2506,65 @@ function layoutLandscape(r, p){
   if(st2<=rest || rest>=st2/3/2) return wrap(p.head+ingF+stF);
   return wrap(p.head+ingF+'<div class="brk"></div>'+stF);
 }
+function collCoverHTML(c, entries){
+  const bk=c.book||{}, mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/), T1=mm?mm[1]:c.title;
+  const sub=[mm?mm[2]:'', (bk.title&&bk.title!==c.title)?bk.title:''].filter(Boolean).join(' · ');
+  const who=[bk.author||c.author||'', c.via?'geteilt von '+c.via:''].filter(Boolean).join(' · ');
+  const li=e=>`<p><span>${esc(e.r.title||'Ohne Titel')}</span><small>${esc((e.r.courses||[])[0]||'')}</small></p>`;
+  const rest=entries.filter(e=>!c.chapters.some(h=>h.id===e.ch));
+  const list=c.chapters.map(h=>{ const a=entries.filter(e=>e.ch===h.id); return a.length?`<h3>${esc(h.title||'Kapitel')}</h3>${h.text?`<p class="cin" style="margin-bottom:2mm">${esc(h.text)}</p>`:''}<div class="cl">${a.map(li).join('')}</div>`:''; }).join('')
+    + (rest.length?`${c.chapters.length?'<h3>Weitere Rezepte</h3>':''}<div class="cl">${rest.map(li).join('')}</div>`:'');
+  const one=cls=>`<div class="pp ${cls} cov"><p class="ceb">Sammlung · ${entries.length} ${entries.length===1?'Rezept':'Rezepte'}</p><h1>${esc(T1)}</h1>${sub?`<p class="csub">${esc(sub)}</p>`:''}${who?`<p class="cby">${esc(who)}</p>`:''}${c.intro?`<p class="cin">${esc(c.intro)}</p>`:''}<h2>Inhalt</h2>${list}</div>`;
+  return one('p')+one('l');
+}
+function collPrintRoot(c){
+  const rows=collRecipes(c.id), entries=rows.map(x=>({r:x.r,ch:x.m.ch}));
+  let root=document.getElementById('printRoot'); if(root) root.remove();
+  root=document.createElement('div'); root.id='printRoot';
+  root.innerHTML=`<style>${PRINT_CSS}
+    @media screen{#printRoot{display:none}}
+    @media print{body>*:not(#printRoot){display:none!important} html,body{background:#fff!important;padding:0!important;margin:0!important}
+      #printRoot .pp.l{display:none} #printRoot .pp.p{display:block}
+      @media (orientation:landscape){#printRoot .pp.p{display:none} #printRoot .pp.l{display:block}}
+      #printRoot .ppr+.ppr{break-before:page}}
+    @page{margin:14mm}</style><section class="ppr">${collCoverHTML(c,entries)}</section>${rows.map(x=>'<section class="ppr">'+printLayouts(x.r)+'</section>').join('')}`;
+  document.body.appendChild(root);
+  return root;
+}
+function pdfCoverPage(doc, c, entries){
+  const PW=210, PH=297, M=18, CW=PW-2*M, PT=0.3528; let y=M+8;
+  const set=(sz,st,col)=>{ doc.setFont('I',st); doc.setFontSize(sz); doc.setTextColor(col||20); };
+  const wrap=(t,sz,st,w)=>{ set(sz,st); return doc.splitTextToSize(String(t||''),w); };
+  const need=h=>{ if(y+h>PH-M){ doc.addPage(); y=M; } };
+  const bk=c.book||{}, mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/), T1=mm?mm[1]:c.title;
+  const sub=[mm?mm[2]:'', (bk.title&&bk.title!==c.title)?bk.title:''].filter(Boolean).join(' · ');
+  const who=[bk.author||c.author||'', c.via?'geteilt von '+c.via:''].filter(Boolean).join(' · ');
+  set(8.5,'bold',90); doc.text(('SAMMLUNG · '+entries.length+(entries.length===1?' REZEPT':' REZEPTE')),M,y); y+=9;
+  let L=wrap(T1,34,'bold',CW); set(34,'bold'); doc.text(L,M,y+8); y+=L.length*34*PT*1.08+4;
+  if(sub){ L=wrap(sub,13,'bold',CW); set(13,'bold'); doc.text(L,M,y+4); y+=L.length*13*PT*1.25+2; }
+  if(who){ L=wrap(who,10.5,'normal',CW); set(10.5,'normal',70); doc.text(L,M,y+4); y+=L.length*10.5*PT*1.3+6; }
+  if(c.intro){ L=wrap(c.intro,10.5,'normal',CW-20); const lh=10.5*PT*1.45; for(const ln of L){ need(lh); set(10.5,'normal'); doc.text(ln,M,y+4); y+=lh; } y+=6; }
+  need(14); doc.setDrawColor(20); doc.setLineWidth(0.5); doc.line(M,y,M+CW,y); y+=6; set(9,'bold',60); doc.text('INHALT',M,y+3); y+=9;
+  const colW=(CW-10)/2;
+  const draw=arr=>{
+    const half=Math.ceil(arr.length/2), cols=[arr.slice(0,half),arr.slice(half)]; const ys=[y,y];
+    cols.forEach((col,ci)=>{ let yy=y; const x=M+ci*(colW+10);
+      for(const e of col){ const tl=wrap(e.r.title||'Ohne Titel',9.5,'normal',colW-2); const h=tl.length*9.5*PT*1.3+2; if(yy+h>PH-M){ doc.addPage(); yy=M; }
+        set(9.5,'normal'); doc.text(tl,x,yy+3.5); doc.setDrawColor(205); doc.setLineWidth(0.15); doc.line(x,yy+h-0.6,x+colW,yy+h-0.6); yy+=h; }
+      ys[ci]=yy; });
+    y=Math.max(ys[0],ys[1])+4; };
+  const rest=entries.filter(e=>!c.chapters.some(h=>h.id===e.ch));
+  c.chapters.forEach(h=>{ const a=entries.filter(e=>e.ch===h.id); if(!a.length) return; need(16); set(11.5,'bold'); doc.text(h.title||'Kapitel',M,y+4); y+=8; draw(a); });
+  if(rest.length){ if(c.chapters.length){ need(16); set(11.5,'bold'); doc.text('Weitere Rezepte',M,y+4); y+=8; } draw(rest); }
+}
+function buildCollPDF(c){
+  const rows=collRecipes(c.id), entries=rows.map(x=>({r:x.r,ch:x.m.ch}));
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
+  doc.addFileToVFS('I-R.ttf',PDF_FONTS.r); doc.addFont('I-R.ttf','I','normal'); doc.addFileToVFS('I-B.ttf',PDF_FONTS.b); doc.addFont('I-B.ttf','I','bold');
+  pdfCoverPage(doc,c,entries);
+  rows.forEach(x=>buildPDF(x.r,doc));
+  return doc.output('blob');
+}
 function printLayouts(r){ try{ const p=ppParts(r); return layoutPortrait(r,p)+layoutLandscape(r,p); }catch(e){ return ''; } }
 const PRINT_SWITCH=`@media screen{.pp{display:none}}
 @media print{html,body{background:#fff!important;max-width:none!important;width:auto!important;padding:0!important;margin:0!important}.screen,footer,.top,.toc,.libhead{display:none!important}.pp.l{display:none}.pp+.pp.p,.pp.l+.pp.p{break-before:page}
@@ -2461,7 +2611,7 @@ ${cs.length?collBlocks+(others.length?`<section class="collhead"><h3>Weitere Rez
 ${cs.length?'':`<ul class="toc">${items.map((r,i)=>`<li><a href="#r${i}">${esc(r.title)}</a><small>${[(r.courses||[]).join(', '), personKey(r)!=='–'&&personKey(r)!==name?'von '+esc(personKey(r)):''].filter(Boolean).join(' – ')}</small></li>`).join('')}</ul>`}
 ${items.map((r,i)=>`<article id="r${i}">${recipeBody(r, withPhoto, 'h2')}<p><a class="top" href="#top">↑ Inhalt</a></p></article>`).join('\n')}
 <footer>${madeWith(name)}</footer>
-</main>${items.map(r=>'<section class="ppr">'+printLayouts(r)+'</section>').join('')}
+</main>${cs.map(c=>'<section class="ppr">'+collCoverHTML(c, items.filter(r=>(r.memberships||[]).some(m=>m.c===c.id)).map(r=>({r,ch:(r.memberships.find(m=>m.c===c.id)||{}).ch})))+'</section>').join('')}${items.map(r=>'<section class="ppr">'+printLayouts(r)+'</section>').join('')}
 ${dataScript({format:'rezeptkasten', version:2, kind:'library', from:name, exported:new Date().toISOString(), recipes:items, ...(cs.length?{collections:cs}:{})})}
 ${ldScript(ld)}
 </body></html>`;
@@ -2576,7 +2726,7 @@ async function importFile(file){
   const maybeMine = foreign && !myName();
   if(items.length===1 && !dupes && !maybeMine){ doImport(false); return; }
   sheet(`<h2>${foreign?`Sammlung von ${esc(from)}`:kind==='backup'?'Backup einspielen':'Rezepte importieren'}</h2>
-    <p>${items.length} ${items.length===1?'Rezept':'Rezepte'} in der Datei${dupes?`, davon ${dupes} schon in deiner Sammlung`:''}.${foreign?` Sie werden mit „geteilt von ${esc(from)}“ markiert und lassen sich danach filtern.${maybeMine?' Stammen sie von dir selbst, etwa aus einer eigenen Sicherung, kannst du sie als deine eigenen übernehmen.':''}`:''}</p>
+    <p>${items.length} ${items.length===1?'Rezept':'Rezepte'} in der Datei${dupes?`, davon ${dupes} schon in deiner Sammlung`:''}.${inColls.length?` Dazu ${inColls.length===1?'die Sammlung':inColls.length+' Sammlungen'} ${inColls.slice(0,2).map(c=>'„'+esc(c.title||'')+'“').join(', ')}${inColls.length>2?' u. a.':''}.`:''}${foreign?` Sie werden mit „geteilt von ${esc(from)}“ markiert und lassen sich danach filtern.${maybeMine?' Stammen sie von dir selbst, etwa aus einer eigenen Sicherung, kannst du sie als deine eigenen übernehmen.':''}`:''}</p>
     <div class="stack">
       ${fresh?`<button class="btn primary" id="impNew">${fresh} neue übernehmen</button>`:''}
       ${dupes?`<button class="btn" id="impUpd">Neue übernehmen, vorhandene durch neuere Fassung ersetzen</button>`:''}
@@ -3102,9 +3252,9 @@ function ocrIntro(then){
 const isIOSApp = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent))) && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone);
 let pdfLoading=null;
 function preloadPDF(){ if(window.jspdf && window.PDF_FONTS) return Promise.resolve(); if(!pdfLoading) pdfLoading=Promise.all([window.jspdf?null:loadScript('pdf/jspdf.umd.min.js'), window.PDF_FONTS?null:loadScript('pdf/fonts.js')]).catch(e=>{ pdfLoading=null; throw e; }); return pdfLoading; }
-function buildPDF(r){
-  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
-  doc.addFileToVFS('I-R.ttf',PDF_FONTS.r); doc.addFont('I-R.ttf','I','normal'); doc.addFileToVFS('I-B.ttf',PDF_FONTS.b); doc.addFont('I-B.ttf','I','bold');
+function buildPDF(r, doc0){
+  const {jsPDF}=window.jspdf; const doc=doc0||new jsPDF({unit:'mm',format:'a4'});
+  if(doc0) doc.addPage(); else { doc.addFileToVFS('I-R.ttf',PDF_FONTS.r); doc.addFont('I-R.ttf','I','normal'); doc.addFileToVFS('I-B.ttf',PDF_FONTS.b); doc.addFont('I-B.ttf','I','bold'); }
   const PW=210, PH=297, M=15, CW=PW-2*M, PT=0.3528; let y=M;
   const set=(sz,st,col)=>{ doc.setFont('I',st); doc.setFontSize(sz); doc.setTextColor(col||20); };
   const wrap=(s,sz,st,w)=>{ set(sz,st); return doc.splitTextToSize(String(s||''),w); };
@@ -3140,10 +3290,11 @@ function buildPDF(r){
     if(s.h){ set(11,'bold'); doc.text(s.h,M,y+4); y+=h; continue; }
     set(10,'bold'); doc.text(String(s.n),M,y+3.5); const tl=wrap(s.t,10,'normal',CW-8); set(10,'normal'); doc.text(tl,M+8,y+3.5); y+=h; }
   if(r.notes){ const nl=wrap(r.notes,9.5,'normal',CW-4); const h=nl.length*lh(9.5)+6; need(h); y+=2; doc.setDrawColor(180); doc.setLineWidth(0.8); doc.line(M,y,M,y+h-4); set(9.5,'normal',60); doc.text(nl,M+4,y+3.5); y+=h; }
-  return doc.output('blob');
+  return doc0?doc:doc.output('blob');
 }
-async function sharePDF(r){
-  const blob=buildPDF(r); const f=new File([blob], slug(r.title)+'.pdf', {type:'application/pdf'});
+async function sharePDF(r){ return sharePDFBlob(buildPDF(r), slug(r.title)+'.pdf'); }
+async function sharePDFBlob(blob, name){
+  const f=new File([blob], name, {type:'application/pdf'});
   try{ if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ if(e && e.name==='AbortError') return; }
   const u=URL.createObjectURL(blob); window.open(u,'_blank');
 }
@@ -3305,6 +3456,18 @@ document.addEventListener('click', async e=>{
         cdraft=null; go({v:'colls'}); toast('Gelöscht'); }); break; }
     case 'addchap': collectColl(); cdraft.chapters.push({id:newChapId(), title:'', text:''}); renderCollEdit(); break;
     case 'delchap': { collectColl(); const id=el.closest('[data-cid]').dataset.cid; cdraft.chapters=cdraft.chapters.filter(h=>h.id!==id); renderCollEdit(); break; }
+    case 'hideteaser': pref.collTeaser=false; savePref(); renderCollBand(); break;
+    case 'collintrogo': closeSheet(); { const el=$('#collband'); if(el&&el.firstElementChild) el.scrollIntoView({behavior:'smooth',block:'start'}); } break;
+    case 'collprint': { const c=getColl(route.id); if(!c) break; if(!collRecipes(c.id).length){ toast('Noch keine Rezepte in der Sammlung'); break; }
+      if(isIOSApp()){
+        const go2=()=>{ toast('Im Menü „Drucken“ wählen'); sharePDFBlob(buildCollPDF(c), slug(c.title)+'.pdf'); };
+        if(window.jspdf && window.PDF_FONTS) go2(); else { toast('Druckansicht wird vorbereitet …'); preloadPDF().then(go2).catch(()=>toast('Drucken nicht möglich')); }
+        break; }
+      collPrintRoot(c);
+      const clean2=()=>{ const x=document.getElementById('printRoot'); if(x) x.remove(); window.removeEventListener('afterprint', clean2); };
+      window.addEventListener('afterprint', clean2);
+      setTimeout(()=>{ try{ window.print(); }catch(err){ toast('Drucken nicht möglich. Über Teilen drucken.'); } }, 50);
+      break; }
     case 'collview': pref.collView=v; savePref(); renderColl(); window.scrollTo(0,0); break;
     case 'collpick': collPickSheet(route.id); break;
     case 'collpickgo': await collPickGo(el.dataset.id); break;
