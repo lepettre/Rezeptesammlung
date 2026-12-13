@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 4.8 (technisch `sw.js` VERSION v78). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 4.9 (technisch `sw.js` VERSION v79). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -30,8 +30,14 @@ Aktuelle Version: 4.8 (technisch `sw.js` VERSION v78). Anzeige in der App: `APP_
 - Code: Datenmodell und schema.org-Ausgabe (`recipeLD`, `ldScript`) vor `onDataChanged`, Oberfläche (`renderColls`, `renderColl`, `renderCollEdit`) vor „Liste“. Oberfläche sichtbar; `LAB` ist standardmäßig an und lässt sich mit `?sammlung=aus` abschalten. Die Sammlungsseite hat drei Ansichten (`pref.collView`: Raster, Strecke, Inhalt; `collItems`, `renderColl`, CSS `.mg`, `.d1`–`.d3`) mit festem Raster (4, 8, 12 Spalten), Farben, Schriften, Ecken und Formen kommen aus den Einstellungen (Zahlenmarke je Kategorie über `buntPair`, Formen über `glyph`).
 - Startseite: Band `renderCollBand` über den Filtern (keine Sammlung: Hinweis, eine: breite Karte `.ccard.hero`, mehrere: Kartenreihe `.crow`); einmalige Einführung `collIntro` (`pref.collIntro`). Übersicht `renderColls`, Karten `collCardHTML`.
 - Drucken: `collPrintRoot` (Browser), `buildCollPDF` (iPhone-PDF), `collCoverHTML` (Titelseite und Inhalt, auch in der Exportdatei); jedes Rezept beginnt auf einer neuen Seite.
-- Zuordnen: Auswahlmodus in der Rezeptliste (`sel`, `selSheet`, `selGo`, Knopf „Auswählen“ in der Zeile unter den Filtern), im Rezeptformular Abschnitt „Sammlungen“ mit „Neue Sammlung“ (`ednewcoll`), in der Sammlung „Rezepte hinzufügen“.
+- Zuordnen: Auswahlmodus in der Rezeptliste (`sel`, `selSheet`, `selGo`, `seldel`), aktiviert durch langes Drücken (Rechtsklick am Computer), kein sichtbarer Knopf, im Rezeptformular Abschnitt „Sammlungen“ mit „Neue Sammlung“ (`ednewcoll`), in der Sammlung „Rezepte hinzufügen“.
 - Export und Import sind additiv: unbekannte Felder bleiben erhalten, ältere App-Versionen ignorieren `collections`.
+
+## Navigation, Fotos, Raster
+- Verlauf: `go(route,{replace})`, `goBack`, `leaveTo`, `popstate`; jede Ansicht ist ein Eintrag im Browserverlauf, Scrollposition je Eintrag in `scrollMem`. Zurück-Knöpfe rufen `goBack` auf, nie `go` auf die Liste.
+- Startseite: Suche (`.search`) und Filter (`.filters`) haften (`position:sticky`, Höhe über `--sh`), alles in einem `.wrap`.
+- Fotos: `thumb` (längste Seite 720 px, JPEG .82) und `thumbKey` nur lokal, nie im Export oder in der Sicherung (`ensureThumb`, `backfillThumbs`). Listen, Kacheln, Raster und Inhaltsansicht nutzen `thumbOf`/`cover(r)`, Rezeptansicht, Strecke und große Karten das Original.
+- Raster: Container 1120 px mit 18 px Rand (`.wrap` und `.mg`), Umbruchpunkte nur 700, 900 und 1100 px, Schriftgrößen in ganzen Pixeln.
 
 ## Gestaltungsregeln
 - Filter in genau zwei Zeilen (`renderFilters`): oben Favoriten, Zeit und Sortierung (Knöpfe mit Auswahlfenster `timeSheet`/`sortSheet`) und Kategorien, unten Schlagwörter und Personen.

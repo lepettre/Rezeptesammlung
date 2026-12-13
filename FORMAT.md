@@ -78,6 +78,10 @@ Jedes Rezept erscheint als `Recipe` mit `name`, `recipeIngredient`, `recipeInstr
 3. Gespeicherte Texte nie still umschreiben.
 4. Ältere Programmversionen müssen neue Dateien öffnen können. Sie ignorieren dann, was sie nicht kennen.
 
+## Nur lokal
+
+`thumb` und `thumbKey` (kleines Vorschaubild) liegen nur in der IndexedDB der App und werden nie exportiert. Wer das Format liest, kann sie ignorieren und darf sie nicht schreiben.
+
 ## Speicherort in der App
 
 Rezepte liegen in der IndexedDB `rezeptkasten`, Sammlungen im localStorage unter `rkCollections` (gleiche Felder wie oben).
