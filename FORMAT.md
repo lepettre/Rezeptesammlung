@@ -85,3 +85,6 @@ Jedes Rezept erscheint als `Recipe` mit `name`, `recipeIngredient`, `recipeInstr
 ## Speicherort in der App
 
 Rezepte liegen in der IndexedDB `rezeptkasten`, Sammlungen im localStorage unter `rkCollections` (gleiche Felder wie oben).
+
+## Reihenfolge in der Sammlung
+Die Sammlung kann das Feld `sort` tragen. Ohne Angabe oder mit `kat` stehen die Rezepte je Kapitel nach Gängen (Frühstück, Vorspeisen & Snacks, Salate, Suppen & Eintöpfe, Hauptgerichte, Beilagen, Backen, Desserts & Süßes, Getränke, Pickles & Fermentiertes, Grundrezepte, ohne Kategorie zuletzt), innerhalb eines Gangs nach `no`. Mit `manuell` gilt allein `no`. Ältere App-Versionen ignorieren das Feld.

@@ -394,6 +394,12 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 /* Editor */
 .form{ padding:8px 0 140px; max-width:760px; }
 .fset{ padding:20px 0 8px; border-bottom:1px solid var(--line); }
+.ordh{ font:700 14px var(--f-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ink2); margin:20px 0 8px; }
+.ord{ list-style:none; margin:0 0 8px; padding:0; }
+.ord li{ display:flex; align-items:center; gap:12px; min-height:48px; border-bottom:1px solid var(--line); background:var(--paper); }
+.ord .grip{ flex:none; width:44px; height:48px; display:grid; place-items:center; color:var(--ink2); font-size:20px; letter-spacing:-2px; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+.ord .ot{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+.ord li.drag{ box-shadow:0 4px 16px rgba(0,0,0,.18); position:relative; z-index:2; }
 .fset > h2{ font:var(--disp-w) 21px/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:0 0 12px; }
 .fld{ display:block; margin:0 0 16px; }
 .fld > span{ display:block; font-size:14px; font-weight:600; margin:0 0 4px; }
@@ -1333,11 +1339,14 @@ const blankColl = () => normColl({id:'c'+Date.now().toString(36)+Math.random().t
 const newChapId = () => 'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function memberships(r){ return (Array.isArray(r.memberships)?r.memberships:[]).filter(m=>m&&getColl(m.c)); }
 function chapterOf(c,id){ return c.chapters.find(h=>h.id===id)||null; }
-function collRecipes(id){
+/* Reihenfolge nach Gängen wie in COURSES (Vorspeisen, Salate, Suppen, Hauptgerichte, Beilagen, Backen, Desserts, Getränke, dann Pickles als Specials und Grundrezepte als Basics); ohne Kategorie am Ende */
+const courseRank=r=>{ const i=COURSES.findIndex(c=>c[0]===(r.courses||[])[0]); return i<0?99:i; };
+function collRecipes(id, mode){
   const c=getColl(id); if(!c) return [];
+  const man=(mode||c.sort)==='manuell';
   const idx=h=>{ const i=c.chapters.findIndex(x=>x.id===h); return i<0?999:i; };
   return recipes.map(r=>({r, m:(Array.isArray(r.memberships)?r.memberships:[]).find(m=>m&&m.c===id)})).filter(x=>x.m)
-    .sort((a,b)=> idx(a.m.ch)-idx(b.m.ch) || (a.m.no||0)-(b.m.no||0) || (a.r.title||'').localeCompare(b.r.title||'','de'));
+    .sort((a,b)=> idx(a.m.ch)-idx(b.m.ch) || (man?0:courseRank(a.r)-courseRank(b.r)) || (a.m.no||0)-(b.m.no||0) || (a.r.title||'').localeCompare(b.r.title||'','de'));
 }
 function memLine(r){ const m=memberships(r)[0]; if(!m) return ''; const c=getColl(m.c), h=chapterOf(c,m.ch); return 'Aus: '+[c.title,h&&h.title].filter(Boolean).join(', '); }
 function collsFor(items, only){ const ids=new Set(); items.forEach(r=>(r.memberships||[]).forEach(m=>{ if(m&&getColl(m.c)&&(!only||m.c===only)) ids.add(m.c); })); return colls.filter(c=>ids.has(c.id)).map(c=>({...c})); }
@@ -1888,6 +1897,26 @@ function renderColl(){
   requestAnimationFrame(()=>fitWords());
 }
 const chapEditHTML = h => `<div class="gcard" data-cid="${h.id}"><label class="fld"><span>Kapiteltitel</span><input class="in ct" value="${esc(h.title)}" placeholder="z. B. Plätzchen"></label><label class="fld"><span>Erklärung zum Kapitel (optional)</span><textarea class="ta cx">${esc(h.text)}</textarea></label><button type="button" class="btn ghost" data-act="delchap">${ICON.trash} Kapitel entfernen</button></div>`;
+function ordHTML(c){
+  const rows=getColl(c.id)?collRecipes(c.id,c.sort):[]; if(rows.length<2) return '';
+  const inCh=x=>c.chapters.some(h=>h.id===x.m.ch);
+  const groups=[...c.chapters.map(h=>({h,a:rows.filter(x=>x.m.ch===h.id)})),{h:null,a:rows.filter(x=>!inCh(x))}].filter(g=>g.a.length);
+  const man=c.sort==='manuell';
+  return `<div class="fset"><h2>Reihenfolge</h2>
+    <span class="seg small" id="sortSeg"><button type="button" class="${man?'':'on'}" data-act="sortkat">Nach Gängen</button><button type="button" class="${man?'on':''}" data-act="sortman">Eigene</button></span>
+    ${groups.map(g=>`${g.h?`<h3 class="ordh">${esc(g.h.title||'Kapitel')}</h3>`:(c.chapters.length?'<h3 class="ordh">Weitere Rezepte</h3>':'')}<ul class="ord">${g.a.map(x=>`<li data-rid="${x.r.id}"><span class="grip" aria-label="Verschieben">⋮⋮</span><span class="ot">${esc(x.r.title||'Ohne Titel')}</span></li>`).join('')}</ul>`).join('')}</div>`;
+}
+/* Verschieben per Ziehen am Griff (Zeiger, auch am Handy) */
+document.addEventListener('pointerdown',e=>{
+  const g=e.target.closest&&e.target.closest('.ord .grip'); if(!g||!cdraft) return; e.preventDefault();
+  const li=g.closest('li'), ul=li.parentNode; li.classList.add('drag');
+  const move=ev=>{ const y=ev.clientY; if(y<90) scrollBy(0,-12); else if(y>innerHeight-90) scrollBy(0,12);
+    let before=null; for(const s of ul.children){ if(s===li) continue; const r=s.getBoundingClientRect(); if(y<r.top+r.height/2){ before=s; break; } }
+    if(before!==li.nextSibling) ul.insertBefore(li,before); };
+  const up=()=>{ li.classList.remove('drag'); document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',up); document.removeEventListener('pointercancel',up);
+    cdraft.sort='manuell'; document.querySelectorAll('#sortSeg button').forEach(b=>b.classList.toggle('on',b.dataset.act==='sortman')); };
+  document.addEventListener('pointermove',move); document.addEventListener('pointerup',up); document.addEventListener('pointercancel',up);
+});
 function renderCollEdit(){
   const c=cdraft, exists=!!getColl(c.id);
   app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="cancelcoll">${ICON.back}Abbrechen</button><span class="grow"></span><button class="btn primary" data-act="savecoll" style="height:40px">Speichern</button></div></div>
@@ -1905,6 +1934,7 @@ function renderCollEdit(){
       <div id="chBox">${c.chapters.map(chapEditHTML).join('')}</div>
       <button type="button" class="btn" data-act="addchap">${ICON.plus} Kapitel hinzufügen</button>
     </div>
+    ${ordHTML(c)}
     <div id="formErr" class="err"></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px">${exists?`<button class="btn danger" data-act="delcoll">${ICON.trash} Löschen</button>`:''}</div>
   </div></div>`;
@@ -3571,13 +3601,16 @@ document.addEventListener('click', async e=>{
     case 'opencoll': go({v:'coll', id:el.dataset.id}); break;
     case 'editcoll': cdraft=JSON.parse(JSON.stringify(getColl(route.id))); go({v:'collEdit', id:route.id}); break;
     case 'cancelcoll': { const id=route.id; cdraft=null; goBack(id?{v:'coll', id}:{v:'colls'}); break; }
-    case 'savecoll': { const c=collectColl(); if(!c.title){ $('#formErr').textContent='Titel fehlt.'; $('#c_title').focus(); break; }
+    case 'savecoll': { const ord=[...document.querySelectorAll('.ord li')].map(li=>li.dataset.rid); const c=collectColl(); if(!c.title){ $('#formErr').textContent='Titel fehlt.'; $('#c_title').focus(); break; }
+      if(c.sort==='manuell'&&ord.length){ let n=0; for(const rid of ord){ const r=getR(rid); if(!r) continue; r.memberships=(r.memberships||[]).map(m=>m&&m.c===c.id?{...m,no:++n}:m); await persist(r); } }
       c.updatedAt=Date.now(); const i=colls.findIndex(x=>x.id===c.id); if(i>=0) colls[i]=c; else colls.unshift(c); saveColls(); cdraft=null; leaveTo({v:'coll', id:c.id}); break; }
     case 'delcoll': { const id=cdraft.id, c=getColl(id); if(!c) break;
       confirmSheet('Sammlung löschen?', `„${c.title}“ wird entfernt. Die Rezepte bleiben erhalten.`, 'Löschen', async()=>{
         colls=colls.filter(x=>x.id!==id); saveColls();
         for(const r of recipes){ if((r.memberships||[]).some(m=>m&&m.c===id)){ r.memberships=r.memberships.filter(m=>m&&m.c!==id); if(!r.memberships.length) delete r.memberships; await persist(r); } }
         cdraft=null; go({v:'colls'},{replace:true}); toast('Gelöscht'); }); break; }
+    case 'sortkat': collectColl(); cdraft.sort='kat'; renderCollEdit(); break;
+    case 'sortman': collectColl(); cdraft.sort='manuell'; renderCollEdit(); break;
     case 'addchap': collectColl(); cdraft.chapters.push({id:newChapId(), title:'', text:''}); renderCollEdit(); break;
     case 'delchap': { collectColl(); const id=el.closest('[data-cid]').dataset.cid; cdraft.chapters=cdraft.chapters.filter(h=>h.id!==id); renderCollEdit(); break; }
     case 'ednewcoll': collectForm(); sheet(`<h2>Neue Sammlung</h2><label class="fld"><span>Titel</span><input class="in" id="edNew" placeholder="z. B. Weihnachten 2026" autocomplete="off"></label><div class="stack"><button class="btn primary fin" data-act="ednewgo">Anlegen</button><button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`); { const i=$('#edNew'); if(i) i.focus(); } break;
