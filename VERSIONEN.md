@@ -85,3 +85,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v80: Korrekturen nach Test auf dem iPhone: Titel in Sammlungskarten und im Raster werden nie angeschnitten oder überlappen (Schrift passt sich an), Knopf „Neue Sammlung“ bricht nicht mehr um, Auswahlleiste passt auf schmale Bildschirme (Zähler als Kreis), keine automatische Silbentrennung in Rezeptzeilen.
 - v81: „Neue Sammlung“ steht nur noch am Ende der Sammlungsübersicht, nicht mehr schwebend.
 - v82: Querformat am Handy nutzbar (Kopfzeile und Sammlungstitel passen sich der Höhe an, Suche und Filter haften bei niedriger Höhe nicht), Wörter in Sammlungskarten werden nie mitten im Wort umgebrochen.
+- v83: Fehler aus v82 behoben: Suchsymbol saß im Querformat am Handy links oben statt im Suchfeld.

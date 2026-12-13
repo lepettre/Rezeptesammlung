@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 4.9 (technisch `sw.js` VERSION v82). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 4.9 (technisch `sw.js` VERSION v83). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -55,7 +55,7 @@ Aktuelle Version: 4.9 (technisch `sw.js` VERSION v82). Anzeige in der App: `APP_
 - Teilen/Druck: `exportHTML`, `exportLibraryHTML`, `printLayouts` (Hoch-/Querformat), `buildPDF`.
 - Darstellung: `FARBEN`, `SCHRIFTEN`, `applyLook` (Standard: Orange · Creme, Nunito, Rund, Hell, Kacheln; ältere Geräte mit dem alten Standard werden einmalig umgestellt, eigene Wahlen bleiben).
 
-## Standards (vereinbart, gelten für alle Änderungen)
+## Standards (vereinbart, gelten für alle Änderungen; Kopie projektübergreifend in `STANDARDS.md`)
 Herkunft: externe Empfehlungen (Every Layout, Utopia, Chrome for Developers, Material, WCAG, NN/g, Willison, Osmani, Fowler/Feathers, Anthropic), mit dem Autor abgeglichen. Vorrang haben immer die Regeln und Ziele des Autors.
 1. Raster und Skala: Abstände in Vielfachen von 4 px; Schrift in festen Stufen mit ganzen Pixeln (keine stufenlose Skala); festes Raster 4/8/12 Spalten mit Umbruchpunkten 700/900/1100 px, nach Breite, nicht nach Gerät.
 2. Innerhalb der Spalten passen sich Komponenten ihrem Platz an (`minmax()`, `clamp()`, Container Queries), kaum weitere Breiten-Media-Queries.
