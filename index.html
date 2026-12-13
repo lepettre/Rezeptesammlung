@@ -1657,7 +1657,7 @@ const HISTORY = [
   ['4.2','Zwölf Farbwelten passend zu Home Assistant, Fotokacheln wie im StandBy-Dashboard, Unsplash-Suche für Rezeptfotos'],
   ['4.3','Foto beim Bearbeiten und Anlegen oben im Rezeptformular, Schriften des StandBy-Dashboards, Scrollbalken mit Abstand zu runden Ecken'],
   ['4.4','Schrift Nunito (Gerundet) eingebettet, Kachelfarben nach den Paletten der Kartensammlung'],
-  ['4.5','Schriften unter ihrem echten Namen, Foto-Knopf neben dem Stift, Unsplash-Suche immer mit dem Rezepttitel']
+  ['4.5','Schriften unter ihrem echten Namen, Foto-Knopf neben dem Stift, Unsplash-Suche immer mit dem Rezepttitel'],
   ['4.6','Sammlungen mit Vortext, Kapiteln und optionalem Buch in drei Ansichten (Raster, Strecke, Inhalt), neue Standards Orange · Creme, Nunito, Rund und Kacheln, Einstellungen mit Name, Foto im Kochmodus nur auf Wunsch'],
   ['4.7','Sammlungen als Karten auf der Startseite, Einführung beim ersten Aufruf, Druck mit Titelseite und Inhalt, jedes Rezept auf einer neuen Seite, Hinweis im Importdialog'],
   ['4.8','Rezepte in der Liste auswählen und gesammelt einer Sammlung zuordnen, im Rezeptformular neue Sammlung anlegen, Teilen, Sichern und Importieren in den Einstellungen, ein Knopf oben rechts'],
@@ -1782,12 +1782,16 @@ function collHeadHTML(c, n){
   const who=[bk.author||c.author||'', c.via?'geteilt von '+c.via:''].filter(Boolean).join(' · ');
   return `<p class="eb">Sammlung · ${n} ${n===1?'Rezept':'Rezepte'}</p><h1>${esc(T1)}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:''}${who?`<p class="by">${esc(who)}</p>`:''}`;
 }
+function colRGB(css){ const t=document.createElement('i'); t.style.color=css; document.body.appendChild(t); const m=getComputedStyle(t).color.match(/[\d.]+/g); t.remove(); return m?m.slice(0,3).map(Number):[0,0,0]; }
+function colCR(a,b){ const L=([r,g,b])=>{ const f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(r)+.7152*f(g)+.0722*f(b); }; const x=L(a), y=L(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
+/* Zahlenmarke: Farbpaar der Kategorie, bei zu geringem Abstand zur Seite neutral */
+function badgePair(c){ const bp=buntPair(c)||['var(--rot)','var(--paper)']; return (colCR(colRGB(bp[0]), colRGB('var(--paper)'))<1.6 || colCR(colRGB(bp[0]), colRGB(bp[1]))<3) ? ['var(--ink)','var(--paper)'] : bp; }
 function collFirst(s){ s=(s||'').replace(/\s+/g,' ').trim(); if(!s) return ''; const m=s.match(/^(.{60,170}?[.!?])\s/); return m?m[1]:(s.length>170?s.slice(0,160).replace(/\s\S*$/,'')+' …':s); }
 function collItems(view, rows, start){
   const meta=r=>[ totalMin(r)!=null?fmtDuration(totalMin(r)):'', r.servings?`${fmtFrac(r.servings)} ${(r.servingsUnit||'Portionen').split(' ')[0]}`:'' ].filter(Boolean).join(' · ');
   const cat=r=>(r.courses||[])[0]||'';
   const catH=r=>cat(r)?`${glyph(cat(r),'g')}${esc(cat(r))}`:'';
-  const nb=(r,i)=>{ const bp=buntPair(cat(r))||['var(--rot)','var(--paper)']; return `<span class="nb" style="background:${bp[0]};color:${bp[1]}">${String(i+1).padStart(2,'0')}</span>`; };
+  const nb=(r,i)=>{ const bp=badgePair(cat(r)); return `<span class="nb" style="background:${bp[0]};color:${bp[1]}">${String(i+1).padStart(2,'0')}</span>`; };
   const pic=r=>r.photo?`<img src="${r.photo}" alt="" loading="lazy">`:cover(r);
   const go=r=>`data-act="open" data-id="${r.id}"`;
   if(view==='strecke') return rows.map((x,k)=>{ const r=x.r, i=start+k; return `<article class="grid rec ${i%2?'alt':''}"><a class="ph" ${go(r)}>${pic(r)}</a><div class="tx"><div>${nb(r,i)}</div><p class="cat">${catH(r)}</p><h2 class="ti" ${go(r)} style="cursor:pointer">${esc(r.title||'Ohne Titel')}</h2>${collFirst(r.intro)?`<p class="st">${esc(collFirst(r.intro))}</p>`:''}<p class="me">${esc(meta(r))}</p></div></article>`; }).join('');
