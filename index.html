@@ -1264,7 +1264,7 @@ async function removeRecipe(id){
 }
 /* ===================== Sammlungen: Datenmodell (localStorage rkCollections) ===================== */
 const COLL_KEY='rkCollections';
-const LAB = (()=>{ try{ const q=new URLSearchParams(location.search); if(q.has('sammlung')) localStorage.setItem('rkLab', q.get('sammlung')==='aus'?'0':'1'); return localStorage.getItem('rkLab')==='1'; }catch(e){ return false; } })();
+const LAB = (()=>{ try{ const q=new URLSearchParams(location.search); if(q.has('sammlung')) localStorage.setItem('rkLab', q.get('sammlung')==='aus'?'0':'1'); return localStorage.getItem('rkLab')!=='0'; }catch(e){ return false; } })();
 let colls=[];
 function normColl(c){ return {...c, id:c.id, title:String(c.title||''), author:c.author||'', intro:c.intro||'', book:(c.book&&typeof c.book==='object')?c.book:null,
   chapters:(Array.isArray(c.chapters)?c.chapters:[]).filter(h=>h&&h.id).map(h=>({...h, id:h.id, title:h.title||'', text:h.text||''})),
@@ -1547,6 +1547,10 @@ function renderHelp(){
     ${S('Grundsätzliches', L([
       'Rezepte liegen nur auf diesem Gerät. Kein Konto, keine Übertragung, offline nutzbar.',
       'Werden App- oder Browserdaten gelöscht, sind auch die Rezepte weg. Darum regelmäßig sichern, siehe „Sichern und wiederherstellen“.']))}
+    ${S('Sammlungen', L([
+      'Der Ordner oben rechts öffnet die Sammlungen. Eine Sammlung fasst Rezepte zu einem Thema oder einem Buch zusammen, mit Vortext, Kapiteln und Titel.',
+      'Rezepte kommen über „Rezepte hinzufügen“ in eine Sammlung oder im Rezeptformular unter „Sammlungen“.',
+      'Oben in der Sammlung wechseln Raster, Strecke und Inhalt die Ansicht. Beim Teilen lässt sich die Sammlung mitgeben.']))}
     ${S('Hinzufügen', L([
       '„Hinzufügen“ öffnet ein neues Rezept. Oben Foto, Screenshot oder Datei antippen oder hineinziehen, oder Text einfügen und „Übernehmen“ tippen.',
       'Fotos werden auf dem Gerät gelesen. Beim ersten Mal werden etwa 45 MB geladen. Kopierter Text ist genauer als ein Foto.',
@@ -1579,7 +1583,7 @@ function renderHelp(){
   </div>`;
 }
 
-const APP_VERSION = '4.5';
+const APP_VERSION = '4.6';
 const LEGAL = { mail:'info@jan-petter.de' };
 const HISTORY = [
   ['0.5','Grundgerüst: Rezepte lokal speichern, Zutaten erkennen, Portionen umrechnen, als HTML-Datei teilen'],
@@ -1604,6 +1608,7 @@ const HISTORY = [
   ['4.3','Foto beim Bearbeiten und Anlegen oben im Rezeptformular, Schriften des StandBy-Dashboards, Scrollbalken mit Abstand zu runden Ecken'],
   ['4.4','Schrift Nunito (Gerundet) eingebettet, Kachelfarben nach den Paletten der Kartensammlung'],
   ['4.5','Schriften unter ihrem echten Namen, Foto-Knopf neben dem Stift, Unsplash-Suche immer mit dem Rezepttitel']
+  ['4.6','Sammlungen mit Vortext, Kapiteln und optionalem Buch in drei Ansichten (Raster, Strecke, Inhalt), neue Standards Orange · Creme, Nunito, Rund und Kacheln, Einstellungen mit Name, Foto im Kochmodus nur auf Wunsch'],
 ];
 function renderInfo(){
   const S=(t,b)=>`<section class="hsec"><h2>${t}</h2>${b}</section>`;

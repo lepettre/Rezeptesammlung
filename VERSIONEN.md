@@ -76,3 +76,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v71: Datenmodell für Sammlungen (Kapitel, Vortext, optionales Buch, Zugehörigkeit je Rezept) in Export, Import und Sicherung, schema.org-Daten in jeder Exportdatei, `FORMAT.md`; Oberfläche vorbereitet, noch nicht sichtbar. Name und Anschrift aus „Version und Rechtliches“ entfernt.
 - v72: Neue Standards Orange · Creme, Nunito, Rund und Kacheln (einmalige Umstellung nur für Geräte mit dem alten Standard, eigene Wahlen bleiben). Ein Knopf „Einstellungen“ oben rechts mit Name und Darstellung. Foto-Hintergrund im Kochmodus nur noch auf Wunsch (Einstellung „Foto im Kochmodus“).
 - v73: Sammlungsseite im Magazinstil mit drei Ansichten (Raster, Strecke, Inhalt), festes Raster, Farben, Schriften, Ecken und Formen aus den Einstellungen; weiter nur mit `?sammlung=1`.
+- v74 (4.6): Sammlungen sichtbar für alle (Ordner-Knopf oben rechts), Hilfeabschnitt „Sammlungen“, Versionsverlauf ergänzt.
