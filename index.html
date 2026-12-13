@@ -75,6 +75,7 @@ img{ max-width:100%; display:block; }
 .search input{ width:100%; height:48px; border:var(--field-bd); background:var(--field); padding:0 16px 0 44px; font-size:17px; border-radius:var(--r); -webkit-appearance:none; }
 .search input::placeholder{ color:var(--ink2); }
 .search input{ padding-right:44px; }
+.search{ box-shadow:0 0 0 100vmax var(--paper); clip-path:inset(0 -100vmax); }
 .search input::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; display:none; }
 .search .sclr{ position:absolute; right:0; top:50%; transform:translateY(-50%); width:44px; height:44px; padding:0; border:0; background:none; color:var(--ink2); display:grid; place-items:center; }
 .search .sclr[hidden]{ display:none; }
@@ -952,7 +953,42 @@ function preClean(text){
   return {text:body, url, chat:chat>0, onlyLink:!!url && body.replace(/\s/g,'').length<12};
 }
 
+/* schema.org/Recipe aus eingefügtem JSON-LD, Seitenquelltext oder dem Kurzbefehl „Rezept kopieren“ (nur vorhandene Angaben, nichts ergänzt) */
+function ldRecipeFromText(t){
+  t=String(t||''); const quelle=(t.match(/<!--quelle:(.*?)-->/)||[])[1]||''; t=t.replace(/<!--quelle:.*?-->/g,'');
+  let blocks=[];
+  if(t.includes('<!--ld-->')) blocks=t.split('<!--ld-->').map(x=>x.trim()).filter(Boolean);
+  else if(/<script[^>]+ld\+json/i.test(t)) blocks=[...t.matchAll(/<script[^>]+ld\+json[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1].trim());
+  else if(/^\s*[\[{]/.test(t)) blocks=[t.trim()];
+  if(!blocks.length) return null;
+  const find=n=>{ if(!n||typeof n!=='object') return null; if(Array.isArray(n)){ for(const x of n){ const r=find(x); if(r) return r; } return null; }
+    const ty=[].concat(n['@type']||[]); if(ty.includes('Recipe')) return n; return find(n['@graph'])||find(n.mainEntity)||null; };
+  let rec=null; for(const b of blocks){ try{ rec=find(JSON.parse(b)); }catch(e){} if(rec) break; }
+  if(!rec) return null;
+  const dec=x=>{ const e=document.createElement('textarea'); e.innerHTML=String(x==null?'':x); return e.value.replace(/<[^>]+>/g,' ').replace(/[ \t\u00a0]+/g,' ').trim(); };
+  const txt=v=>Array.isArray(v)?v.map(txt).filter(Boolean).join(', '):(v&&typeof v==='object'?txt(v.name||v.text||''):dec(v));
+  const iso=v=>{ const m=String(v||'').match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?$/i); return m?((+m[1]||0)*1440+(+m[2]||0)*60+(+m[3]||0))||null:null; };
+  const steps=[]; const walk=(n,top)=>{ if(!n) return; if(typeof n==='string'){ dec(n).split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(x=>steps.push(x)); return; }
+    if(Array.isArray(n)){ n.forEach(x=>walk(x,top)); return; }
+    const ty=[].concat(n['@type']||[]);
+    if(ty.includes('HowToSection')){ if(n.name) steps.push('## '+dec(n.name)); walk(n.itemListElement,false); return; }
+    const x=dec(n.text||n.name||''); if(x) steps.push(x); };
+  walk(rec.recipeInstructions,true);
+  const p={title:dec(rec.name), intro:dec(rec.description), ingredientsText:(rec.recipeIngredient||rec.ingredients||[]).map(dec).filter(Boolean).join('\n'),
+    stepsText:steps.join('\n\n'), tags:[], source:{}, fromLD:true};
+  const y=[].concat(rec.recipeYield||[]).map(x=>dec(x)).find(Boolean);
+  if(y){ const m=y.match(/(\d+(?:[.,]\d+)?)\s*(.*)$/); if(m){ p.servings=parseFloat(m[1].replace(',','.')); p.servingsUnit=m[2].trim()||'Portionen'; } }
+  const pr=iso(rec.prepTime), ck=iso(rec.cookTime), tt=iso(rec.totalTime);
+  if(pr!=null) p.prep=pr; if(ck!=null) p.cook=ck; if(tt!=null&&pr!=null&&ck!=null&&tt>pr+ck) p.rest=tt-pr-ck;
+  p.tags=txt(rec.keywords).split(/[,;]/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+  const au=txt(rec.author), pub=txt(rec.publisher);
+  const url=quelle||(typeof rec.url==='string'?rec.url:'')||(typeof rec.mainEntityOfPage==='string'?rec.mainEntityOfPage:'');
+  if(url) p.source.url=url; if(pub) p.source.name=pub; else if(au) p.source.name=au;
+  return p;
+}
 function parseRecipeText(text){
+  { const ld=ldRecipeFromText(text); if(ld) return ld; }
+  text=String(text||'').replace(/<!--quelle:.*?-->/g,'');
   const PC=preClean(text); text=PC.text;
   const r = {title:'', intro:'', ingredientsText:'', stepsText:'', notes:'', servings:null, servingsUnit:'', prep:null, cook:null, rest:null, difficulty:'', shelfLife:'', tags:[], source:{}};
   let lines = String(text||'').replace(/\r/g,'').replace(/\u00a0/g,' ').split('\n').map(l=>l.replace(/\s+/g,' ').trim());
@@ -2071,6 +2107,8 @@ addEventListener('resize',()=>{if(pref.view==='tiles')tileFit()});
 let ds = null; // Detail-Zustand
 function tickFit(root){ (root||document).querySelectorAll('.stepper .val').forEach(v=>{ const t=v.querySelector('.tk'); if(!t) return; v.classList.remove('run'); v.style.removeProperty('--tkd'); const d=t.scrollWidth-v.clientWidth; if(d>1){ v.classList.add('run'); t.style.setProperty('--tkd',(-d-8)+'px'); v.style.setProperty('--tkd',(-d-8)+'px'); } }); }
 addEventListener('resize',()=>tickFit());
+/* Zahl und Einheit nie trennen („1 l“, „150 g“); wirkt nur beim Anzeigen */
+function nbq(h){ return String(h).replace(/(\d(?:[.,]\d+)?|[½¼¾⅓⅔])\s(?=(?:g|kg|mg|ml|cl|dl|l|EL|TL|Min\.?|Std\.?|Grad|cm|mm|Prisen?|Stück|Tassen?|Becher|Dosen?|Zehen?|Bund|Päckchen)(?![A-Za-zÄÖÜäöüß]))/g,'$1\u00a0'); }
 function renderDetail(keep){
   if(isIOSApp()) preloadPDF().catch(()=>{});
   const r = getR(route.id); if(!r){ go({v:'list'},{replace:true}); return; }
@@ -2102,7 +2140,7 @@ function renderDetail(keep){
       return `<li class="ing ${ds.checked.has(i)?'done':''}" data-act="check" data-i="${i}">
         <button class="qty ${d.conv?'conv':''} ${factor!==1&&d.amount?'scaled':''}" ${d.conv?`data-act="unit" data-i="${i}" data-u="${d.u}" aria-label="Einheit wechseln"`:'tabindex="-1"'}>${amt}</button>
         <span class="nm">${d.scaledName?`<mark class="sc">${esc(d.name)}</mark>`:esc(d.name)}</span></li>`; }).join('')+'</ul></div>').join('')+(multiIng?'</div>':'');
-  const stepHTML = G.steps.map(g=>gh(G.steps,g)+'<ol class="steps">'+parseStepsText(g.text).map(s=>{ if(s.h) return `<li class="grp">${esc(s.h)}</li>`; si++; return `<li class="step ${ds.done.has(si)?'done':''}" data-act="stepdone" data-i="${si}"><p>${factor!==1?scaleStepText(s.t,factor):esc(s.t)}</p></li>`; }).join('')+'</ol>').join('');
+  const stepHTML = G.steps.map(g=>gh(G.steps,g)+'<ol class="steps">'+parseStepsText(g.text).map(s=>{ if(s.h) return `<li class="grp">${esc(s.h)}</li>`; si++; return `<li class="step ${ds.done.has(si)?'done':''}" data-act="stepdone" data-i="${si}"><p>${nbq(factor!==1?scaleStepText(s.t,factor):esc(s.t))}</p></li>`; }).join('')+'</ol>').join('');
   const partHTML = `<div class="cols${multiIng?' multi':''}">
       <section class="ingbox"><h2 class="sechead">Zutaten</h2>${ingIdx>=0?ingHTML:'<p class="muted">Keine Zutaten erfasst.</p>'}</section>
       <section><h2 class="sechead">Zubereitung</h2>${si>=0?stepHTML:'<p class="muted">Keine Schritte erfasst.</p>'}</section></div>`;
@@ -2148,7 +2186,7 @@ function renderDetail(keep){
 }
 /* Kochmodus aus der Rezeptansicht starten: Schritte wie geschrieben, Mengen im Text auf die gewählten Portionen umgerechnet */
 function cookStart(){const r=getR(route.id);if(!r||!ds)return;const factor=ds.shown/(r.servings||1),G=getGroups(r),steps=[];
- G.steps.forEach(g=>parseStepsText(g.text).forEach(st=>{if(st.h)return;steps.push({g:G.steps.length>1||g.t?g.t||'':'',html:factor!==1?scaleStepText(st.t,factor):esc(st.t)})}));if(!steps.length)return;
+ G.steps.forEach(g=>parseStepsText(g.text).forEach(st=>{if(st.h)return;steps.push({g:G.steps.length>1||g.t?g.t||'':'',html:nbq(factor!==1?scaleStepText(st.t,factor):esc(st.t))})}));if(!steps.length)return;
  let k=-1;const ingHTML=G.ing.map(g=>((G.ing.length>1||g.t)&&g.t?`<h4 class="grphead">${esc(g.t)}</h4>`:'')+'<ul class="inglist">'+parseIngredientsText(g.text).map(it=>{if(it.h)return`<li class="grp">${esc(it.h)}</li>`;k++;const d=renderIng(it,factor,ds.mode,ds.over[k]);return`<li class="ing" data-act="kmIngChk" data-i="${k}"><span class="qty">${d.amount?`${d.approx?'ca. ':''}${esc(d.amount)}${d.unit?' '+esc(d.unit):''}`:''}</span> <span class="nm">${esc(d.name)}</span></li>`}).join('')+'</ul>').join('');
  const unitName=r.servingsUnit||(r.servings?'Portionen':'');kmOpen({pair:buntPair((r.courses||[])[0]||''),rid:r.id,photo:pref.kmPhoto?(r.photo||''):'',credit:pref.kmPhoto?(r.photoCredit||null):null,title:r.title||'Rezept',steps,ingHTML,servLabel:r.servings?`${fmtFrac(ds.shown)} ${unitName}`:''})}
 function stepServings(dir){
@@ -2186,6 +2224,7 @@ function kmPaint(){const d=document.getElementById('km');if(!d||!km)return;const
  <div class="km-ing ${km.ingOn?'on':''}"><h3>Zutaten${km.servLabel?` · ${esc(km.servLabel)}`:''}</h3>${km.ingHTML}</div>
  ${km.credit?`<small class="km-cred">Foto <a href="${esc(km.credit.link)}" target="_blank" rel="noopener">${esc(km.credit.name)}</a> · <a href="https://unsplash.com/?utm_source=rezeptesammlung&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></small>`:''}`;
  requestAnimationFrame(()=>kmFit(d.querySelector('.km-t'),17,Math.min(64,Math.max(innerWidth/9,innerHeight/10))))}
+addEventListener('resize',()=>{ const t=km&&document.querySelector('.km-t'); if(t) kmFit(t,17,Math.min(64,Math.max(innerWidth/9,innerHeight/10))); });
 function kmStep(dx){if(!km)return;km.i=Math.max(0,Math.min(km.steps.length-1,km.i+dx));kmPaint()}
 function kmClose(){const d=document.getElementById('km');if(d)d.remove();document.body.style.overflow='';try{km&&km.wl&&km.wl.release()}catch(e){}if(km&&km.key)document.removeEventListener('keydown',km.key);km=null}
 /* ===== Ende BAUSTEIN ===== */
