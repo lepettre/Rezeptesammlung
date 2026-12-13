@@ -107,7 +107,7 @@ img{ max-width:100%; display:block; }
 .rcard{ display:grid; grid-template-columns:84px 1fr; gap:14px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); cursor:pointer; }
 .rcard .cov{ width:84px; height:84px; overflow:hidden; background:var(--paper2); border-radius:var(--rt); }
 .rcard .cov img,.rcard .cov svg{ width:100%; height:100%; object-fit:cover; display:block; }
-.rcard h3{ font:var(--disp-w) 18px/1.22 var(--f-disp); letter-spacing:var(--disp-ls); margin:0 0 5px; hyphens:auto; -webkit-hyphens:auto; }
+.rcard h3{ font:var(--disp-w) 18px/1.22 var(--f-disp); letter-spacing:var(--disp-ls); margin:0 0 5px; hyphens:manual; -webkit-hyphens:manual; overflow-wrap:break-word; }
 .rcard .meta{ font-size:14px; color:var(--ink2); display:flex; flex-wrap:wrap; gap:4px 12px; }
 .rcard .meta .mono{ font-size:13px; color:var(--ink); }
 .rcard .fav{ color:var(--rot); }
@@ -147,7 +147,7 @@ img{ max-width:100%; display:block; }
 .empty h2{ font:var(--disp-w) 28px/1.05 var(--f-disp); margin:0 0 10px; }
 .empty p{ margin:0 0 18px; color:var(--ink2); }
 
-.fab{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:30; height:58px; padding:0 22px 0 18px; border:0; background:var(--rot); color:var(--on-rot); font:var(--disp-w) 17px/1 var(--f-disp); display:flex; align-items:center; gap:8px; box-shadow:var(--fab-shadow); border-radius:var(--r); }
+.fab{ position:fixed; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100vw - 24px); white-space:nowrap; bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:30; height:58px; padding:0 22px 0 18px; border:0; background:var(--rot); color:var(--on-rot); font:var(--disp-w) 17px/1 var(--f-disp); display:flex; align-items:center; gap:8px; box-shadow:var(--fab-shadow); border-radius:var(--r); }
 .fab svg{ width:24px; height:24px; }
 .fab:active{ transform:translate(calc(-50% + 1px),1px); }
 
@@ -250,7 +250,8 @@ body.dropping .dropzone, .dropzone:hover{ border-color:var(--rot); }
 .d2 .card .ph{ aspect-ratio:4/5; }
 @media(min-width:700px){ .d2 .card.f .ph{ aspect-ratio:auto; height:calc(100% - 128px); min-height:320px; } }
 .d2 .card .ti{ font:var(--disp-w) clamp(16.5px,1.9vw,26px)/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:14px 0 0; text-wrap:balance; }
-.d2 .card.f .ti{ font-size:clamp(24px,3vw,40px); }
+@media(min-width:700px){ .d2 .card.f .ti{ font-size:clamp(24px,3vw,40px); } }
+.mg .ti{ overflow-wrap:break-word; hyphens:manual; -webkit-hyphens:manual; min-width:0; }
 .d2 .card .cat{ margin-top:14px; }
 /* 3 Inhalt */
 .d3 .open{ padding-top:clamp(28px,6vw,72px); row-gap:20px; }
@@ -277,10 +278,11 @@ body.dropping .dropzone, .dropzone:hover{ border-color:var(--rot); }
 #results img{ -webkit-user-drag:none; }
 .selbtn{ border:0; background:none; font:700 14px var(--f-body); color:var(--ink); padding:4px 0 4px 14px; text-decoration:underline; text-underline-offset:3px; }
 body.selmode .fab{ display:none; }
-.selbar{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:40; display:flex; align-items:center; gap:8px; padding:8px 8px 8px 18px; border-radius:999px; background:var(--card); color:var(--ink); box-shadow:var(--fab-shadow); max-width:calc(100% - 24px); }
-.selbar .seln{ font-weight:700; font-size:14px; white-space:nowrap; margin-right:4px; }
-.selbar .btn{ height:40px; padding:0 14px; white-space:nowrap; }
-.selbar .iconbtn{ width:36px; height:36px; font-size:22px; }
+.selbar{ position:fixed; left:50%; transform:translateX(-50%); width:max-content; bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:40; display:flex; align-items:center; gap:8px; padding:8px 8px 8px 18px; border-radius:999px; background:var(--card); color:var(--ink); box-shadow:var(--fab-shadow); max-width:calc(100vw - 20px); }
+.selbar .seln{ flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; font-weight:700; font-size:14px; white-space:nowrap; margin-right:2px; }
+@media(max-width:430px){ .selbar .seln small{ display:none; } .selbar .seln b{ display:inline-grid; place-items:center; min-width:30px; height:30px; padding:0 6px; border-radius:15px; background:var(--ink); color:var(--paper); font-size:14px; } }
+.selbar .btn{ flex:none; height:40px; padding:0 12px; white-space:nowrap; }
+.selbar .iconbtn{ flex:none; min-width:0; width:34px; height:36px; font-size:22px; }
 body.selmode #results .rtile::after,body.selmode #results .rcard::after{ content:''; position:absolute; top:10px; right:10px; width:26px; height:26px; border-radius:50%; border:2.5px solid #fff; background:rgba(0,0,0,.22); z-index:6; box-sizing:border-box; }
 body.selmode #results .rcard{ position:relative; }
 body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--card); right:4px; top:50%; margin-top:-13px; }
@@ -297,7 +299,7 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .ccard img.bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
 .ccard .shade{ position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,.04) 72%); z-index:-1; }
 .ccard .ck{ font:700 12px var(--f-mono); letter-spacing:.12em; text-transform:uppercase; opacity:.9; }
-.ccard .ct{ font:var(--disp-w) clamp(26px,7vw,40px)/1.05 var(--f-disp); letter-spacing:var(--disp-ls); margin-top:8px; text-wrap:balance; }
+.ccard .ct{ display:block; overflow-wrap:break-word; hyphens:manual; -webkit-hyphens:manual; font:var(--disp-w) clamp(26px,7vw,40px)/1.05 var(--f-disp); letter-spacing:var(--disp-ls); margin-top:8px; text-wrap:balance; }
 .ccard .cw{ font-size:14px; margin-top:6px; opacity:.92; }
 .ccard .cstk{ position:absolute; top:16px; right:16px; display:flex; }
 .ccard .cstk img{ width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.92); margin-left:-11px; }
@@ -1731,6 +1733,7 @@ function renderColls(){
   ${colls.length?`<div class="cgrid">${colls.map(c=>collCardHTML(c,false)).join('')}</div>`:`<div class="empty"><h2>Noch keine Sammlung.</h2><p>Fasse Rezepte zu einem Thema oder einem Buch zusammen, zum Beispiel „Weihnachten 2026“.</p></div>`}
   </div>
   <button class="fab" data-act="newcoll">${ICON.plus}Neue Sammlung</button>`;
+  requestAnimationFrame(()=>fitWords());
 }
 /* Auswahlmodus in der Rezeptliste: mehrere Rezepte in eine Sammlung */
 const sel={on:false, ids:new Set(), target:null};
@@ -1740,7 +1743,7 @@ function renderSelBar(){
   document.body.classList.add('selmode');
   if(!b){ b=document.createElement('div'); b.id='selbar'; b.className='selbar'; document.body.appendChild(b); }
   const n=sel.ids.size;
-  b.innerHTML=`<span class="seln">${n} gewählt</span><button class="btn" data-act="selall">Alle</button><button class="btn primary" data-act="selsheet">Zu Sammlung</button><button class="iconbtn seldel" data-act="seldel" aria-label="Löschen">${ICON.trash}</button><button class="iconbtn" data-act="selcancel" aria-label="Auswahl beenden">×</button>`;
+  b.innerHTML=`<span class="seln"><b>${n}</b><small> gewählt</small></span><button class="btn" data-act="selall">Alle</button><button class="btn primary" data-act="selsheet">Zu Sammlung</button><button class="iconbtn seldel" data-act="seldel" aria-label="Löschen">${ICON.trash}</button><button class="iconbtn" data-act="selcancel" aria-label="Auswahl beenden">×</button>`;
 }
 function applySel(){ if(!sel.on) return; document.querySelectorAll('#results [data-id]').forEach(el=>el.classList.toggle('is-sel', sel.ids.has(el.dataset.id))); }
 function toggleSel(el){ const id=el.dataset.id; if(sel.ids.has(id)) sel.ids.delete(id); else sel.ids.add(id); el.classList.toggle('is-sel', sel.ids.has(id)); renderSelBar(); }
@@ -1786,6 +1789,7 @@ function renderCollBand(){
   } else {
     el.innerHTML = `<section class="cband"><div class="chead"><h2>Sammlungen</h2><button data-act="colls">Alle ${colls.length}</button></div><div class="crow">${colls.map(c=>collCardHTML(c,false)).join('')}</div></section>`;
   }
+  requestAnimationFrame(()=>fitWords(el));
   if(LAB && !pref.collIntro && !collIntroDone && route.v==='list'){ collIntroDone=true; setTimeout(()=>{ if(route.v==='list' && !$('#scrim')) collIntro(); },700); }
   else if(pref.collIntro && !pref.selTip && recipes.length>=3 && route.v==='list' && !$('#scrim')){ pref.selTip=1; savePref(); setTimeout(()=>toast('Tipp: Rezept gedrückt halten zum Auswählen'),1200); }
 }
@@ -1813,6 +1817,12 @@ function colRGB(css){ const t=document.createElement('i'); t.style.color=css; do
 function colCR(a,b){ const L=([r,g,b])=>{ const f=v=>{ v/=255; return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4); }; return .2126*f(r)+.7152*f(g)+.0722*f(b); }; const x=L(a), y=L(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); }
 /* Zahlenmarke: Farbpaar der Kategorie, bei zu geringem Abstand zur Seite neutral */
 function badgePair(c){ const bp=buntPair(c)||['var(--rot)','var(--paper)']; return (colCR(colRGB(bp[0]), colRGB('var(--paper)'))<1.6 || colCR(colRGB(bp[0]), colRGB(bp[1]))<3) ? ['var(--ink)','var(--paper)'] : bp; }
+function fitWords(root){
+  (root||document).querySelectorAll('.ccard .ct, .mg .card .ti, .mg .rec .ti, .mg .row .ti').forEach(t=>{
+    t.style.fontSize=''; let fs=parseFloat(getComputedStyle(t).fontSize); const min=Math.max(13,fs*.55);
+    while(t.scrollWidth>t.clientWidth+1 && fs>min){ fs-=.5; t.style.fontSize=fs+'px'; }
+  });
+}
 function collFirst(s){ s=(s||'').replace(/\s+/g,' ').trim(); if(!s) return ''; const m=s.match(/^(.{60,170}?[.!?])\s/); return m?m[1]:(s.length>170?s.slice(0,160).replace(/\s\S*$/,'')+' …':s); }
 function collItems(view, rows, start){
   const meta=r=>[ totalMin(r)!=null?fmtDuration(totalMin(r)):'', r.servings?`${fmtFrac(r.servings)} ${(r.servingsUnit||'Portionen').split(' ')[0]}`:'' ].filter(Boolean).join(' · ');
@@ -1849,6 +1859,7 @@ function renderColl(){
     ${body||'<p class="muted" style="margin-top:32px">Noch keine Rezepte in dieser Sammlung.</p>'}
     <p style="margin:48px 0 0"><button class="btn" data-act="collpick">${ICON.plus} Rezepte hinzufügen</button></p>
   </div>`;
+  requestAnimationFrame(()=>fitWords());
 }
 const chapEditHTML = h => `<div class="gcard" data-cid="${h.id}"><label class="fld"><span>Kapiteltitel</span><input class="in ct" value="${esc(h.title)}" placeholder="z. B. Plätzchen"></label><label class="fld"><span>Erklärung zum Kapitel (optional)</span><textarea class="ta cx">${esc(h.text)}</textarea></label><button type="button" class="btn ghost" data-act="delchap">${ICON.trash} Kapitel entfernen</button></div>`;
 function renderCollEdit(){
@@ -1930,7 +1941,8 @@ function renderList(){
   renderFilters(); renderResults(); updateCount(); stickyVar();
 }
 function stickyVar(){ const se=$('.search'); if(se) document.documentElement.style.setProperty('--sh', se.offsetHeight+'px'); }
-addEventListener('resize',()=>{ if(route.v==='list') stickyVar(); });
+addEventListener('resize',()=>{ if(route.v==='list') stickyVar(); if(route.v==='list'||route.v==='coll'||route.v==='colls') fitWords(); });
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ if(route.v==='list'||route.v==='coll'||route.v==='colls') fitWords(); });
 function updateCount(){ const c=$('#count'); if(c) c.textContent = recipes.length + (recipes.length===1?' Rezept':' Rezepte'); }
 function allTags(){ const s=new Set(); recipes.forEach(r=>(r.tags||[]).forEach(t=>s.add(t))); return [...s].sort(new Intl.Collator('de').compare); }
 function usedCourses(){ const s=new Set(); recipes.forEach(r=>(r.courses||[]).forEach(t=>s.add(t))); const order=COURSES.map(c=>c[0]); return [...s].sort((a,b)=>((order.indexOf(a)+1)||99)-((order.indexOf(b)+1)||99)); }
