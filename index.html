@@ -74,6 +74,11 @@ img{ max-width:100%; display:block; }
 .search{ position:sticky; top:env(safe-area-inset-top,0px); z-index:16; background:var(--paper); padding:8px 0; }
 .search input{ width:100%; height:48px; border:var(--field-bd); background:var(--field); padding:0 16px 0 44px; font-size:17px; border-radius:var(--r); -webkit-appearance:none; }
 .search input::placeholder{ color:var(--ink2); }
+.search input{ padding-right:44px; }
+.search input::-webkit-search-cancel-button{ -webkit-appearance:none; appearance:none; display:none; }
+.search .sclr{ position:absolute; right:0; top:50%; transform:translateY(-50%); width:44px; height:44px; padding:0; border:0; background:none; color:var(--ink2); display:grid; place-items:center; }
+.search .sclr[hidden]{ display:none; }
+.search .sclr svg{ position:static; width:14px; height:14px; }
 .search svg{ position:absolute; left:13px; top:19px; width:22px; height:22px; color:var(--ink2); }
 .filters{ position:sticky; top:calc(env(safe-area-inset-top,0px) + var(--sh,60px)); z-index:15; background:var(--paper); margin:4px -18px 0; }
 .frow{ display:flex; gap:8px; overflow-x:auto; padding:4px 18px 8px; scrollbar-width:none; }
@@ -1633,7 +1638,7 @@ function renderHelp(){
     ${S('Sammlungen', L([
       'Sammlungen stehen auf der Startseite unter der Suche. Sie fassen Rezepte zu einem Thema oder Buch zusammen, mit Vortext und Kapiteln.',
       'Zuordnen geht auf der Startseite mit gedrückt halten und weiteren Rezepten, in der Sammlung über „Rezepte hinzufügen“ und im Rezeptformular unter „Sammlungen“.',
-      'Oben wechselt die Ansicht zwischen Raster, Strecke und Inhalt. Unter „Teilen & sichern“ nimmt „Mit Sammlungen teilen“ Vortext, Kapitel und Zuordnung in die Datei auf.',
+      'Oben wechselt die Ansicht zwischen Karten, Groß und Liste. Unter „Teilen & sichern“ nimmt „Mit Sammlungen teilen“ Vortext, Kapitel und Zuordnung in die Datei auf.',
       'Der Druck beginnt mit Titelseite und Inhalt, danach folgt jedes Rezept auf einer neuen Seite. Auf dem iPhone entsteht dafür ein PDF, das sich über Teilen drucken lässt.']))}
     ${S('Mehrere Rezepte', L([
       'Auf der Startseite ein Rezept gedrückt halten, dann weitere antippen. Unten stehen „Zu Sammlung“ und das Löschen. Am Computer genügt ein Rechtsklick.']))}
@@ -1694,7 +1699,7 @@ const HISTORY = [
   ['4.3','Foto beim Bearbeiten und Anlegen oben im Rezeptformular, Schriften des StandBy-Dashboards, Scrollbalken mit Abstand zu runden Ecken'],
   ['4.4','Schrift Nunito (Gerundet) eingebettet, Kachelfarben nach den Paletten der Kartensammlung'],
   ['4.5','Schriften unter ihrem echten Namen, Foto-Knopf neben dem Stift, Unsplash-Suche immer mit dem Rezepttitel'],
-  ['4.6','Sammlungen mit Vortext, Kapiteln und optionalem Buch in drei Ansichten (Raster, Strecke, Inhalt), neue Standards Orange · Creme, Nunito, Rund und Kacheln, Einstellungen mit Name, Foto im Kochmodus nur auf Wunsch'],
+  ['4.6','Sammlungen mit Vortext, Kapiteln und optionalem Buch in drei Ansichten (Karten, Groß, Liste), neue Standards Orange · Creme, Nunito, Rund und Kacheln, Einstellungen mit Name, Foto im Kochmodus nur auf Wunsch'],
   ['4.7','Sammlungen als Karten auf der Startseite, Einführung beim ersten Aufruf, Druck mit Titelseite und Inhalt, jedes Rezept auf einer neuen Seite, Hinweis im Importdialog'],
   ['4.8','Rezepte in der Liste auswählen und gesammelt einer Sammlung zuordnen, im Rezeptformular neue Sammlung anlegen, Teilen, Sichern und Importieren in den Einstellungen, ein Knopf oben rechts'],
   ['4.9','Zurück führt genau an die vorige Stelle, Suche und Filter haften beim Scrollen, kleine Vorschaubilder für Liste und Kacheln, Auswahl durch langes Drücken mit Löschen, größere Tippflächen, aufgeräumter Code'],
@@ -1826,7 +1831,7 @@ function collIntro(){
   pref.collIntro=1; savePref();
   sheet(`<div class="cintro">${collBanner()}<h2>Eine neue, aufregende Art, Rezepte zu sammeln</h2><p>Sammlungen vereinen mehrere Rezepte und zeigen, was zusammengehört. Egal, ob von einer Köchin oder passend zur Jahreszeit. Jetzt auf der Startseite entdecken.</p><div class="stack"><button class="btn primary fin" data-act="collintrogo">Entdecken</button></div></div>`);
 }
-const COLL_VIEWS=[['raster','Raster'],['strecke','Strecke'],['inhalt','Inhalt']];
+const COLL_VIEWS=[['raster','Karten'],['strecke','Groß'],['inhalt','Liste']];
 function collHeadHTML(c, n){
   const bk=c.book||{}, same=bk.title&&bk.title===c.title;
   const mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/), T1=mm?mm[1]:c.title;
@@ -1950,7 +1955,7 @@ function renderList(){
   <div class="wrap">
     <div class="masthead"><h1>Rezepte</h1><div class="mbtns">
       <button class="mb" data-act="look" aria-label="Einstellungen, Teilen und Importieren">${ICON.sliders}</button></div></div>
-    <div class="search">${ICON.search}<input id="q" type="search" placeholder="Suchen" value="${esc(filt.q)}" autocomplete="off" enterkeyhint="search"></div>
+    <div class="search">${ICON.search}<input id="q" type="search" placeholder="Suchen" value="${esc(filt.q)}" autocomplete="off" enterkeyhint="search"><button type="button" class="sclr" id="qx" aria-label="Suche löschen"${filt.q?'':' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
     <div id="collband"></div>
     <div class="filters" id="filters"></div>
     <div class="sortline"><span id="hits"></span><span class="count" id="count"></span></div>
@@ -1958,7 +1963,8 @@ function renderList(){
     <p class="helplink"><button type="button" data-act="help">So funktioniert die App</button><span aria-hidden="true">·</span><button type="button" data-act="info">Version und Rechtliches</button></p>
   </div>
   <button class="fab" data-act="new">${ICON.plus}Hinzufügen</button>`;
-  $('#q').addEventListener('input', e=>{ filt.q=e.target.value; renderResults(); });
+  $('#q').addEventListener('input', e=>{ filt.q=e.target.value; $('#qx').hidden=!filt.q; renderResults(); });
+  $('#qx').addEventListener('click',()=>{ const q=$('#q'); q.value=''; filt.q=''; $('#qx').hidden=true; renderResults(); q.focus(); });
   renderFilters(); renderResults(); updateCount(); stickyVar();
 }
 function stickyVar(){ const se=$('.search'); if(se) document.documentElement.style.setProperty('--sh', se.offsetHeight+'px'); }
