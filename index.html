@@ -306,7 +306,9 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .ccard.hero{ min-height:clamp(240px,58vw,380px); padding:clamp(18px,3vw,32px); }
 .ccard.hero .ct{ font-size:clamp(30px,8vw,56px); max-width:16ch; }
 @media(min-width:900px){ .ccard.hero{ min-height:340px; } .crow{ margin:0; padding:0 0 4px; } .crow .ccard{ flex-basis:340px; } }
-.cgrid{ display:grid; grid-template-columns:1fr; gap:14px; margin:6px 0 120px; }
+.cgrid{ display:grid; grid-template-columns:1fr; gap:14px; margin:6px 0 0; }
+.cnew{ margin:28px 0 72px; }
+.empty + .cnew{ margin-top:0; }
 @media(min-width:700px){ .cgrid{ grid-template-columns:repeat(2,1fr); } }
 @media(min-width:1100px){ .cgrid{ grid-template-columns:repeat(3,1fr); } }
 .cteaser{ display:flex; align-items:center; gap:12px; margin:14px 0 8px; padding:14px 14px 14px 16px; border-radius:var(--rt,18px); background:var(--gelb); color:var(--on-gelb,var(--ink)); }
@@ -1731,8 +1733,8 @@ function renderColls(){
   app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="tabrez">${ICON.back}Start</button><span class="grow"></span></div></div>
   <div class="wrap"><h1 class="dtitle">Sammlungen</h1>
   ${colls.length?`<div class="cgrid">${colls.map(c=>collCardHTML(c,false)).join('')}</div>`:`<div class="empty"><h2>Noch keine Sammlung.</h2><p>Fasse Rezepte zu einem Thema oder einem Buch zusammen, zum Beispiel „Weihnachten 2026“.</p></div>`}
-  </div>
-  <button class="fab" data-act="newcoll">${ICON.plus}Neue Sammlung</button>`;
+  <p class="cnew"><button class="btn" data-act="newcoll">${ICON.plus} Neue Sammlung</button></p>
+  </div>`;
   requestAnimationFrame(()=>fitWords());
 }
 /* Auswahlmodus in der Rezeptliste: mehrere Rezepte in eine Sammlung */
