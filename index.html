@@ -296,6 +296,17 @@ body.dropping .dropzone, .dropzone:hover{ border-color:var(--rot); }
 .mg .card{ min-width:0; }
 .d2 .card.f .st{ display:none; }
 @media(min-width:700px){ .d2 .card.f .st{ display:block; } }
+.selbtn{ border:0; background:none; font:700 13.5px var(--f-body); color:var(--ink); padding:4px 0 4px 14px; text-decoration:underline; text-underline-offset:3px; }
+body.selmode .fab{ display:none; }
+.selbar{ position:fixed; left:50%; transform:translateX(-50%); bottom:calc(18px + env(safe-area-inset-bottom,0px)); z-index:40; display:flex; align-items:center; gap:8px; padding:8px 8px 8px 18px; border-radius:999px; background:var(--card); color:var(--ink); box-shadow:var(--fab-shadow); max-width:calc(100% - 24px); }
+.selbar .seln{ font-weight:700; font-size:14px; white-space:nowrap; margin-right:4px; }
+.selbar .btn{ height:40px; padding:0 14px; white-space:nowrap; }
+.selbar .iconbtn{ width:36px; height:36px; font-size:22px; }
+body.selmode #results .rtile::after,body.selmode #results .rcard::after{ content:''; position:absolute; top:10px; right:10px; width:26px; height:26px; border-radius:50%; border:2.5px solid #fff; background:rgba(0,0,0,.22); z-index:6; box-sizing:border-box; }
+body.selmode #results .rcard{ position:relative; }
+body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--card); right:4px; top:50%; margin-top:-13px; }
+#results .is-sel::after{ content:'✓'!important; display:grid; place-items:center; background:var(--ink)!important; color:var(--paper); border-color:var(--paper)!important; font:800 15px/1 var(--f-body); }
+#results .rtile.is-sel{ outline:3px solid var(--ink); outline-offset:2px; }
 .cband{ margin:14px 0 8px; }
 .cband .chead{ display:flex; align-items:baseline; justify-content:space-between; margin:0 0 10px; }
 .cband .chead h2{ font:var(--disp-w) 22px/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:0; }
@@ -1456,6 +1467,11 @@ function lookSheet(){
   const row=(label,opts,act,val)=>`<div class="lrow"><span>${label}</span><span class="seg small">${opts.map(([k,l])=>`<button class="${val===k?'on':''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</span></div>`;
   const stripe=F=>{ const c=F.sw||[F.ha.d[0],F.ha.l[0],F.ha.l[2]]; const w=100/c.length; return `linear-gradient(90deg,${c.map((x,i)=>`${x} ${i*w}% ${(i+1)*w}%`).join(',')})`; };
   sheet(`<h2>Einstellungen</h2>
+   <div class="stack addopts" style="margin-bottom:14px">
+     <button class="btn" data-act="sharelib">${ICON.share}<span><b>Teilen & sichern</b><small>Rezepte als Datei speichern oder weitergeben</small></span></button>
+     <button class="btn" data-act="importfile">${ICON.folder}<span><b>Importieren</b><small>Sicherung, Sammlung oder Rezepte einlesen</small></span></button>
+     ${LAB?`<button class="btn" data-act="colls">${ICON.copy}<span><b>Sammlungen</b><small>Übersicht und neue Sammlung</small></span></button>`:''}
+   </div>
    <label class="fld" style="margin-bottom:10px"><span>Name <small class="muted" style="font-weight:400">erscheint bei geteilten Rezepten</small></span><input class="in" id="nameInL" value="${esc(myName())}" placeholder="z. B. Jan" autocomplete="given-name"></label>
    ${row('Modus',MODI,'setmode',pref.mode||'light')}
    <div class="lrow lcap"><span>Farbwelt</span></div>
@@ -1542,6 +1558,7 @@ let route = {v:'list'};
 function go(r){ route=r; render(); window.scrollTo(0,0); }
 function render(){
   releaseWake();
+  if(route.v!=='list' && sel.on) endSel();
   if(route.v==='list') renderList();
   else if(route.v==='detail') renderDetail();
   else if(route.v==='help') renderHelp();
@@ -1580,8 +1597,8 @@ function renderHelp(){
       'Rezepte liegen nur auf diesem Gerät. Kein Konto, keine Übertragung, offline nutzbar.',
       'Werden App- oder Browserdaten gelöscht, sind auch die Rezepte weg. Darum regelmäßig sichern, siehe „Sichern und wiederherstellen“.']))}
     ${S('Sammlungen', L([
-      'Der Ordner oben rechts führt zu den Sammlungen. Sie fassen Rezepte zu einem Thema oder Buch zusammen, mit Vortext und Kapiteln.',
-      'Zugeordnet wird über „Rezepte hinzufügen“ in der Sammlung oder im Rezeptformular unter „Sammlungen“.',
+      'Sammlungen stehen auf der Startseite unter der Suche. Sie fassen Rezepte zu einem Thema oder Buch zusammen, mit Vortext und Kapiteln.',
+      'Zuordnen geht auf der Startseite über „Auswählen“, in der Sammlung über „Rezepte hinzufügen“ und im Rezeptformular unter „Sammlungen“.',
       'Oben wechselt die Ansicht zwischen Raster, Strecke und Inhalt. Unter „Teilen & sichern“ nimmt „Mit Sammlungen teilen“ Vortext, Kapitel und Zuordnung in die Datei auf.',
       'Der Druck beginnt mit Titelseite und Inhalt, danach folgt jedes Rezept auf einer neuen Seite. Auf dem iPhone entsteht dafür ein PDF, das sich über Teilen drucken lässt.']))}
     ${S('Hinzufügen', L([
@@ -1602,9 +1619,9 @@ function renderHelp(){
       'Vorhandene Schlagwörter werden vorgeschlagen.']))}
     ${S('Suchen', L(['Sucht in Titel, Zutaten, Schlagwörtern und Personen. Umlaute und kleine Tippfehler spielen keine Rolle.']))}
     ${S('Sichern und wiederherstellen', L([
-      '„Teilen &amp; sichern“ oben in der Liste speichert alle Rezepte in einer HTML-Datei. Sie dient als Sicherung, ist ohne App lesbar und lässt sich Freunden schicken.',
+      '„Teilen &amp; sichern“ in den Einstellungen (oben rechts) speichert alle Rezepte in einer HTML-Datei. Sie dient als Sicherung, ist ohne App lesbar und lässt sich Freunden schicken.',
       'Die Datei in iCloud, Google Drive oder einem anderen Speicher ablegen.',
-      'Wiederherstellen oder die Datei eines Freundes einlesen: „Teilen &amp; sichern“, dann „Sicherung oder Sammlung importieren“. Das geht auch, wenn noch keine Rezepte vorhanden sind.',
+      'Wiederherstellen oder die Datei eines Freundes einlesen: Einstellungen, dann „Importieren“. Das geht auch, wenn noch keine Rezepte vorhanden sind.',
       'Rezepte von Freunden erhalten den Vermerk „geteilt von“ und lassen sich danach filtern. Die eigene Sicherung wird mit „Als eigenes Rezept übernehmen“ ohne den Vermerk übernommen. Vorhandene Rezepte werden nicht doppelt angelegt.']))}
     ${S('Drucken', L(['Hoch- oder Querformat im Druckdialog wählen. Auf dem iPhone als PDF über Teilen drucken.']))}
     ${S('Darstellung', L(['Modus (Hell, Dunkel, Automatisch), dreizehn Farbwelten, acht Schriften, drei Eckenformen und zwei Symbolarten. Gilt nur auf diesem Gerät.']))}
@@ -1616,7 +1633,7 @@ function renderHelp(){
   </div>`;
 }
 
-const APP_VERSION = '4.7';
+const APP_VERSION = '4.8';
 const LEGAL = { mail:'info@jan-petter.de' };
 const HISTORY = [
   ['0.5','Grundgerüst: Rezepte lokal speichern, Zutaten erkennen, Portionen umrechnen, als HTML-Datei teilen'],
@@ -1643,6 +1660,7 @@ const HISTORY = [
   ['4.5','Schriften unter ihrem echten Namen, Foto-Knopf neben dem Stift, Unsplash-Suche immer mit dem Rezepttitel']
   ['4.6','Sammlungen mit Vortext, Kapiteln und optionalem Buch in drei Ansichten (Raster, Strecke, Inhalt), neue Standards Orange · Creme, Nunito, Rund und Kacheln, Einstellungen mit Name, Foto im Kochmodus nur auf Wunsch'],
   ['4.7','Sammlungen als Karten auf der Startseite, Einführung beim ersten Aufruf, Druck mit Titelseite und Inhalt, jedes Rezept auf einer neuen Seite, Hinweis im Importdialog'],
+  ['4.8','Rezepte in der Liste auswählen und gesammelt einer Sammlung zuordnen, im Rezeptformular neue Sammlung anlegen, Teilen, Sichern und Importieren in den Einstellungen, ein Knopf oben rechts'],
 ];
 function renderInfo(){
   const S=(t,b)=>`<section class="hsec"><h2>${t}</h2>${b}</section>`;
@@ -1694,11 +1712,41 @@ function collCardHTML(c, hero){
   return `<a class="ccard${hero?' hero':''}${ph?' ph':''}" data-act="opencoll" data-id="${c.id}" style="--cbg:${bp[0]};--cfg:${ph?'#fff':bp[1]}">${ph?`<img class="bg" src="${ph}" alt="" loading="lazy"><span class="shade"></span>`:''}${stack?`<span class="cstk">${stack}</span>`:''}<span class="ck">Sammlung · ${n} ${n===1?'Rezept':'Rezepte'}</span><span class="ct">${esc(T1)}</span>${who?`<span class="cw">${esc(who)}</span>`:''}</a>`;
 }
 function renderColls(){
-  app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="tabrez">${ICON.back}Rezepte</button><span class="grow"></span></div></div>
+  app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="tabrez">${ICON.back}Start</button><span class="grow"></span></div></div>
   <div class="wrap"><h1 class="dtitle">Sammlungen</h1>
   ${colls.length?`<div class="cgrid">${colls.map(c=>collCardHTML(c,false)).join('')}</div>`:`<div class="empty"><h2>Noch keine Sammlung.</h2><p>Fasse Rezepte zu einem Thema oder einem Buch zusammen, zum Beispiel „Weihnachten 2026“.</p></div>`}
   </div>
   <button class="fab" data-act="newcoll">${ICON.plus}Neue Sammlung</button>`;
+}
+/* Auswahlmodus in der Rezeptliste: mehrere Rezepte in eine Sammlung */
+const sel={on:false, ids:new Set(), target:null};
+function renderSelBar(){
+  let b=document.getElementById('selbar');
+  if(!sel.on){ if(b) b.remove(); document.body.classList.remove('selmode'); return; }
+  document.body.classList.add('selmode');
+  if(!b){ b=document.createElement('div'); b.id='selbar'; b.className='selbar'; document.body.appendChild(b); }
+  const n=sel.ids.size;
+  b.innerHTML=`<span class="seln">${n} ${n===1?'Rezept':'Rezepte'} gewählt</span><button class="btn" data-act="selall">Alle</button><button class="btn primary" data-act="selsheet">Zu Sammlung</button><button class="iconbtn" data-act="selcancel" aria-label="Auswahl beenden">×</button>`;
+}
+function applySel(){ if(!sel.on) return; document.querySelectorAll('#results [data-id]').forEach(el=>el.classList.toggle('is-sel', sel.ids.has(el.dataset.id))); }
+function toggleSel(el){ const id=el.dataset.id; if(sel.ids.has(id)) sel.ids.delete(id); else sel.ids.add(id); el.classList.toggle('is-sel', sel.ids.has(id)); renderSelBar(); }
+function endSel(){ sel.on=false; sel.ids.clear(); sel.target=null; renderSelBar(); document.querySelectorAll('.is-sel').forEach(e=>e.classList.remove('is-sel')); const b=document.querySelector('.selbtn'); if(b) b.textContent='Auswählen'; }
+function selSheet(){
+  const n=sel.ids.size; if(!n){ toast('Zuerst Rezepte antippen'); return; }
+  const c=getColl(sel.target);
+  sheet(`<h2>${n} ${n===1?'Rezept':'Rezepte'} zu einer Sammlung</h2>
+    ${colls.length?`<div class="optlist">${colls.map(x=>`<button class="${x.id===sel.target?'on':''}" data-act="selpick" data-v="${x.id}">${esc(x.title)}</button>`).join('')}</div>`:''}
+    <label class="fld"><span>${colls.length?'Oder neue Sammlung':'Neue Sammlung'}</span><input class="in" id="selNew" placeholder="z. B. Weihnachten 2026" autocomplete="off"></label>
+    ${c&&c.chapters.length?`<label class="fld"><span>Kapitel</span><select class="in" id="selCh"><option value="">Ohne Kapitel</option>${c.chapters.map(h=>`<option value="${h.id}">${esc(h.title||'Kapitel')}</option>`).join('')}</select></label>`:''}
+    <div class="stack"><button class="btn primary fin" data-act="selgo">Hinzufügen</button><button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
+}
+async function selGo(){
+  const nt=($('#selNew')||{value:''}).value.trim(); let c=null;
+  if(nt){ c=blankColl(); c.title=nt; colls.unshift(c); saveColls(); } else c=getColl(sel.target);
+  if(!c){ toast('Sammlung wählen oder neu benennen'); return; }
+  const ch=(!nt&&$('#selCh'))?$('#selCh').value:''; let no=collRecipes(c.id).reduce((m,x)=>Math.max(m,x.m.no||0),0); let k=0;
+  for(const id of [...sel.ids]){ const r=getR(id); if(!r) continue; r.memberships=(r.memberships||[]).filter(m=>m&&m.c!==c.id).concat([{c:c.id, ch, no:++no}]); await persist(r); k++; }
+  closeSheet(); endSel(); renderCollBand(); toast(`${k} ${k===1?'Rezept':'Rezepte'} in „${c.title}“`);
 }
 let collIntroDone=false;
 function renderCollBand(){
@@ -1708,7 +1756,7 @@ function renderCollBand(){
   if(!colls.length){
     el.innerHTML = pref.collTeaser===false ? '' : `<div class="cteaser"><div><b>Neu: Sammlungen</b><span>Rezepte zu einem Thema oder Buch zusammenfassen.</span></div><button class="btn" data-act="newcoll">Anlegen</button><button class="x" data-act="hideteaser" aria-label="Ausblenden">×</button></div>`;
   } else if(colls.length===1){
-    el.innerHTML = `<section class="cband"><div class="chead"><h2>Sammlung</h2></div>${collCardHTML(colls[0],true)}</section>`;
+    el.innerHTML = `<section class="cband"><div class="chead"><h2>Sammlung</h2><button data-act="colls">Alle</button></div>${collCardHTML(colls[0],true)}</section>`;
   } else {
     el.innerHTML = `<section class="cband"><div class="chead"><h2>Sammlungen</h2><button data-act="colls">Alle ${colls.length}</button></div><div class="crow">${colls.map(c=>collCardHTML(c,false)).join('')}</div></section>`;
   }
@@ -1818,12 +1866,13 @@ async function collPickGo(id){
   closeSheet(); renderColl(); if(picked.length) toast(`${picked.length} hinzugefügt`);
 }
 function collEditorSection(d){
-  if(!LAB || !colls.length) return '';
-  return `<div class="fset"><h2>Sammlungen</h2>${colls.map(c=>{ const m=(d.memberships||[]).find(x=>x&&x.c===c.id);
-    return `<div class="fld"><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" data-cm="${c.id}" ${m?'checked':''} style="width:20px;height:20px">${esc(c.title)}</label>${c.chapters.length?`<select class="in" data-cmch="${c.id}" style="margin-top:6px"><option value="">Ohne Kapitel</option>${c.chapters.map(h=>`<option value="${h.id}" ${m&&m.ch===h.id?'selected':''}>${esc(h.title||'Kapitel')}</option>`).join('')}</select>`:''}</div>`; }).join('')}</div>`;
+  if(!LAB) return '';
+  return `<div class="fset"><h2>Sammlungen</h2>${colls.length?colls.map(c=>{ const m=(d.memberships||[]).find(x=>x&&x.c===c.id);
+    return `<div class="fld"><label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" data-cm="${c.id}" ${m?'checked':''} style="width:20px;height:20px">${esc(c.title)}</label>${c.chapters.length?`<select class="in" data-cmch="${c.id}" style="margin-top:6px"><option value="">Ohne Kapitel</option>${c.chapters.map(h=>`<option value="${h.id}" ${m&&m.ch===h.id?'selected':''}>${esc(h.title||'Kapitel')}</option>`).join('')}</select>`:''}</div>`; }).join(''):'<p class="muted" style="margin:0 0 10px">Noch keine Sammlung vorhanden.</p>'}
+    <button type="button" class="btn" data-act="ednewcoll">${ICON.plus} Neue Sammlung</button></div>`;
 }
 function readMemberships(d){
-  if(!LAB || !colls.length) return;
+  if(!LAB || !document.querySelector('[data-cm]')) return;
   const keep=(d.memberships||[]).filter(m=>m&&!getColl(m.c));
   const cur=(d.memberships||[]);
   d.memberships=keep.concat(colls.filter(c=>{ const el=document.querySelector(`[data-cm="${c.id}"]`); return el&&el.checked; }).map(c=>{
@@ -1837,14 +1886,12 @@ function renderList(){
   app.innerHTML = `
   <div class="wrap">
     <div class="masthead"><h1>Rezepte</h1><div class="mbtns">
-      ${LAB?`<button class="mb" data-act="colls" aria-label="Sammlungen">${ICON.folder}</button>`:''}
-      <button class="mb" data-act="sharelib" aria-label="Teilen, sichern und importieren">${ICON.swap}</button>
-      <button class="mb" data-act="look" aria-label="Einstellungen">${ICON.sliders}</button></div></div>
+      <button class="mb" data-act="look" aria-label="Einstellungen, Teilen und Importieren">${ICON.sliders}</button></div></div>
     <div class="search">${ICON.search}<input id="q" type="search" placeholder="Suchen" value="${esc(filt.q)}" autocomplete="off" enterkeyhint="search"></div>
     <div id="collband"></div>
   </div>
   <div class="wrap"><div class="filters" id="filters"></div>
-    <div class="sortline"><span id="hits"></span><span class="count" id="count"></span></div>
+    <div class="sortline"><span id="hits"></span><span class="count" id="count"></span><button class="linkish selbtn" data-act="selmode">Auswählen</button></div>
     <ul class="results" id="results"></ul>
     <p class="helplink"><button type="button" data-act="help">So funktioniert die App</button><span aria-hidden="true">·</span><button type="button" data-act="info">Version und Rechtliches</button></p>
   </div>
@@ -1885,7 +1932,7 @@ function renderResults(){
   renderCollBand();
   if(!loaded){ ul.innerHTML=''; return; }
   if(!recipes.length){
-    ul.innerHTML = `<li class="empty"><h2>Noch leer.</h2><p>Tippe auf Hinzufügen oder lies eine Sicherung ein.</p><button class="btn" data-act="sharelib">Sicherung importieren</button></li>`;
+    ul.innerHTML = `<li class="empty"><h2>Noch leer.</h2><p>Tippe auf Hinzufügen oder lies eine Sicherung ein.</p><button class="btn" data-act="importfile">Sicherung importieren</button></li>`;
     $('#hits').textContent=''; return;
   }
   const list = filtered();
@@ -1893,8 +1940,8 @@ function renderResults(){
     $('#hits').innerHTML = act ? `${list.length} von ${recipes.length} <button class="linkish" data-act="clearfilters">Filter löschen</button>` : ''; }
   if(!list.length){ ul.innerHTML = `<li class="empty"><h2>Nichts gefunden.</h2><p>Kein Rezept passt zu allen Filtern.</p><button class="btn" data-act="clearfilters">Filter zurücksetzen</button></li>`; return; }
   ul.classList.toggle('tiles', pref.view==='tiles');
-  if(pref.view==='tiles'){ ul.innerHTML = list.map(tileHTML).join(''); requestAnimationFrame(()=>tileFit(ul)); return; }
-  ul.innerHTML = list.map(rowHTML).join('');
+  if(pref.view==='tiles'){ ul.innerHTML = list.map(tileHTML).join(''); requestAnimationFrame(()=>tileFit(ul)); applySel(); return; }
+  ul.innerHTML = list.map(rowHTML).join(''); applySel();
 }
 function rowHTML(r){
     const a=activeMin(r), t=totalMin(r);
@@ -3363,7 +3410,7 @@ document.addEventListener('click', async e=>{
       else setTimeout(()=>{ const t=$('#pasteText'); if(t) t.focus(); },50);
       break; }
     case 'addblank': closeSheet(); draft=null; go({v:'edit', id:null}); setTimeout(()=>{ const b=$('.importbox'); if(b) b.remove(); $('#f_title').focus(); },30); break;
-    case 'open': go({v:'detail', id:el.dataset.id}); break;
+    case 'open': if(sel.on){ toggleSel(el); break; } go({v:'detail', id:el.dataset.id}); break;
     case 'back': go({v:'list'}); break;
     case 'fcourse': filt.courses.has(v)?filt.courses.delete(v):filt.courses.add(v); renderFilters(); renderResults(); break;
     case 'ftag': filt.tags.has(v)?filt.tags.delete(v):filt.tags.add(v); renderFilters(); renderResults(); break;
@@ -3442,7 +3489,7 @@ document.addEventListener('click', async e=>{
     case 'printpdf': { closeSheet(); const r=getR(route.id); if(r) sharePDF(r); break; }
     case 'help': go({v:'help'}); break;
     case 'tabrez': go({v:'list'}); break;
-    case 'colls': go({v:'colls'}); break;
+    case 'colls': closeSheet(); go({v:'colls'}); break;
     case 'newcoll': cdraft=blankColl(); go({v:'collEdit', id:null}); break;
     case 'opencoll': go({v:'coll', id:el.dataset.id}); break;
     case 'editcoll': cdraft=JSON.parse(JSON.stringify(getColl(route.id))); go({v:'collEdit', id:route.id}); break;
@@ -3456,6 +3503,15 @@ document.addEventListener('click', async e=>{
         cdraft=null; go({v:'colls'}); toast('Gelöscht'); }); break; }
     case 'addchap': collectColl(); cdraft.chapters.push({id:newChapId(), title:'', text:''}); renderCollEdit(); break;
     case 'delchap': { collectColl(); const id=el.closest('[data-cid]').dataset.cid; cdraft.chapters=cdraft.chapters.filter(h=>h.id!==id); renderCollEdit(); break; }
+    case 'ednewcoll': collectForm(); sheet(`<h2>Neue Sammlung</h2><label class="fld"><span>Titel</span><input class="in" id="edNew" placeholder="z. B. Weihnachten 2026" autocomplete="off"></label><div class="stack"><button class="btn primary fin" data-act="ednewgo">Anlegen</button><button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`); { const i=$('#edNew'); if(i) i.focus(); } break;
+    case 'ednewgo': { const t=($('#edNew')||{value:''}).value.trim(); if(!t){ toast('Titel fehlt'); break; } const c=blankColl(); c.title=t; colls.unshift(c); saveColls();
+      draft.memberships=(draft.memberships||[]).concat([{c:c.id, ch:'', no:1}]); closeSheet(); renderEditor(true); break; }
+    case 'selmode': sel.on=!sel.on; if(!sel.on){ endSel(); break; } sel.ids.clear(); renderSelBar(); { const b=document.querySelector('.selbtn'); if(b) b.textContent='Fertig'; } break;
+    case 'selcancel': endSel(); break;
+    case 'selall': filtered().forEach(r=>sel.ids.add(r.id)); applySel(); renderSelBar(); break;
+    case 'selsheet': selSheet(); break;
+    case 'selpick': sel.target=v; selSheet(); break;
+    case 'selgo': await selGo(); break;
     case 'hideteaser': pref.collTeaser=false; savePref(); renderCollBand(); break;
     case 'collintrogo': closeSheet(); { const el=$('#collband'); if(el&&el.firstElementChild) el.scrollIntoView({behavior:'smooth',block:'start'}); } break;
     case 'collprint': { const c=getColl(route.id); if(!c) break; if(!collRecipes(c.id).length){ toast('Noch keine Rezepte in der Sammlung'); break; }
