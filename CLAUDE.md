@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 4.5 (technisch `sw.js` VERSION v72, Sammlungen noch hinter dem Schalter `?sammlung=1`). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 4.5 (technisch `sw.js` VERSION v73, Sammlungen noch hinter dem Schalter `?sammlung=1`). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -27,7 +27,7 @@ Aktuelle Version: 4.5 (technisch `sw.js` VERSION v72, Sammlungen noch hinter dem
 
 ## Sammlungen
 - Format und Regeln: `FORMAT.md`. Sammlungen liegen im localStorage unter `rkCollections` (`colls`), Zugehörigkeit je Rezept in `memberships[{c,ch,no}]`. Bewusst nicht in der IndexedDB (kein Versionssprung, der bei offenen Fenstern hängen kann).
-- Code: Datenmodell und schema.org-Ausgabe (`recipeLD`, `ldScript`) vor `onDataChanged`, Oberfläche (`renderColls`, `renderColl`, `renderCollEdit`) vor „Liste“. Oberfläche nur mit `LAB` (`?sammlung=1`), Freigabe durch den Autor steht aus. Rezeptlisten in der Sammlung nutzen `tileHTML` und `rowHTML` unverändert.
+- Code: Datenmodell und schema.org-Ausgabe (`recipeLD`, `ldScript`) vor `onDataChanged`, Oberfläche (`renderColls`, `renderColl`, `renderCollEdit`) vor „Liste“. Oberfläche nur mit `LAB` (`?sammlung=1`), Freigabe durch den Autor steht aus. Die Sammlungsseite hat drei Ansichten (`pref.collView`: Raster, Strecke, Inhalt; `collItems`, `renderColl`, CSS `.mg`, `.d1`–`.d3`) mit festem Raster (4, 8, 12 Spalten), Farben, Schriften, Ecken und Formen kommen aus den Einstellungen (Zahlenmarke je Kategorie über `buntPair`, Formen über `glyph`).
 - Export und Import sind additiv: unbekannte Felder bleiben erhalten, ältere App-Versionen ignorieren `collections`.
 
 ## Gestaltungsregeln

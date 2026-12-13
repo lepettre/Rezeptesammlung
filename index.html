@@ -231,15 +231,80 @@ body.dropping .dropzone, .dropzone:hover{ border-color:var(--rot); }
 #rectList{ display:flex; flex-wrap:wrap; gap:6px; }
 #rectList .chip{ max-width:100%; white-space:nowrap; }
 .helplink{ text-align:center; margin:22px 0 110px; }
-.collintro{ white-space:pre-line; margin:0 0 16px; color:var(--ink2); }
-.chap{ margin:0 0 22px; }
-.chap .results{ margin:6px 0 0; }
-.ch2{ margin:0 0 6px; }
-.ch2 h1{ font:var(--disp-w) clamp(32px,8.6vw,62px)/1 var(--f-disp); letter-spacing:var(--disp-ls); margin:20px 0 10px; hyphens:auto; -webkit-hyphens:auto; text-wrap:balance; }
-.ch2 p.m{ margin:0; font-size:15px; line-height:1.45; color:var(--ink2); }
-.ch2 .ph{ margin:14px 0 0; aspect-ratio:2/1; border-radius:var(--rt,12px); overflow:hidden; background:var(--paper2); }
-.ch2 .ph img{ width:100%; height:100%; object-fit:cover; display:block; }
-.ch2 .ph + h1{ margin-top:18px; }
+:root{ --mm:clamp(18px,5vw,56px); --gg:clamp(14px,2.4vw,32px); --mrad:min(var(--rt,16px),20px); }
+.mg{ max-width:1320px; margin:0 auto; padding:0 var(--mm) 120px; }
+.mg .grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); column-gap:var(--gg); }
+@media(min-width:700px){ .mg .grid{ grid-template-columns:repeat(8,minmax(0,1fr)); } }
+@media(min-width:1100px){ .mg .grid{ grid-template-columns:repeat(12,minmax(0,1fr)); } }
+.mg .eb{ font:700 12px var(--f-mono); letter-spacing:.16em; text-transform:uppercase; color:var(--tint-ink,var(--ink)); margin:0; }
+.mg h1{ font:var(--disp-w) clamp(44px,11vw,150px)/.88 var(--f-disp); letter-spacing:calc(var(--disp-ls) - .008em); margin:14px 0 0; text-wrap:balance; }
+.mg .sub{ font:700 clamp(18px,2.4vw,28px)/1.2 var(--f-disp); letter-spacing:var(--disp-ls); margin:14px 0 0; color:var(--ink); }
+.mg .by{ font-size:15px; color:var(--ink2); margin:10px 0 0; }
+.mg figure{ margin:0; } .mg img{ display:block; width:100%; height:100%; object-fit:cover; }
+.mg .ph{ border-radius:var(--mrad); overflow:hidden; background:var(--paper2); }
+.mg .cat{ display:flex; align-items:center; gap:7px; font:700 11.5px var(--f-mono); letter-spacing:.14em; text-transform:uppercase; color:var(--ink2); margin:0; }
+.mg .st{ font-size:clamp(15.5px,1.5vw,18px); line-height:1.5; color:var(--ink2); margin:12px 0 0; max-width:40ch; }
+.mg .cat svg{ width:15px; height:15px; flex:none; }
+.mg .nb{ display:inline-grid; place-items:center; min-width:clamp(46px,5vw,66px); height:clamp(46px,5vw,66px); padding:0 12px; border-radius:calc(var(--mrad)*1.4); font:var(--disp-w) clamp(20px,2.4vw,30px)/1 var(--f-disp); letter-spacing:var(--disp-ls); margin:0 0 16px; }
+.d3 .row .nb{ min-width:0; width:auto; height:auto; padding:5px 9px; font:700 13px var(--f-mono); border-radius:calc(var(--mrad)*.8); margin:0; justify-self:start; }
+.mg .ph .tile{ width:100%; height:100%; }
+.mg .me{ font:600 12.5px var(--f-mono); color:var(--ink); margin:14px 0 0; }
+.mg .lead{ font-size:clamp(18px,2vw,24px); line-height:1.45; max-width:34ch; margin:0; }
+.mg .more{ font-size:15.5px; line-height:1.6; color:var(--ink2); white-space:pre-line; margin:0; }
+/* 1 Strecke */
+.d1 .open{ padding-top:clamp(28px,6vw,72px); }
+.d1 .cover{ margin-top:clamp(28px,5vw,64px); aspect-ratio:4/3; }
+@media(min-width:900px){ .d1 .cover{ aspect-ratio:21/9; } }
+.d1 .intro{ margin-top:clamp(28px,5vw,64px); }
+.d1 .rec{ margin-top:clamp(64px,10vw,140px); align-items:center; row-gap:22px; }
+.d1 .rec .ph{ grid-column:1/-1; aspect-ratio:4/3; }
+.d1 .rec .tx{ grid-column:1/-1; }
+@media(min-width:700px){ .d1 .rec .ph{ grid-column:1/6; } .d1 .rec .tx{ grid-column:6/9; } .d1 .rec.alt .ph{ grid-column:4/9; } .d1 .rec.alt .tx{ grid-column:1/4; grid-row:1; } }
+@media(min-width:1100px){ .d1 .rec .ph{ grid-column:1/8; } .d1 .rec .tx{ grid-column:9/13; } .d1 .rec.alt .ph{ grid-column:6/13; } .d1 .rec.alt .tx{ grid-column:1/5; grid-row:1; } }
+.d1 .num{ font:var(--disp-w) clamp(40px,6vw,84px)/1 var(--f-disp); color:var(--rot); letter-spacing:var(--disp-ls); margin:0; }
+.d1 .ti{ font:var(--disp-w) clamp(26px,3.3vw,46px)/1.02 var(--f-disp); letter-spacing:var(--disp-ls); margin:8px 0 0; text-wrap:balance; }
+/* 2 Raster */
+.d2 .hd{ padding-top:clamp(28px,6vw,72px); row-gap:22px; align-items:end; }
+.d2 .hd .l{ grid-column:1/-1; } .d2 .hd .r{ grid-column:1/-1; }
+@media(min-width:1100px){ .d2 .hd .l{ grid-column:1/9; } .d2 .hd .r{ grid-column:10/13; } }
+.d2 .cards{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(36px,5vw,64px) var(--gg); margin-top:clamp(36px,6vw,80px); border-top:2px solid var(--ink); padding-top:clamp(28px,4vw,48px); }
+@media(min-width:700px){ .d2 .cards{ grid-template-columns:repeat(3,minmax(0,1fr)); } .d2 .card.f{ grid-column:span 2; grid-row:span 2; } }
+@media(min-width:1100px){ .d2 .cards{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.d2 .card .ph{ aspect-ratio:4/5; }
+@media(min-width:700px){ .d2 .card.f .ph{ aspect-ratio:auto; height:calc(100% - 128px); min-height:320px; } }
+.d2 .card .ti{ font:var(--disp-w) clamp(16.5px,1.9vw,26px)/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:14px 0 0; text-wrap:balance; }
+.d2 .card.f .ti{ font-size:clamp(24px,3vw,40px); }
+.d2 .card .cat{ margin-top:14px; }
+/* 3 Inhalt */
+.d3 .open{ padding-top:clamp(28px,6vw,72px); row-gap:20px; }
+.d3 .open .l{ grid-column:1/-1; } .d3 .open .r{ grid-column:1/-1; align-self:end; }
+@media(min-width:1100px){ .d3 .open .l{ grid-column:1/9; } .d3 .open .r{ grid-column:9/13; } }
+.d3 .cover{ margin-top:clamp(24px,4vw,48px); aspect-ratio:4/3; }
+@media(min-width:900px){ .d3 .cover{ aspect-ratio:2/1; } }
+.d3 .inh{ margin-top:clamp(48px,8vw,110px); }
+.d3 .row{ border-top:1px solid var(--ink); padding:clamp(16px,2.2vw,28px) 0; align-items:center; row-gap:6px; }
+.d3 .row .n{ grid-column:1/2; font:700 13px var(--f-mono); color:var(--rot); }
+.d3 .row .t{ grid-column:2/4; }
+.d3 .row .c{ display:none; }
+.d3 .row .th{ grid-column:4/5; aspect-ratio:4/5; border-radius:calc(var(--mrad)*.6); overflow:hidden; background:var(--paper2); }
+.d3 .row .ti{ font:var(--disp-w) clamp(21px,3vw,40px)/1.05 var(--f-disp); letter-spacing:var(--disp-ls); margin:0; text-wrap:balance; }
+.d3 .row .cat{ margin-top:6px; }
+@media(min-width:700px){ .d3 .row .t{ grid-column:2/6; } .d3 .row .c{ display:block; grid-column:6/8; } .d3 .row .th{ grid-column:8/9; } }
+@media(min-width:1100px){ .d3 .row .n{ grid-column:1/3; } .d3 .row .t{ grid-column:3/9; } .d3 .row .c{ grid-column:9/11; } .d3 .row .th{ grid-column:12/13; } .d3 .row .c.tm{ grid-column:11/12; } }
+@media(min-width:700px){ .d3 .row .c{ display:flex; align-items:center; gap:7px; font:600 12.5px var(--f-mono); color:var(--ink2); } }
+.mg .open{ padding-top:clamp(28px,6vw,72px); }
+.mg .card{ min-width:0; }
+.d2 .card.f .st{ display:none; }
+@media(min-width:700px){ .d2 .card.f .st{ display:block; } }
+.mg .vsw{ display:flex; gap:18px; margin:clamp(22px,3vw,34px) 0 0; font:700 12.5px var(--f-mono); letter-spacing:.12em; text-transform:uppercase; }
+.mg .vsw button{ border:0; background:none; padding:6px 0; color:var(--ink2); font:inherit; letter-spacing:inherit; text-transform:inherit; border-bottom:2px solid transparent; }
+.mg .vsw button.on{ color:var(--ink); border-bottom-color:var(--ink); }
+.mg details.intro{ margin:clamp(22px,3vw,36px) 0 0; max-width:46rem; }
+.mg .chh{ font:var(--disp-w) clamp(28px,4.6vw,60px)/1 var(--f-disp); letter-spacing:var(--disp-ls); margin:clamp(56px,9vw,120px) 0 0; text-wrap:balance; }
+.mg .cht{ margin:14px 0 0; max-width:46rem; font-size:clamp(16px,1.6vw,19px); line-height:1.55; color:var(--ink2); white-space:pre-line; }
+.mg .chs{ margin-top:clamp(24px,4vw,48px); }
+.d1 .chs .rec:first-child{ margin-top:clamp(28px,5vw,56px); }
+.mg .quiet0{ margin:0; }
 .helplink span{ color:var(--ink2); }
 .helplink button{ border:0; background:none; color:var(--ink2); text-decoration:underline; font:inherit; font-size:14px; padding:8px; }
 .help{ padding-bottom:60px; max-width:720px; }
@@ -1579,41 +1644,49 @@ function renderInfo(){
 let cdraft=null;
 const collSub = c => [(c.book&&c.book.title&&c.book.title!==c.title)?c.book.title:'', (c.book&&c.book.author)||c.author||''].filter(Boolean).join(' · ');
 function collCover(c){ const f=collRecipes(c.id)[0]; return f ? cover(f.r) : `<div style="display:grid;place-items:center;height:100%;color:var(--ink2)"><span style="width:34px;height:34px;display:block">${ICON.folder}</span></div>`; }
-function collList(rows){
-  const tiles = pref.view==='tiles';
-  return `<ul class="results${tiles?' tiles':''}" data-coll>${rows.map(x=>tiles?tileHTML(x.r):rowHTML(x.r)).join('')}</ul>`;
-}
-function collFit(){ if(pref.view==='tiles') document.querySelectorAll('ul[data-coll]').forEach(ul=>requestAnimationFrame(()=>tileFit(ul))); }
-function renderColls(){
-  app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="tabrez">${ICON.back}Rezepte</button><span class="grow"></span></div></div>
-  <div class="wrap"><h1 class="dtitle">Sammlungen</h1>
-  <ul class="results">${colls.length ? colls.map(c=>{ const n=collRecipes(c.id).length; return `<li class="rcard" data-act="opencoll" data-id="${c.id}"><div class="cov">${collCover(c)}</div><div><h3>${esc(c.title)}</h3><div class="meta"><span class="mono">${n} ${n===1?'Rezept':'Rezepte'}</span>${collSub(c)?`<span>${esc(collSub(c))}</span>`:''}</div></div></li>`; }).join('')
-    : `<li class="empty"><h2>Noch keine Sammlung.</h2><p>Fasse Rezepte zu einem Thema oder einem Buch zusammen, zum Beispiel „Weihnachten 2026“.</p></li>`}</ul></div>
-  <button class="fab" data-act="newcoll">${ICON.plus}Neue Sammlung</button>`;
-}
+const COLL_VIEWS=[['raster','Raster'],['strecke','Strecke'],['inhalt','Inhalt']];
 function collHeadHTML(c, n){
   const bk=c.book||{}, same=bk.title&&bk.title===c.title;
   const mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/), T1=mm?mm[1]:c.title;
-  const l1=[mm?mm[2]:'', (bk.title&&!same)?bk.title:''].filter(Boolean).join(' · ');
-  const l2=[bk.author||c.author||'', c.via?'geteilt von '+c.via:'', n+' '+(n===1?'Rezept':'Rezepte')].filter(Boolean).join(' · ');
-  const ph=collRecipes(c.id).map(x=>x.r.photo).find(Boolean);
-  return `<header class="ch2">${ph?`<div class="ph"><img src="${ph}" alt=""></div>`:''}<h1>${esc(T1)}</h1>${l1?`<p class="m">${esc(l1)}</p>`:''}<p class="m">${esc(l2)}</p></header>`;
+  const sub=[mm?mm[2]:'', (bk.title&&!same)?bk.title:''].filter(Boolean).join(' · ');
+  const who=[bk.author||c.author||'', c.via?'geteilt von '+c.via:''].filter(Boolean).join(' · ');
+  return `<p class="eb">Sammlung · ${n} ${n===1?'Rezept':'Rezepte'}</p><h1>${esc(T1)}</h1>${sub?`<p class="sub">${esc(sub)}</p>`:''}${who?`<p class="by">${esc(who)}</p>`:''}`;
+}
+function collFirst(s){ s=(s||'').replace(/\s+/g,' ').trim(); if(!s) return ''; const m=s.match(/^(.{60,170}?[.!?])\s/); return m?m[1]:(s.length>170?s.slice(0,160).replace(/\s\S*$/,'')+' …':s); }
+function collItems(view, rows, start){
+  const meta=r=>[ totalMin(r)!=null?fmtDuration(totalMin(r)):'', r.servings?`${fmtFrac(r.servings)} ${(r.servingsUnit||'Portionen').split(' ')[0]}`:'' ].filter(Boolean).join(' · ');
+  const cat=r=>(r.courses||[])[0]||'';
+  const catH=r=>cat(r)?`${glyph(cat(r),'g')}${esc(cat(r))}`:'';
+  const nb=(r,i)=>{ const bp=buntPair(cat(r))||['var(--rot)','var(--paper)']; return `<span class="nb" style="background:${bp[0]};color:${bp[1]}">${String(i+1).padStart(2,'0')}</span>`; };
+  const pic=r=>r.photo?`<img src="${r.photo}" alt="" loading="lazy">`:cover(r);
+  const go=r=>`data-act="open" data-id="${r.id}"`;
+  if(view==='strecke') return rows.map((x,k)=>{ const r=x.r, i=start+k; return `<article class="grid rec ${i%2?'alt':''}"><a class="ph" ${go(r)}>${pic(r)}</a><div class="tx"><div>${nb(r,i)}</div><p class="cat">${catH(r)}</p><h2 class="ti" ${go(r)} style="cursor:pointer">${esc(r.title||'Ohne Titel')}</h2>${collFirst(r.intro)?`<p class="st">${esc(collFirst(r.intro))}</p>`:''}<p class="me">${esc(meta(r))}</p></div></article>`; }).join('');
+  if(view==='inhalt') return rows.map((x,k)=>{ const r=x.r, i=start+k; return `<article class="grid row" ${go(r)} style="cursor:pointer"><span class="n">${nb(r,i)}</span><div class="t"><h2 class="ti">${esc(r.title||'Ohne Titel')}</h2><p class="cat">${catH(r)}</p></div><span class="c">${catH(r)}</span><div class="th">${pic(r)}</div></article>`; }).join('');
+  return `<div class="cards">${rows.map((x,k)=>{ const r=x.r, i=start+k, f=i===0; return `<article class="card ${f?'f':''}" ${go(r)} style="cursor:pointer"><div class="ph">${pic(r)}</div><p class="cat">${catH(r)}</p><h2 class="ti">${esc(r.title||'Ohne Titel')}</h2>${f&&collFirst(r.intro)?`<p class="st">${esc(collFirst(r.intro))}</p>`:''}<p class="me">${esc(meta(r))}</p></article>`; }).join('')}</div>`;
 }
 function renderColl(){
   const c=getColl(route.id); if(!c){ go({v:'colls'}); return; }
-  const rows=collRecipes(c.id), rest=rows.filter(x=>!c.chapters.some(h=>h.id===x.m.ch));
+  const view=COLL_VIEWS.some(x=>x[0]===pref.collView)?pref.collView:'raster';
+  const rows=collRecipes(c.id), n=rows.length;
+  const rest=rows.filter(x=>!c.chapters.some(h=>h.id===x.m.ch));
+  const secs=c.chapters.map(h=>({h, a:rows.filter(x=>x.m.ch===h.id)})).filter(s=>s.a.length||s.h.text||s.h.title);
+  if(rest.length) secs.push({h:null, a:rest});
+  const ph=rows.map(x=>x.r.photo).find(Boolean);
+  let idx=0;
+  const body=secs.map(sec=>{ const html=collItems(view, sec.a, idx); idx+=sec.a.length;
+    return `${sec.h?`<h2 class="chh">${esc(sec.h.title||'Kapitel')}</h2>${sec.h.text?`<p class="cht">${esc(sec.h.text)}</p>`:''}`:(c.chapters.length&&sec.a.length?'<h2 class="chh">Weitere Rezepte</h2>':'')}<div class="chs">${html}</div>`; }).join('');
   app.innerHTML = `<div class="bar"><div class="wrap">
     <button class="iconbtn backbtn" data-act="colls">${ICON.back}Sammlungen</button><span class="grow"></span>
     <button class="iconbtn" data-act="editcoll" aria-label="Bearbeiten">${ICON.edit}</button>
     <button class="iconbtn" data-act="collshare" aria-label="Teilen">${ICON.share}</button></div></div>
-  <div class="wrap">${collHeadHTML(c, rows.length)}
+  <div class="mg d${{strecke:1,raster:2,inhalt:3}[view]}"><header class="open">${collHeadHTML(c,n)}</header>
+    <nav class="vsw" aria-label="Ansicht">${COLL_VIEWS.map(([k,l])=>`<button class="${k===view?'on':''}" data-act="collview" data-v="${k}">${l}</button>`).join('')}</nav>
     ${c.intro?`<details class="intro"><summary>Vortext</summary><div class="txt" style="white-space:pre-line">${esc(c.intro)}</div></details>`:''}
-    ${c.chapters.map(h=>{ const a=rows.filter(x=>x.m.ch===h.id); return `<section class="chap"><h2 class="sechead">${esc(h.title||'Kapitel')}</h2>${h.text?`<p class="collintro">${esc(h.text)}</p>`:''}${a.length?collList(a):'<p class="muted">Noch keine Rezepte in diesem Kapitel.</p>'}</section>`; }).join('')}
-    ${rest.length?`<section class="chap">${c.chapters.length?'<h2 class="sechead">Weitere Rezepte</h2>':''}${collList(rest)}</section>`:''}
-    ${rows.length?'':'<p class="muted">Noch keine Rezepte in dieser Sammlung.</p>'}
-    <p style="margin:18px 0 110px"><button class="btn" data-act="collpick">${ICON.plus} Rezepte hinzufügen</button></p>
+    ${view==='inhalt'&&ph?`<figure class="cover ph"><img src="${ph}" alt=""></figure>`:''}
+    ${view==='inhalt'?'<p class="eb" style="margin:clamp(40px,6vw,80px) 0 14px">Inhalt</p>':''}
+    ${body||'<p class="muted" style="margin-top:32px">Noch keine Rezepte in dieser Sammlung.</p>'}
+    <p style="margin:48px 0 0"><button class="btn" data-act="collpick">${ICON.plus} Rezepte hinzufügen</button></p>
   </div>`;
-  collFit();
 }
 const chapEditHTML = h => `<div class="gcard" data-cid="${h.id}"><label class="fld"><span>Kapiteltitel</span><input class="in ct" value="${esc(h.title)}" placeholder="z. B. Plätzchen"></label><label class="fld"><span>Erklärung zum Kapitel (optional)</span><textarea class="ta cx">${esc(h.text)}</textarea></label><button type="button" class="btn ghost" data-act="delchap">${ICON.trash} Kapitel entfernen</button></div>`;
 function renderCollEdit(){
@@ -3227,6 +3300,7 @@ document.addEventListener('click', async e=>{
         cdraft=null; go({v:'colls'}); toast('Gelöscht'); }); break; }
     case 'addchap': collectColl(); cdraft.chapters.push({id:newChapId(), title:'', text:''}); renderCollEdit(); break;
     case 'delchap': { collectColl(); const id=el.closest('[data-cid]').dataset.cid; cdraft.chapters=cdraft.chapters.filter(h=>h.id!==id); renderCollEdit(); break; }
+    case 'collview': pref.collView=v; savePref(); renderColl(); window.scrollTo(0,0); break;
     case 'collpick': collPickSheet(route.id); break;
     case 'collpickgo': await collPickGo(el.dataset.id); break;
     case 'collshare': { const c=getColl(route.id); if(!c) break; const rows=collRecipes(c.id).map(x=>x.r);
