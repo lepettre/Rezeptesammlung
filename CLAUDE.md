@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 4.9 (technisch `sw.js` VERSION v83). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 4.9 (technisch `sw.js` VERSION v84). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -27,7 +27,7 @@ Aktuelle Version: 4.9 (technisch `sw.js` VERSION v83). Anzeige in der App: `APP_
 
 ## Sammlungen
 - Format und Regeln: `FORMAT.md`. Sammlungen liegen im localStorage unter `rkCollections` (`colls`), Zugehörigkeit je Rezept in `memberships[{c,ch,no}]`. Bewusst nicht in der IndexedDB (kein Versionssprung, der bei offenen Fenstern hängen kann).
-- Code: Datenmodell und schema.org-Ausgabe (`recipeLD`, `ldScript`) vor `onDataChanged`, Oberfläche (`renderColls`, `renderColl`, `renderCollEdit`) vor „Liste“. Oberfläche sichtbar; `LAB` ist standardmäßig an und lässt sich mit `?sammlung=aus` abschalten. Die Sammlungsseite hat drei Ansichten (`pref.collView`: Raster, Strecke, Inhalt; `collItems`, `renderColl`, CSS `.mg`, `.d1`–`.d3`) mit festem Raster (4, 8, 12 Spalten), Farben, Schriften, Ecken und Formen kommen aus den Einstellungen (Zahlenmarke je Kategorie über `buntPair`, Formen über `glyph`).
+- Code: Datenmodell und schema.org-Ausgabe (`recipeLD`, `ldScript`) vor `onDataChanged`, Oberfläche (`renderColls`, `renderColl`, `renderCollEdit`) vor „Liste“. Oberfläche sichtbar; `LAB` ist standardmäßig an und lässt sich mit `?sammlung=aus` abschalten. Die Sammlungsseite hat drei Ansichten (`pref.collView`: Raster, Strecke, Inhalt; `collItems`, `renderColl`, CSS `.mg`, `.d1`–`.d3`) mit festem Raster (4, 8, 12 Spalten), Farben, Schriften, Ecken und Formen kommen aus den Einstellungen (Zahlenmarke in der Akzentfarbe des Stils, Formen über `glyph` nur in Filtern, Rezeptansicht und Platzhaltern, nicht neben Titeln in Listen und Sammlungen).
 - Startseite: Band `renderCollBand` über den Filtern (keine Sammlung: Hinweis, eine: breite Karte `.ccard.hero`, mehrere: Kartenreihe `.crow`); einmalige Einführung `collIntro` (`pref.collIntro`). Übersicht `renderColls`, Karten `collCardHTML`.
 - Drucken: `collPrintRoot` (Browser), `buildCollPDF` (iPhone-PDF), `collCoverHTML` (Titelseite und Inhalt, auch in der Exportdatei); jedes Rezept beginnt auf einer neuen Seite.
 - Zuordnen: Auswahlmodus in der Rezeptliste (`sel`, `selSheet`, `selGo`, `seldel`), aktiviert durch langes Drücken (Rechtsklick am Computer), kein sichtbarer Knopf, im Rezeptformular Abschnitt „Sammlungen“ mit „Neue Sammlung“ (`ednewcoll`), in der Sammlung „Rezepte hinzufügen“.
