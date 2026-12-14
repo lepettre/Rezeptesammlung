@@ -79,4 +79,4 @@ Ablauf: Schritt für Schritt, jeder Schritt mit Freigabe. Entwürfe als vollstä
 - Mengen im Kochmodus: hier nur Mengen aus dem Schritttext; das StandBy-Dashboard nennt zusätzlich Mengen aus der Zutatenliste. Für den gemeinsamen Baustein eine Regel festlegen.
 - Vorschlag „Rezepte prüfen“ für bestehende Rezepte (auffällige Stellen mit Vorschlag, einzeln bestätigen) – erst Entwurf zeigen. Beim Import gibt es seit 3.7 eine Hinweisliste.
 - Synchronisation mit dem Dashboard oder zwischen Geräten: zurückgestellt; Austausch nur per Export-Datei.
-
+- Besserer Import (Kurzbefehl, Teilen aus anderen Apps, Zwischenablage, weitere Erkennung): vom Autor verworfen, nicht weiterverfolgen. Bereits vorhanden bleibt das Erkennen von schema.org-Rezeptdaten beim Einfügen (`ldRecipeFromText`) und `KURZBEFEHL.md`.
