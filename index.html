@@ -110,6 +110,9 @@ h1,h2,h3,.dtitle,.rtile .tt,.rcard h3,.mg .ti,.ccard .ct,.chh,.sechead{ text-wra
 .sortline select{ border:0; background:none; font-weight:600; color:var(--ink); padding:8px 0; }
 
 .results{ list-style:none; margin:8px 0 120px; padding:0; }
+.results.grouped > .grp{ list-style:none; }
+.results.grouped > .grp + .grp{ margin-top:32px; }
+.results.grouped .results{ margin:0; }
 .rcard{ display:grid; grid-template-columns:84px 1fr; gap:16px; align-items:center; padding:12px 0; border-bottom:1px solid var(--line); cursor:pointer; }
 .rcard .cov{ width:84px; height:84px; overflow:hidden; background:var(--paper2); border-radius:var(--rt); }
 .rcard .cov img,.rcard .cov svg{ width:100%; height:100%; object-fit:cover; display:block; }
@@ -117,6 +120,11 @@ h1,h2,h3,.dtitle,.rtile .tt,.rcard h3,.mg .ti,.ccard .ct,.chh,.sechead{ text-wra
 .rcard .meta{ font-size:14px; color:var(--ink2); display:flex; flex-wrap:wrap; gap:4px 12px; }
 .rcard .meta .mono{ font-size:13px; color:var(--ink); }
 .rcard .fav{ color:var(--rot); }
+body.nophotos .rcard{ grid-template-columns:1fr; }
+body.nophotos .rcard .cov,body.nophotos .mg .ph,body.nophotos .mg .th,body.nophotos .mg .cover{ display:none; }
+body.nophotos .d1 .rec .tx,body.nophotos .d1 .rec.alt .tx{ grid-column:1/-1; grid-row:auto; }
+body.nophotos .d3 .row .t{ grid-column:2/-1; }
+body.nophotos .d2 .card .cat{ margin-top:0; }
 .rcard .who{ color:var(--blau); font-weight:600; }
 .dmeta{ margin:8px 0 4px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; font-weight:600; font-size:15px; }
 .dmeta .course{ display:inline-flex; align-items:center; gap:8px; }
@@ -1291,6 +1299,8 @@ function coverSVG(r){
 const THUMB_MAX=720, THUMB_Q=.82;
 const photoKey=p=>p.length+':'+p.slice(-32);
 const thumbOf=r=>r.thumb||r.photo;
+/* Fotos lassen sich in den Einstellungen ausblenden (pref.photos 'off'); gespeicherte Fotos bleiben erhalten */
+const phOn=r=>!!(r&&r.photo)&&pref.photos!=='off';
 function makeThumb(src){ return new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1,THUMB_MAX/Math.max(w,h)); if(k>=1){ res(''); return; } const c=document.createElement('canvas'); c.width=Math.round(w*k); c.height=Math.round(h*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',THUMB_Q)); }catch(e){ res(''); } }; im.onerror=()=>res(''); im.src=src; }); }
 async function ensureThumb(r){
   if(!r.photo || !/^data:image/.test(r.photo)){ if(r.thumb||r.thumbKey){ delete r.thumb; delete r.thumbKey; return true; } return false; }
@@ -1302,7 +1312,7 @@ async function backfillThumbs(){
   for(const r of recipes){ if(!r.photo || r.thumbKey===photoKey(r.photo)) continue; try{ if(await ensureThumb(r)){ await idbTx(s=>s.put(r)); n++; } }catch(e){} await new Promise(x=>setTimeout(x,25)); }
   if(n && route.v==='list' && !sel.on) renderResults();
 }
-function cover(r,big){ const src=big?r.photo:thumbOf(r); return src ? `<img src="${src}" alt=""${big?'':' loading="lazy" decoding="async"'}>` : coverSVG(r); }
+function cover(r,big,force){ const src=(force||phOn(r))?(big?r.photo:thumbOf(r)):''; return src ? `<img src="${src}" alt=""${big?'':' loading="lazy" decoding="async"'}>` : coverSVG(r); }
 
 /* ===================== Speicher (IndexedDB, nur auf diesem Gerät) ===================== */
 let recipes = [];
@@ -1490,6 +1500,7 @@ const modeNow=()=> pref.mode==='dark' ? 'dark' : pref.mode==='auto' ? (window.ma
 /* Farbpaar einer Kategorie in der aktuellen Farbwelt (Kacheln und Kochansicht) */
 function buntPair(course){ if(!CUR_PAIRS) return null; const i=COURSES.findIndex(x=>x[0]===course); return CUR_PAIRS[i<0?CUR_PAIRS.length-1:i]; }
 function applyLook(){
+  document.body.classList.toggle('nophotos', pref.photos==='off');
   const F=FARBEN.find(x=>x.id===pref.pal)||FARBEN.find(x=>x.id==='orange-creme'), Sc=SCHRIFTEN.find(x=>x.id===pref.font)||SCHRIFTEN.find(x=>x.id==='gerundet'), E=ECKEN.find(x=>x[0]===pref.corner)||ECKEN[2];
   const dark=modeNow()==='dark', h=document.documentElement;
   let v, themeBg;
@@ -1538,6 +1549,7 @@ function lookSheet(){
    <div class="looks2">${SCHRIFTEN.map(S=>`<button class="look2 ${S.id===pref.font?'on':''}" data-act="setfont" data-v="${S.id}" aria-label="${S.n}"><i style="background:var(--card);color:var(--ink);font-family:${S.d.replace(/"/g,"'")};font-weight:${S.w}">Aa</i><small>${S.n}</small></button>`).join('')}</div>
    ${row('Ecken',ECKEN.map(e=>[e[0],e[1]]),'setcorner',pref.corner||'soft')}
    ${row('Ansicht',[['list','Liste'],['tiles','Kacheln']],'view',tiles?'tiles':'list')}
+   ${row('Fotos',[['on','Anzeigen'],['off','Ausblenden']],'setphotos',pref.photos==='off'?'off':'on')}
    ${row('Foto im Kochmodus',[['off','Aus'],['on','An']],'setkmphoto',pref.kmPhoto?'on':'off')}
    ${tiles?'':row('Symbole',[['shapes','Formen'],['icons','Zeichnungen']],'setsym',sym)}
    <div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
@@ -1553,6 +1565,7 @@ function timeSheet(){
 function sortSheet(){
   sheet(`<h2>Sortierung</h2>
    <div class="lrow"><span>Nach Gängen</span><span class="seg small">${[['0','Aus'],['1','An']].map(([k,l])=>`<button class="${(filt.gang?'1':'0')===k?'on':''}" data-act="sortgang" data-v="${k}">${l}</button>`).join('')}</span></div>
+   ${filt.gang?`<div class="lrow"><span>Lücke zwischen Gängen</span><span class="seg small">${[['0','Aus'],['1','An']].map(([k,l])=>`<button class="${(filt.gap?'1':'0')===k?'on':''}" data-act="sortgap" data-v="${k}">${l}</button>`).join('')}</span></div>`:''}
    <div class="lrow"><span>Reihenfolge</span></div>
    <div class="optlist ssheet">${SORTS.map(([k,l])=>`<button class="${filt.sort===k?'on':''}" data-act="setsort" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
@@ -1588,7 +1601,7 @@ function withName(fn){ if(myName() || pref.nameAsked) fn(); else { pref.nameAske
 function activeMin(r){ return (r.prep==null && r.cook==null) ? null : (r.prep||0)+(r.cook||0); }
 function totalMin(r){ if(r.total!=null) return r.total; const a=activeMin(r); return (a==null && r.rest==null) ? null : (a||0)+(r.rest||0); }
 const TIME_BUCKETS = [['all','Alle'],['30','bis 30 Min.'],['60','bis 1 Std.'],['120','bis 2 Std.'],['long','länger']];
-const filt = { q:'', courses:new Set(), tags:new Set(), people:new Set(), time:'all', timeBase:'active', fav:false, sort: pref.sort||'new', gang: !!pref.gang };
+const filt = { q:'', courses:new Set(), tags:new Set(), people:new Set(), time:'all', timeBase:'active', fav:false, sort: pref.sort||'new', gang: !!pref.gang, gap: !!pref.gap };
 function filtered(){
   const q = filt.q.trim().toLowerCase();
   let list = recipes.filter(r=>{
@@ -1794,7 +1807,7 @@ const collSub = c => [(c.book&&c.book.title&&c.book.title!==c.title)?c.book.titl
 
 /* Karten für Sammlungen: Startseite, Übersicht */
 function collCardHTML(c, hero){
-  const rows=collRecipes(c.id), n=rows.length, wp=rows.filter(x=>x.r.photo), ph=wp[0]&&wp[0].r.photo;
+  const rows=collRecipes(c.id), n=rows.length, wp=rows.filter(x=>phOn(x.r)), ph=wp[0]&&wp[0].r.photo;
   const bk=c.book||{}, mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/), T1=mm?mm[1]:c.title;
   const who=bk.author||c.author||'';
   const bp=buntPair(((rows[0]&&rows[0].r.courses)||[])[0]||'')||['var(--rot)','var(--paper)'];
@@ -1869,7 +1882,7 @@ function renderCollBand(){
   else if(pref.collIntro && !pref.selTip && recipes.length>=3 && route.v==='list' && !$('#scrim')){ pref.selTip=1; savePref(); setTimeout(()=>toast('Tipp: Rezept gedrückt halten zum Auswählen'),1200); }
 }
 function collBanner(){
-  const ph=recipes.map(r=>r.photo).filter(Boolean).slice(0,3);
+  const ph=recipes.filter(phOn).map(r=>r.photo).slice(0,3);
   if(ph.length>=3) return `<div class="cban ph3">${ph.map(p=>`<img src="${p}" alt="">`).join('')}</div>`;
   const T=[['Hauptgerichte','sq',20,34,-7],['Backen','arch',250,18,4],['Salate','circ',450,40,-3]];
   const tile=([c,shape,x,y,rot],i)=>{ const bp=buntPair(c)||[['var(--rot)','var(--paper)'],['var(--ink)','var(--paper)'],['var(--tint)','var(--tint-ink)']][i];
@@ -1904,7 +1917,7 @@ function collItems(view, rows, start){
   const cat=r=>(r.courses||[])[0]||'';
   const catH=r=>cat(r)?esc(cat(r)):'';
   const nb=(r,i)=>`<span class="nb">${String(i+1).padStart(2,'0')}</span>`;
-  const pic=r=>(view==='strecke'&&r.photo)?`<img src="${r.photo}" alt="" loading="lazy" decoding="async">`:cover(r);
+  const pic=r=>(view==='strecke'&&phOn(r))?`<img src="${r.photo}" alt="" loading="lazy" decoding="async">`:cover(r);
   const go=r=>`data-act="open" data-id="${r.id}"`;
   if(view==='strecke') return rows.map((x,k)=>{ const r=x.r, i=start+k; return `<article class="grid rec ${i%2?'alt':''}"><a class="ph rph" ${go(r)}>${pic(r)}${favMark(r)}</a><div class="tx"><div>${nb(r,i)}</div><p class="cat">${catH(r)}</p><h2 class="ti" ${go(r)} style="cursor:pointer">${esc(r.title||'Ohne Titel')}</h2>${collFirst(r.intro)?`<p class="st">${esc(collFirst(r.intro))}</p>`:''}<p class="me">${esc(meta(r))}</p></div></article>`; }).join('');
   if(view==='inhalt') return rows.map((x,k)=>{ const r=x.r, i=start+k; return `<article class="grid row" ${go(r)} style="cursor:pointer"><span class="n">${nb(r,i)}</span><div class="t"><h2 class="ti">${esc(r.title||'Ohne Titel')}</h2><p class="cat">${catH(r)}</p>${totalMin(r)!=null?`<p class="me" style="margin-top:8px">${fmtDuration(totalMin(r))}</p>`:''}</div><span class="c">${catH(r)}</span><div class="th rph">${pic(r)}${favMark(r)}</div></article>`; }).join('');
@@ -1917,7 +1930,7 @@ function renderColl(){
   const rest=rows.filter(x=>!c.chapters.some(h=>h.id===x.m.ch));
   const secs=c.chapters.map(h=>({h, a:rows.filter(x=>x.m.ch===h.id)})).filter(s=>s.a.length||s.h.text||s.h.title);
   if(rest.length) secs.push({h:null, a:rest});
-  const ph=rows.map(x=>x.r.photo).find(Boolean);
+  const ph=rows.filter(x=>phOn(x.r)).map(x=>x.r.photo)[0];
   let idx=0;
   const body=secs.map(sec=>{ const html=collItems(view, sec.a, idx); idx+=sec.a.length;
     return `${sec.h?`<h2 class="chh">${esc(sec.h.title||'Kapitel')}</h2>${sec.h.text?`<p class="cht">${esc(sec.h.text)}</p>`:''}`:(c.chapters.length&&sec.a.length?'<h2 class="chh">Weitere Rezepte</h2>':'')}<div class="chs">${html}</div>`; }).join('');
@@ -1993,7 +2006,7 @@ function collPickSheet(id){
   const rows=[...recipes].sort((a,b)=>(a.title||'').localeCompare(b.title||'','de'));
   sheet(`<h2>Rezepte hinzufügen</h2>
     ${c.chapters.length?`<label class="fld"><span>Kapitel</span><select class="in" id="pickCh">${c.chapters.map(h=>`<option value="${h.id}">${esc(h.title||'Kapitel')}</option>`).join('')}<option value="">Ohne Kapitel</option></select></label>`:''}
-    <div class="stack" style="max-height:46vh;overflow:auto;margin-bottom:12px">${rows.map(r=>{ const c=(r.courses||[])[0]; return `<label style="display:grid;grid-template-columns:22px 48px 1fr;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-pick="${r.id}" ${inColl.has(r.id)?'checked disabled':''} style="width:20px;height:20px"><span class="rph" style="width:48px;height:48px;border-radius:var(--rt);overflow:hidden;display:block;background:var(--paper2)">${cover(r)}</span><span style="display:flex;flex-direction:column;gap:2px"><b style="font:var(--disp-w) 16px/1.15 var(--f-disp)">${esc(r.title||'Ohne Titel')}</b>${c?`<span class="rcat" style="font-size:12px;color:var(--ink2)">${esc(c)}</span>`:''}</span></label>`; }).join('')}</div>
+    <div class="stack" style="max-height:46vh;overflow:auto;margin-bottom:12px">${rows.map(r=>{ const c=(r.courses||[])[0]; return `<label style="display:grid;grid-template-columns:${pref.photos==='off'?'22px 1fr':'22px 48px 1fr'};gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)"><input type="checkbox" data-pick="${r.id}" ${inColl.has(r.id)?'checked disabled':''} style="width:20px;height:20px">${pref.photos==='off'?'':`<span class="rph" style="width:48px;height:48px;border-radius:var(--rt);overflow:hidden;display:block;background:var(--paper2)">${cover(r)}</span>`}<span style="display:flex;flex-direction:column;gap:2px"><b style="font:var(--disp-w) 16px/1.15 var(--f-disp)">${esc(r.title||'Ohne Titel')}</b>${c?`<span class="rcat" style="font-size:12px;color:var(--ink2)">${esc(c)}</span>`:''}</span></label>`; }).join('')}</div>
     <div class="stack"><button class="btn primary" data-act="collpickgo" data-id="${id}">Hinzufügen</button><button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
 }
 async function collPickGo(id){
@@ -2079,9 +2092,16 @@ function renderResults(){
   { const act=filt.fav||filt.courses.size||filt.tags.size||filt.people.size||filt.time!=='all'||filt.q;
     $('#hits').innerHTML = act ? `${list.length} von ${recipes.length} <button class="linkish" data-act="clearfilters">Filter löschen</button>` : ''; }
   if(!list.length){ ul.innerHTML = `<li class="empty"><h2>Nichts gefunden.</h2><p>Kein Rezept passt zu allen Filtern.</p><button class="btn" data-act="clearfilters">Filter zurücksetzen</button></li>`; return; }
-  ul.classList.toggle('tiles', pref.view==='tiles');
-  if(pref.view==='tiles'){ ul.innerHTML = list.map(tileHTML).join(''); requestAnimationFrame(()=>tileFit(ul)); applySel(); return; }
-  ul.innerHTML = list.map(rowHTML).join(''); applySel();
+  /* Lücke zwischen den Gängen: jede Gruppe für sich (Kacheln als eigenes Raster, damit nichts über die Lücke springt) */
+  const grp = filt.gang && filt.gap;
+  const groups = grp ? list.reduce((a,r)=>{ const k=courseRank(r), g=a[a.length-1]; if(g&&g.k===k) g.a.push(r); else a.push({k,a:[r]}); return a; },[]) : null;
+  ul.classList.toggle('grouped', !!grp);
+  if(pref.view==='tiles'){
+    ul.classList.toggle('tiles', !grp);
+    ul.innerHTML = grp ? groups.map(g=>`<li class="grp"><ul class="results tiles">${g.a.map(tileHTML).join('')}</ul></li>`).join('') : list.map(tileHTML).join('');
+    requestAnimationFrame(()=>tileFit(ul)); applySel(); return; }
+  ul.classList.remove('tiles');
+  ul.innerHTML = grp ? groups.map(g=>`<li class="grp"><ul class="results">${g.a.map(rowHTML).join('')}</ul></li>`).join('') : list.map(rowHTML).join(''); applySel();
 }
 function timeText(r){
     const a=activeMin(r), t=totalMin(r);
@@ -2092,7 +2112,7 @@ function rowHTML(r){
     const time=timeText(r), cs=(r.courses||[]).slice(0,2);
     return `<li class="rcard" data-act="open" data-id="${r.id}">
       <div class="cov rph">${cover(r)}${favMark(r)}</div>
-      <div><h3>${esc(r.title||'Ohne Titel')}</h3>
+      <div><h3>${pref.photos==='off'&&r.fav?'<span class="fav">★</span> ':''}${esc(r.title||'Ohne Titel')}</h3>
         <div class="meta">${time?`<span class="mono">${time}</span>`:''}${cs.length?`<span>${cs.map(esc).join(', ')}</span>`:''}${(r.tags||[]).length?`<span>${r.tags.slice(0,3).map(esc).join(', ')}</span>`:''}${personKey(r)!=='–' && personKey(r)!==myName()?`<span class="who">von ${esc(personKey(r))}</span>`:''}</div></div>
     </li>`;
 }
@@ -2104,7 +2124,7 @@ function tileHTML(r){const c=(r.courses||[])[0]||'',col=(COURSES.find(x=>x[0]===
  const a=activeMin(r),t=totalMin(r),time=a!=null?fmtDuration(a):(t!=null?fmtDuration(t):'');
  const inner=`${c?`<span class="tk">${esc(c)}</span>`:''}<div class="tbox"><h3 class="tt">${esc(r.title||'Ohne Titel')}</h3></div>${time?`<span class="tm"><span>${time}</span></span>`:''}`;
  /* mit Foto wie im StandBy-Dashboard: Bild füllt die Kachel, dunkler Verlauf von unten, weiße Schrift */
- return r.photo?`<li class="rtile ph" data-sz="${sz}" data-act="open" data-id="${r.id}"><img src="${thumbOf(r)}" alt="" loading="lazy" decoding="async"><span class="shade"></span>${r.fav?'<span class="fav">★</span>':''}${inner}</li>`:`<li class="rtile" data-sz="${sz}" data-act="open" data-id="${r.id}" style="--tbg:${bg};--tfg:${fg}">${r.fav?'<span class="fav">★</span>':''}${inner}</li>`}
+ return phOn(r)?`<li class="rtile ph" data-sz="${sz}" data-act="open" data-id="${r.id}"><img src="${thumbOf(r)}" alt="" loading="lazy" decoding="async"><span class="shade"></span>${r.fav?'<span class="fav">★</span>':''}${inner}</li>`:`<li class="rtile" data-sz="${sz}" data-act="open" data-id="${r.id}" style="--tbg:${bg};--tfg:${fg}">${r.fav?'<span class="fav">★</span>':''}${inner}</li>`}
 addEventListener('resize',()=>{if(pref.view==='tiles')tileFit()});
 
 /* ===================== Detail ===================== */
@@ -2159,8 +2179,8 @@ function renderDetail(keep){
     <button class="iconbtn" data-act="share" aria-label="Teilen">${ICON.share}</button>
   </div></div>
   <div class="wrap">
-    ${r.photo?`<div class="hero"><div class="cov">${cover(r,true)}</div></div>`:''}
-    ${r.photo&&r.photoCredit?`<p class="dcred">Foto <a href="${esc(r.photoCredit.link)}" target="_blank" rel="noopener">${esc(r.photoCredit.name)}</a> · <a href="https://unsplash.com/?utm_source=rezeptesammlung&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></p>`:''}
+    ${phOn(r)?`<div class="hero"><div class="cov">${cover(r,true)}</div></div>`:''}
+    ${phOn(r)&&r.photoCredit?`<p class="dcred">Foto <a href="${esc(r.photoCredit.link)}" target="_blank" rel="noopener">${esc(r.photoCredit.name)}</a> · <a href="https://unsplash.com/?utm_source=rezeptesammlung&amp;utm_medium=referral" target="_blank" rel="noopener">Unsplash</a></p>`:''}
     <h1 class="dtitle">${esc(r.title||'Ohne Titel')}</h1>
     <p class="dmeta">${[(r.courses||[]).length?`<span class="course">${glyph(r.courses[0])}${esc(r.courses.join(' · '))}</span>`:'',totalTxt?`<span>${esc(totalTxt)}</span>`:'',r.servings?`<span>${esc(fmtFrac(r.servings)+' '+(r.servingsUnit||'Portionen'))}</span>`:'',diffHTML].filter(Boolean).join('')}</p>
     ${partTxt?`<p class="dsub">${esc(partTxt)}</p>`:''}
@@ -2252,7 +2272,7 @@ function renderEditor(keep){
   draft.source = draft.source||{};
   if(!draft.ingGroups || !draft.stepGroups){ const G=getGroups(draft); draft.ingGroups=G.ing.map(x=>({...x})); draft.stepGroups=G.steps.map(x=>({...x})); }
   const durVal = m => m==null ? '' : (m%60===0 && m>=60 ? (m/60)+' h' : (m>60 ? Math.floor(m/60)+':'+String(m%60).padStart(2,'0') : String(m)));
-  const phBlock = `<div class="phtop"><div class="cov" id="photoPrev">${cover(draft)}</div><div class="phcol"><b>Foto</b><div class="phbtns"><button class="btn" data-act="photoedit">${ICON.camera} ${draft.photo?'Ändern':'Hinzufügen'}</button>${draft.photo?'<button class="btn ghost" data-act="nophoto">Entfernen</button>':''}</div>${draft.photo&&draft.photoCredit?`<small class="dcred">Foto ${esc(draft.photoCredit.name)} · Unsplash</small>`:''}</div></div>`;
+  const phBlock = `<div class="phtop"><div class="cov" id="photoPrev">${cover(draft,false,true)}</div><div class="phcol"><b>Foto</b><div class="phbtns"><button class="btn" data-act="photoedit">${ICON.camera} ${draft.photo?'Ändern':'Hinzufügen'}</button>${draft.photo?'<button class="btn ghost" data-act="nophoto">Entfernen</button>':''}</div>${draft.photo&&draft.photoCredit?`<small class="dcred">Foto ${esc(draft.photoCredit.name)} · Unsplash</small>`:''}</div></div>`;
   app.innerHTML = `
   <div class="bar"><div class="wrap">
     <button class="iconbtn backbtn" data-act="cancel">Abbrechen</button><span class="grow"></span>
@@ -3572,6 +3592,7 @@ document.addEventListener('click', async e=>{
     case 'clearfilters': filt.courses.clear(); filt.tags.clear(); filt.people.clear(); filt.time='all'; filt.fav=false; filt.q=''; renderList(); break;
     case 'importfile': closeSheet(); $('#fileImport').click(); break;
     case 'setname': closeSheet(); askName(); break;
+    case 'setphotos': pref.photos=v; savePref(); applyLook(); if(route.v==='list'){ renderResults(); } else render(); lookSheet(); break;
     case 'setkmphoto': pref.kmPhoto=(v==='on'); savePref(); lookSheet(); break;
     case 'look': lookSheet(); break;
     case 'setpal': pref.pal=v; savePref(); applyLook(); lookSheet(); render(); break;
@@ -3596,6 +3617,7 @@ document.addEventListener('click', async e=>{
     case 'cook': cookStart(); break;
     case 'view': pref.view=v; savePref(); renderResults(); lookSheet(); break;
     case 'setsort': filt.sort=v; pref.sort=v; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
+    case 'sortgap': filt.gap=v==='1'; pref.gap=filt.gap; savePref(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'sortgang': filt.gang=v==='1'; pref.gang=filt.gang; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'timesheet': timeSheet(); break;
     case 'sortsheet': sortSheet(); break;
