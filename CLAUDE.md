@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 4.9 (technisch `sw.js` VERSION v90). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 4.9 (technisch `sw.js` VERSION v91). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -80,3 +80,4 @@ Ablauf: Schritt für Schritt, jeder Schritt mit Freigabe. Entwürfe als vollstä
 - Vorschlag „Rezepte prüfen“ für bestehende Rezepte (auffällige Stellen mit Vorschlag, einzeln bestätigen) – erst Entwurf zeigen. Beim Import gibt es seit 3.7 eine Hinweisliste.
 - Synchronisation mit dem Dashboard oder zwischen Geräten: zurückgestellt; Austausch nur per Export-Datei.
 - Besserer Import (Kurzbefehl, Teilen aus anderen Apps, Zwischenablage, weitere Erkennung): vom Autor verworfen, nicht weiterverfolgen. Bereits vorhanden bleibt das Erkennen von schema.org-Rezeptdaten beim Einfügen (`ldRecipeFromText`) und `KURZBEFEHL.md`.
+- Sammlungskopf: Abstand zwischen großem Titel und Untertitel zu gering, die Unterlänge (z. B. „p“ in Splendido) berührt den Untertitel (Querformat und Tablet). Für später vormerken, noch nicht geändert.
