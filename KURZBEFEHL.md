@@ -18,6 +18,9 @@ completion((L.length?L.map(t=>'<!--ld-->'+t).join(''):document.body.innerText.sl
 
 Die Bezeichnungen der Aktionen können je nach iOS-Version leicht abweichen. Eine fertige Datei lässt sich hier nicht anbieten: Kurzbefehl-Dateien müssen von Apple-Geräten signiert werden, unsignierte importiert das iPhone nicht.
 
+## Grenze unter iOS
+Ein Kurzbefehl kann eine als Home-Bildschirm-App installierte Webseite nicht öffnen oder ihr Daten übergeben: Links öffnen immer Safari, und Safari hat einen eigenen, getrennten Speicher. Deshalb endet der Weg bewusst in der Zwischenablage. Die App selbst öffnet man wie sonst über das Symbol.
+
 ## Benutzen
 1. Rezeptseite in Safari öffnen, Teilen, „Rezept kopieren“.
 2. In der App „Hinzufügen“, in das Textfeld einfügen, „Übernehmen“. Titel, Zutaten, Schritte, Portionen, Zeiten, Schlagwörter und Quelle werden übernommen, soweit die Seite sie liefert. Nichts wird ergänzt. Bitte vor dem Speichern prüfen.
