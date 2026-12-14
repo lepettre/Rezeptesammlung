@@ -1544,14 +1544,17 @@ function lookSheet(){
   { const ni=$('#nameInL'); if(ni) ni.addEventListener('change', async()=>{ const v=ni.value.trim(); await saveName(v); toast(v?'Name gespeichert':'Name entfernt'); onDataChanged(); }); }
 }
 /* Zeit und Sortierung: Knopf in der Filterzeile, genaue Auswahl im Fenster */
-const SORTS=[['new','Neueste'],['az','A–Z'],['fast','Schnellste']];
+const SORTS=[['new','Hinzugefügt am'],['az','Alphabetisch'],['fast','Zubereitungsdauer']];
 function timeSheet(){
   sheet(`<h2>Zeit</h2><div class="optlist tsheet">${TIME_BUCKETS.map(([k,l])=>`<button class="${filt.time===k?'on':''}" data-act="ftime" data-v="${k}">${k==='all'?'Alle':l}</button>`).join('')}</div>
    <div class="lrow"><span>Gezählt wird</span><span class="seg small">${[['active','Zubereitung'],['total','Gesamt']].map(([k,l])=>`<button class="${filt.timeBase===k?'on':''}" data-act="fbase" data-v="${k}">${l}</button>`).join('')}</span></div>
    <div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
 }
 function sortSheet(){
-  sheet(`<h2>Sortierung</h2><div class="optlist">${SORTS.map(([k,l])=>`<button class="${filt.sort===k?'on':''}" data-act="setsort" data-v="${k}">${l}</button>`).join('')}</div>
+  sheet(`<h2>Sortierung</h2>
+   <div class="lrow"><span>Nach Gängen</span><span class="seg small">${[['0','Aus'],['1','An']].map(([k,l])=>`<button class="${(filt.gang?'1':'0')===k?'on':''}" data-act="sortgang" data-v="${k}">${l}</button>`).join('')}</span></div>
+   <div class="lrow"><span>Reihenfolge</span></div>
+   <div class="optlist ssheet">${SORTS.map(([k,l])=>`<button class="${filt.sort===k?'on':''}" data-act="setsort" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
 }
 
@@ -1585,7 +1588,7 @@ function withName(fn){ if(myName() || pref.nameAsked) fn(); else { pref.nameAske
 function activeMin(r){ return (r.prep==null && r.cook==null) ? null : (r.prep||0)+(r.cook||0); }
 function totalMin(r){ if(r.total!=null) return r.total; const a=activeMin(r); return (a==null && r.rest==null) ? null : (a||0)+(r.rest||0); }
 const TIME_BUCKETS = [['all','Alle'],['30','bis 30 Min.'],['60','bis 1 Std.'],['120','bis 2 Std.'],['long','länger']];
-const filt = { q:'', courses:new Set(), tags:new Set(), people:new Set(), time:'all', timeBase:'active', fav:false, sort: pref.sort||'new' };
+const filt = { q:'', courses:new Set(), tags:new Set(), people:new Set(), time:'all', timeBase:'active', fav:false, sort: pref.sort||'new', gang: !!pref.gang };
 function filtered(){
   const q = filt.q.trim().toLowerCase();
   let list = recipes.filter(r=>{
@@ -1605,9 +1608,11 @@ function filtered(){
     return true;
   });
   const coll = new Intl.Collator('de');
-  if(filt.sort==='az') list.sort((a,b)=>coll.compare(a.title||'',b.title||''));
-  else if(filt.sort==='fast') list.sort((a,b)=>(activeMin(a)??1e9)-(activeMin(b)??1e9));
-  else list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const by = filt.sort==='az' ? (a,b)=>coll.compare(a.title||'',b.title||'')
+    : filt.sort==='fast' ? (a,b)=>(activeMin(a)??1e9)-(activeMin(b)??1e9)
+    : (a,b)=>(b.createdAt||0)-(a.createdAt||0);
+  /* nach Gängen: Reihenfolge von COURSES, innerhalb eines Gangs die gewählte Reihenfolge */
+  list.sort(filt.gang ? (a,b)=>courseRank(a)-courseRank(b)||by(a,b) : by);
   return list;
 }
 
@@ -2051,9 +2056,9 @@ function renderFilters(){
   const tags=filt.allTags ? tagsAll : tagsAll.filter((t,i)=>i<8 || filt.tags.has(t));
   const keep=[...el.querySelectorAll('.frow')].map(x=>x.scrollLeft);
   el.innerHTML = `<div class="frow">
+   <button class="chip pick ${filt.gang||filt.sort!=='new'?'on':''}" data-act="sortsheet">Sortierung<span class="car">▾</span></button>
    <button class="chip ${filt.fav?'on':''}" data-act="ffav">★ Favoriten</button>
    <button class="chip pick ${filt.time!=='all'?'on':''}" data-act="timesheet">${filt.time==='all'?'Zeit':(TIME_BUCKETS.find(x=>x[0]===filt.time)||[])[1]}<span class="car">▾</span></button>
-   <button class="chip pick" data-act="sortsheet">${(SORTS.find(x=>x[0]===filt.sort)||SORTS[0])[1]}<span class="car">▾</span></button>
    ${courses.map(c=>`<button class="chip ${filt.courses.has(c)?'on':''}" data-act="fcourse" data-v="${esc(c)}">${glyph(c)}${esc(c)}</button>`).join('')}
    </div><div class="frow">
    ${tags.map(t=>`<button class="chip tag ${filt.tags.has(t)?'on':''}" data-act="ftag" data-v="${esc(t)}">${esc(t)}</button>`).join('')}
@@ -3590,7 +3595,8 @@ document.addEventListener('click', async e=>{
     case 'kmIngChk': { const li=el; li.classList.toggle('done'); km.chk=km.chk||new Set(); const k=li.dataset.i; km.chk.has(k)?km.chk.delete(k):km.chk.add(k); } break;
     case 'cook': cookStart(); break;
     case 'view': pref.view=v; savePref(); renderResults(); lookSheet(); break;
-    case 'setsort': filt.sort=v; pref.sort=v; savePref(); closeSheet(); renderFilters(); renderResults(); break;
+    case 'setsort': filt.sort=v; pref.sort=v; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
+    case 'sortgang': filt.gang=v==='1'; pref.gang=filt.gang; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'timesheet': timeSheet(); break;
     case 'sortsheet': sortSheet(); break;
     case 'more': stepServings(1); break;
