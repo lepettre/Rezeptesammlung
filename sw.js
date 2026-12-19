@@ -1,26 +1,53 @@
 /* Rezeptesammlung – Offline-Cache. Bei Änderungen an index.html VERSION erhöhen. */
-const VERSION = 'v91';
+const VERSION = 'v92';
 const SHELL = 'rk-shell-' + VERSION;
 const OCR = 'rk-ocr-v4';
+const IMG = 'rk-img-v1';
+const IMG_MAX = 300;
 const SHELL_FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'fonts/ArchivoBlack-Regular.woff2', 'fonts/Archivo-var.woff2', 'fonts/SpaceMono-Regular.woff2', 'fonts/SpaceMono-Bold.woff2',
   'fonts/Nunito-latin-700.woff2', 'fonts/Nunito-latinext-700.woff2', 'fonts/Nunito-latin-800.woff2', 'fonts/Nunito-latinext-800.woff2',
   'fonts/Geist.woff2', 'fonts/Inter.woff2', 'fonts/Fraunces.woff2',
-  'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/favicon-32.png'
+  'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/favicon-32.png'
 ];
+/* Installation: alles direkt am Netz vorbei in den Cache (cache:'reload'), damit nie eine veraltete Kopie der Seite zurückbleibt */
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SHELL)
+    .then(c => c.addAll(SHELL_FILES.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== SHELL && k !== OCR).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k !== SHELL && k !== OCR && k !== IMG).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
+/* Fotos von Unsplash (Bildadresse wird im Rezept gespeichert): beim ersten Anzeigen merken, danach auch ohne Netz */
+async function bild(req) {
+  const c = await caches.open(IMG);
+  const hit = await c.match(req.url);
+  if (hit) return hit;
+  try {
+    const res = await fetch(req.url, { mode: 'cors', credentials: 'omit' });
+    if (res.ok) {
+      await c.put(req.url, res.clone());
+      const keys = await c.keys();
+      if (keys.length > IMG_MAX) await Promise.all(keys.slice(0, keys.length - IMG_MAX).map(k => c.delete(k)));
+    }
+    return res;
+  } catch (err) {
+    return fetch(req);
+  }
+}
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin) return;
-  // Texterkennung: beim ersten Gebrauch laden, danach dauerhaft offline
+  if (url.origin !== location.origin) {
+    if (req.destination === 'image' && /(^|\.)unsplash\.com$/.test(url.hostname)) e.respondWith(bild(req));
+    return;
+  }
+  // Texterkennung und PDF: beim ersten Gebrauch laden, danach dauerhaft offline
   if (url.pathname.includes('/ocr/') || url.pathname.includes('/pdf/')) {
     e.respondWith(caches.open(OCR).then(async c => {
       const hit = await c.match(req);
@@ -31,10 +58,15 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  // App-Seite: erst Netz (für Updates), sonst Cache
+  // App-Seite: sofort aus dem Cache (startet auch im Flugmodus ohne Warten), im Hintergrund still erneuern
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(SHELL).then(c => c.put('index.html', copy)); return res; })
-      .catch(() => caches.match('index.html')));
+    e.respondWith((async () => {
+      const c = await caches.open(SHELL);
+      const hit = await c.match('index.html');
+      const neu = fetch(req).then(res => { if (res && res.ok) c.put('index.html', res.clone()); return res; }).catch(() => null);
+      if (hit) { e.waitUntil(neu); return hit; }
+      return (await neu) || Response.error();
+    })());
     return;
   }
   e.respondWith(caches.match(req).then(hit => hit || fetch(req)));
