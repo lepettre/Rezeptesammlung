@@ -312,6 +312,26 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 #results .is-sel::after{ content:'✓'!important; display:grid; place-items:center; background:var(--ink)!important; color:var(--paper); border-color:var(--paper)!important; font:800 15px/1 var(--f-body); }
 #results .rtile.is-sel{ outline:3px solid var(--ink); outline-offset:2px; }
 .cband{ margin:16px 0 8px; }
+#home[hidden],#listview[hidden]{ display:none; }
+.lhead{ display:flex; align-items:center; gap:16px; margin:8px 0 0; }
+.lhead .backbtn{ padding-left:0; }
+.lh{ font:var(--disp-w) round(clamp(24px,5vw,32px),1px)/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:0; text-wrap:balance; }
+.sea,.gsec{ margin:32px 0 8px; }
+.sea .chead,.gsec .chead{ display:flex; align-items:flex-end; justify-content:space-between; margin:0 0 12px; }
+.gsec .chead h2{ font:var(--disp-w) 22px/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:0; }
+.sea .chead button,.gsec .chead button{ border:0; background:none; font:700 14px var(--f-body); color:var(--ink2); padding:12px 0; text-decoration:underline; text-underline-offset:3px; }
+.sea{ position:relative; background:color-mix(in srgb,var(--sc) 16%,var(--paper)); border-radius:var(--rt,22px); padding:16px 0 20px 16px; overflow:hidden; }
+.sea .chead{ padding-right:16px; margin-bottom:8px; }
+.sea .sw{ display:block; font:700 12px var(--f-mono); letter-spacing:.12em; text-transform:uppercase; color:var(--ink2); }
+.sea h2{ font:var(--disp-w) round(clamp(32px,9vw,48px),1px)/1 var(--f-disp); letter-spacing:var(--disp-ls); margin:4px 0 0; padding-bottom:8px; border-bottom:4px solid var(--sc); display:inline-block; }
+.srow{ list-style:none; margin:0; padding:0 16px 0 0; display:flex; gap:12px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+.srow::-webkit-scrollbar{ display:none; }
+.srow .rtile{ flex:0 0 min(44vw,184px); height:216px; min-height:0; scroll-snap-align:start; margin:0; overflow:hidden; }
+.ggrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+@media(min-width:700px){ .ggrid{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(min-width:1100px){ .ggrid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.ggrid .ccard{ min-height:128px; padding:16px; }
+.ggrid .ccard .ct{ font-size:round(clamp(20px,5vw,26px),1px); margin-top:4px; }
 @media(max-height:560px){ .search{ position:relative; } .filters{ position:static; } .hero:not(.nophoto) .cov{ aspect-ratio:auto; height:46vh; } }
 .cband .chead{ display:flex; align-items:baseline; justify-content:space-between; margin:0 0 12px; }
 .cband .chead h2{ font:var(--disp-w) 22px/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:0; }
@@ -1439,7 +1459,7 @@ function collLD(c, full){
 const ldScript = nodes => `<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':nodes}).replace(/</g,'\\u003c')}<\/script>`;
 
 function onDataChanged(){
-  if(route.v==='list'){ renderFilters(); renderResults(); updateCount(); }
+  if(route.v==='list'){ renderHome(); renderFilters(); renderResults(); updateCount(); }
   else if(route.v==='detail'){ if(!getR(route.id)) go({v:'list'},{replace:true}); else renderDetail(true); }
 }
 function statusText(){
@@ -1637,7 +1657,7 @@ function filtered(){
 let route = {v:'list'};
 /* Verlauf: jede Ansicht ist ein Eintrag im Browserverlauf, Zurück und Wischen führen genau an die vorige Stelle */
 let navIdx=0; const navRoutes={0:{v:'list'}}, scrollMem=new Map();
-const sameRoute=(a,b)=>!!a&&!!b&&a.v===b.v&&(a.id||'')===(b.id||'');
+const sameRoute=(a,b)=>!!a&&!!b&&a.v===b.v&&(a.id||'')===(b.id||'')&&!!a.all===!!b.all;
 function go(r,o){
   o=o||{}; scrollMem.set(navIdx, window.scrollY);
   const replace=o.replace||sameRoute(r,route);
@@ -2037,22 +2057,52 @@ function readMemberships(d){
 }
 
 /* ===================== Liste ===================== */
+/* Startseite: Übersicht (Sammlungen, Jahreszeit, Gänge). Die Liste mit allen Rezepten steht dahinter (route.all) oder erscheint bei der Suche. */
+const showAll=()=>!!(route.all||filt.q.trim());
+function resetFilters(){ filt.courses.clear(); filt.tags.clear(); filt.people.clear(); filt.time='all'; filt.fav=false; filt.q=''; filt.allTags=false; }
+function syncHome(){ const a=showAll(), h=$('#home'), l=$('#listview'); if(h) h.hidden=a; if(l) l.hidden=!a; renderLHead(); stickyVar(); }
+function renderLHead(){ const el=$('#lhead'); if(!el) return;
+  const t = filt.q.trim()?'Suche' : filt.courses.size===1&&!filt.tags.size ? [...filt.courses][0] : filt.tags.size===1&&!filt.courses.size ? [...filt.tags][0] : 'Alle Rezepte';
+  el.innerHTML=`<button type="button" class="iconbtn backbtn" data-act="homeback">${ICON.back}Start</button><h2 class="lh">${esc(t)}</h2>`; }
+const SEASONS=[['Winter',[12,1,2],'var(--blau)'],['Frühling',[3,4,5],'var(--gelb)'],['Sommer',[6,7,8],'var(--rot)'],['Herbst',[9,10,11],'color-mix(in srgb,var(--rot) 55%,var(--gelb))']];
+function dayHash(k){ const d=new Date().toLocaleDateString('sv')+k; let h=0; for(let i=0;i<d.length;i++) h=(h*31+d.charCodeAt(i))|0; return h; }
+function renderSeason(){
+  const el=$('#season'); if(!el) return; el.innerHTML='';
+  const m=new Date().getMonth()+1, S=SEASONS.find(x=>x[1].includes(m)), low=S[0].toLowerCase();
+  const rs=recipes.filter(r=>(r.tags||[]).some(t=>String(t).toLowerCase()===low)); if(rs.length<3) return;
+  const tag=(rs[0].tags||[]).find(t=>String(t).toLowerCase()===low);
+  const pick=rs.slice().sort((a,b)=>dayHash(a.id)-dayHash(b.id)).slice(0,10);
+  el.innerHTML=`<section class="sea" style="--sc:${S[2]}"><div class="chead"><div><span class="sw">Jetzt</span><h2>${S[0]}</h2></div><button data-act="seasonall" data-v="${esc(tag)}">Alle ${rs.length}</button></div><ul class="srow">${pick.map(tileHTML).join('')}</ul></section>`;
+  requestAnimationFrame(()=>{ tileFit(el); });
+}
+function renderGaenge(){
+  const el=$('#gaenge'); if(!el) return;
+  const cs=usedCourses(); if(!cs.length){ el.innerHTML=''; return; }
+  const cards=cs.map(c=>{ const rs=recipes.filter(r=>(r.courses||[]).includes(c)); const w=rs.filter(phOn).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
+    const bp=buntPair(c)||['var(--rot)','var(--paper)'], ph=w?thumbOf(w):'';
+    return `<a class="ccard${ph?' ph':''}" data-act="gang" data-v="${esc(c)}" style="--cbg:${bp[0]};--cfg:${ph?'#fff':bp[1]}">${ph?`<img class="bg" src="${ph}" alt="" loading="lazy"><span class="shade"></span>`:''}<span class="ck">${rs.length} ${rs.length===1?'Rezept':'Rezepte'}</span><span class="ct">${esc(c)}</span></a>`; }).join('');
+  el.innerHTML=`<section class="gsec"><div class="chead"><h2>Gänge</h2><button data-act="allrec">Alle ${recipes.length}</button></div><div class="ggrid">${cards}</div></section>`;
+  requestAnimationFrame(()=>fitWords(el));
+}
+function renderHome(){ renderCollBand(); renderSeason(); renderGaenge(); }
 function renderList(){
+  if(!route.all && !filt.q.trim()) resetFilters();
   app.innerHTML = `
   <div class="wrap">
     <div class="masthead"><h1>Rezepte</h1><div class="mbtns">
       <button class="mb" data-act="look" aria-label="Einstellungen, Teilen und Importieren">${ICON.sliders}</button></div></div>
     <div class="search">${ICON.search}<input id="q" type="search" placeholder="Suchen" value="${esc(filt.q)}" autocomplete="off" enterkeyhint="search"><button type="button" class="sclr" id="qx" aria-label="Suche löschen"${filt.q?'':' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-    <div id="collband"></div>
+    <div id="home"><div id="collband"></div><div id="season"></div><div id="gaenge"></div></div>
+    <div id="listview" hidden><div class="lhead" id="lhead"></div>
     <div class="filters" id="filters"></div>
     <div class="sortline"><span id="hits"></span><span class="count" id="count"></span></div>
-    <ul class="results" id="results"></ul>
+    <ul class="results" id="results"></ul></div>
     <p class="helplink"><button type="button" data-act="help">So funktioniert die App</button><span aria-hidden="true">·</span><button type="button" data-act="info">Version und Rechtliches</button></p>
   </div>
   <button class="fab" data-act="new">${ICON.plus}Hinzufügen</button>`;
-  $('#q').addEventListener('input', e=>{ filt.q=e.target.value; $('#qx').hidden=!filt.q; renderResults(); });
-  $('#qx').addEventListener('click',()=>{ const q=$('#q'); q.value=''; filt.q=''; $('#qx').hidden=true; renderResults(); q.focus(); });
-  renderFilters(); renderResults(); updateCount(); stickyVar();
+  $('#q').addEventListener('input', e=>{ filt.q=e.target.value; $('#qx').hidden=!filt.q; syncHome(); renderResults(); });
+  $('#qx').addEventListener('click',()=>{ const q=$('#q'); q.value=''; filt.q=''; $('#qx').hidden=true; syncHome(); renderResults(); q.focus(); });
+  renderHome(); renderFilters(); renderResults(); updateCount(); syncHome();
 }
 function stickyVar(){ const se=$('.search'); if(se) document.documentElement.style.setProperty('--sh', se.offsetHeight+'px'); }
 addEventListener('resize',()=>{ if(route.v==='list') stickyVar(); if(route.v==='list'||route.v==='coll'||route.v==='colls') fitWords(); });
@@ -2076,7 +2126,7 @@ function renderFilters(){
    <button class="chip pick ${filt.gang||filt.sort!=='new'?'on':''}" data-act="sortsheet">Sortierung<span class="car">▾</span></button>
    <button class="chip ${filt.fav?'on':''}" data-act="ffav">★ Favoriten</button>
    <button class="chip pick ${filt.time!=='all'?'on':''}" data-act="timesheet">${filt.time==='all'?'Zeit':(TIME_BUCKETS.find(x=>x[0]===filt.time)||[])[1]}<span class="car">▾</span></button>
-   ${courses.map(c=>`<button class="chip ${filt.courses.has(c)?'on':''}" data-act="fcourse" data-v="${esc(c)}">${glyph(c)}${esc(c)}</button>`).join('')}
+   ${[...filt.courses].map(c=>`<button class="chip on" data-act="fcourse" data-v="${esc(c)}">${esc(c)} ✕</button>`).join('')}
    </div><div class="frow">
    ${tags.map(t=>`<button class="chip tag ${filt.tags.has(t)?'on':''}" data-act="ftag" data-v="${esc(t)}">${esc(t)}</button>`).join('')}
    ${tagsAll.length>8?`<button class="chip more" data-act="falltags">${filt.allTags?'Weniger Schlagwörter':'Alle '+tagsAll.length+' Schlagwörter'}</button>`:''}
@@ -2086,7 +2136,7 @@ function renderFilters(){
 }
 function renderResults(){
   const ul=$('#results'); if(!ul) return;
-  renderCollBand();
+  if(!showAll()){ ul.innerHTML=''; return; }
   if(!loaded){ ul.innerHTML=''; return; }
   if(!recipes.length){
     ul.innerHTML = `<li class="empty"><h2>Noch leer.</h2><p>Tippe auf Hinzufügen oder lies eine Sicherung ein.</p><button class="btn" data-act="importfile">Sicherung importieren</button></li>`;
@@ -3666,6 +3716,10 @@ document.addEventListener('click', async e=>{
     case 'printpdf': { closeSheet(); const r=getR(route.id); if(r) sharePDF(r); break; }
     case 'help': go({v:'help'}); break;
     case 'tabrez': go({v:'list'}); break;
+    case 'gang': resetFilters(); filt.courses.add(v); go({v:'list',all:1}); break;
+    case 'allrec': resetFilters(); go({v:'list',all:1}); break;
+    case 'seasonall': resetFilters(); filt.tags.add(v); go({v:'list',all:1}); break;
+    case 'homeback': if(route.all) goBack({v:'list'}); else { filt.q=''; const q=$('#q'); if(q) q.value=''; const x=$('#qx'); if(x) x.hidden=true; syncHome(); renderResults(); } break;
     case 'colls': closeSheet(); go({v:'colls'}); break;
     case 'newcoll': cdraft=blankColl(); go({v:'collEdit', id:null}); break;
     case 'opencoll': go({v:'coll', id:el.dataset.id}); break;
