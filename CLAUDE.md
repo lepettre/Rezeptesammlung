@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 5.0 (technisch `sw.js` VERSION v121). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 5.0 (technisch `sw.js` VERSION v122). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -71,7 +71,7 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v121). Anzeige in der App: `APP
 ## Wichtige Stellen in index.html
 - Anzeige von Schritten: `displaySteps` (teilt lange Schritte per `splitStep` an Satzenden, erkennt Hinweisschritte per `STEP_HINT`); nur Rezeptansicht und Kochmodus, Druck und Export lesen weiter `parseStepsText`.
 - Parser: `parseIng`, `renderIng`, `preClean` (Vorreinigung für Chat-Nachrichten und Captions), `parseRecipeText`, `parseStepsText`, `proseIngredients` (Fließtext), `decap` (Versalien), `NOISE`, `CHAT_RE`.
-- Import: gleiche `id` mit anderem Titel und anderer Quelle ist ein eigenes Rezept und bekommt eine feste neue Kennung. `ldRecipeFromText` (schema.org-Rezept aus JSON-LD, Seitenquelltext oder Kurzbefehl, Anleitung `KURZBEFEHL.md`; nur vorhandene Angaben), `handleFiles` (Bilder → OCR, .html/.json → Import), `runOCR`, `pickRegions` (Rahmenarten: Auto, Titel, Zutaten, Zubereitung, Notizen, Fließtext), `orderJobs` (mehrere Bilder), `layoutText`, `fixLine`/`fixWord` (Korrektur).
+- Import: Beim Aktualisieren vorhandener Rezepte bleiben Foto und Vorlagenfotos erhalten, wenn die Datei keine enthält. Gleiche `id` mit anderem Titel und anderer Quelle ist ein eigenes Rezept und bekommt eine feste neue Kennung. `ldRecipeFromText` (schema.org-Rezept aus JSON-LD, Seitenquelltext oder Kurzbefehl, Anleitung `KURZBEFEHL.md`; nur vorhandene Angaben), `handleFiles` (Bilder → OCR, .html/.json → Import), `runOCR`, `pickRegions` (Rahmenarten: Auto, Titel, Zutaten, Zubereitung, Notizen, Fließtext), `orderJobs` (mehrere Bilder), `layoutText`, `fixLine`/`fixWord` (Korrektur).
 - Anzeige: `renderList`, `renderDetail`, `renderEditor`, `renderHelp`, `scaleStepText`, Kacheln `tileHTML`/`tileFit`.
 - Baustein „Kacheln und Kochmodus“ (`kmOpen`, `kmPaint`, `kmFit`, CSS `.rtile`, `.km-*`) zwischen den Markierungen „BAUSTEIN … Ende BAUSTEIN“: gemeinsam mit dem StandBy-Dashboard, Änderungen in beiden Projekten gleich halten.
 - Teilen/Druck: `exportHTML`, `exportLibraryHTML`, `printLayouts` (Hoch-/Querformat), `buildPDF`.

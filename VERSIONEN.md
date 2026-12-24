@@ -124,3 +124,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v119 (5.0): Karten auch in den Rezeptlisten, Liste auch quer und am Computer als Zeilen, Kategorie in der Sammlungsliste nur noch einmal.
 - v120 (5.0): Kacheln quer mit versetzten Fugen, Importieren nur noch einmal in den Einstellungen, die dabei offen bleiben, Hinweis zu Links in der Erklärung zum Importieren.
 - v121 (5.0): Kacheln quer 40 px höher, Hinweis zu Links umformuliert.
+- v122 (5.0): Beim Importieren behalten vorhandene Rezepte ihre Fotos, wenn die Datei keine enthält.
