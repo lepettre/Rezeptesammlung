@@ -108,3 +108,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v103 (5.0): Farbwelt, Schrift und Ansicht direkt auf der Startseite, Stil-Tafel mit echten Rezeptkacheln, zweite Version unter `entwurf/`.
 - v104 (5.0): Startseite in einem Raster, Kopf in der Farbe der Farbwelt, ruhigere Hintergründe, Rezepte der Jahreszeit als Kacheln.
 - v105 (5.0): Startseite wieder im bisherigen Aufbau, Sammlungen und Kategorien mit Zeichen statt Fotos, je Seite ein Farbpaar, schlankere Kopfzeile auf Kategorieseiten, „Rezepte“ führt zur Startseite.
+- v106 (5.0): Sammlungen wieder mit Foto-Vorschau, Kategorien wieder als kompakte Zeilen.

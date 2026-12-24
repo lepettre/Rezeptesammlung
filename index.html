@@ -324,9 +324,6 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .lhead h2 svg{ flex:none; width:1em; height:1em; }
 .lhead .count{ flex:none; font-size:14px; color:var(--ink2); }
 @media(max-width:379px){ .results.tiles .rtile{ padding-left:12px !important; padding-right:8px !important; } }
-/* Startseite: am Handy zwei, ab 700 px vier gleiche Karten je Zeile */
-.hgrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gg); }
-@media(min-width:700px){ .hgrid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .sea{ margin:var(--s2) 0 0; padding:16px 0 16px 16px; border-radius:var(--rt); background:var(--paper2); overflow:hidden; }
 .sea .chead{ align-items:center; padding-right:16px; }
 .sea .chead h2{ display:flex; align-items:center; gap:12px; font-size:var(--t-l); }
@@ -336,6 +333,14 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .srow .rtile{ flex:0 0 min(44vw,184px); height:216px; min-height:0; scroll-snap-align:start; margin:0; overflow:hidden; border-radius:var(--rt); }
 .gsec{ margin:var(--s2) 0; }
 .sheet:focus{ outline:none; }
+.ggrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--gg); }
+@media(min-width:700px){ .ggrid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+.gang{ display:flex; align-items:center; gap:12px; min-width:0; min-height:56px; padding:8px 0; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); text-align:left; }
+.gang > svg{ flex:none; width:24px; height:24px; }
+.gang > span{ min-width:0; }
+.gang b{ display:block; font-size:14px; font-weight:700; line-height:1.2; }
+.gang small{ display:block; font-size:12px; line-height:16px; color:var(--ink2); }
+@media(max-width:339px){ .gang{ gap:8px; } .gang b{ font-size:12px; } }
 .results.ohnegang .tk{ visibility:hidden; }
 @media(max-height:560px){ .search{ position:relative; } .filters{ position:static; } .hero:not(.nophoto) .cov{ aspect-ratio:auto; height:46vh; } }
 .chead{ display:flex; align-items:baseline; justify-content:space-between; margin:0 0 12px; }
@@ -344,14 +349,18 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .crow{ display:flex; gap:var(--gg); overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 var(--m); margin:0 calc(var(--m)*-1); padding:0 var(--m) 4px; scrollbar-width:none; }
 .crow::-webkit-scrollbar{ display:none; }
 .crow .ccard{ flex:0 0 calc((100% - var(--m)*2 - var(--gg)*3)/4*3 + var(--gg)*2); scroll-snap-align:start; }
-.ccard{ display:flex; flex-direction:column; min-width:0; min-height:200px; padding:16px; border-radius:var(--rt); overflow:hidden; background:var(--sb); color:var(--si); cursor:pointer; text-decoration:none; }
-.ccard .ci{ display:flex; gap:8px; margin-bottom:auto; } .ccard .ci svg{ width:40px; height:40px; flex:none; color:inherit !important; }
-.ccard .ck{ margin-top:16px; font-size:12px; line-height:16px; font-weight:600; }
-.ccard .ct{ display:block; margin-top:4px; font:var(--disp-w) 24px/1.15 var(--f-disp); letter-spacing:var(--disp-ls); overflow-wrap:normal; hyphens:manual; -webkit-hyphens:manual; text-wrap:balance; }
-.ccard .cw{ margin-top:4px; font-size:14px; line-height:20px; }
+.ccard{ display:flex; flex-direction:column; min-width:0; color:var(--ink); cursor:pointer; text-decoration:none; }
+.cpv{ display:grid; grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; gap:4px; aspect-ratio:3/2; border-radius:var(--rt); overflow:hidden; background:var(--paper2); }
+.cpv > span{ min-width:0; min-height:0; overflow:hidden; }
+.cpv > span:first-child{ grid-row:1/3; }
+.cpv.n1{ grid-template-columns:1fr; } .cpv.n2 > span{ grid-row:1/3; }
+.cpv img,.cpv .tile{ width:100%; height:100%; object-fit:cover; display:block; }
+.cpv .tile{ display:flex; border-radius:0; }
+.ccard .ct{ display:block; margin-top:12px; font:var(--disp-w) 20px/1.15 var(--f-disp); letter-spacing:var(--disp-ls); overflow-wrap:normal; hyphens:manual; -webkit-hyphens:manual; text-wrap:balance; }
+.ccard .cw{ margin-top:4px; font-size:14px; line-height:1.35; color:var(--ink2); }
+.ccard.hero .cpv{ aspect-ratio:2/1; } .ccard.hero .cpv.n4{ grid-template-columns:2fr 1fr 1fr; } .ccard.hero .cpv.n4 > span:last-child{ grid-row:1/3; grid-column:3; }
 .ccard.hero .ct{ font-size:32px; }
-.ccard.gang{ min-height:144px; } .ccard.gang .ct{ font-size:20px; } .ccard.gang .ci svg{ width:32px; height:32px; }
-@media(min-width:900px){ .crow{ margin:0; padding:0 0 4px; } .crow .ccard{ flex-basis:320px; } }
+@media(min-width:900px){ .crow{ margin:0; padding:0 0 4px; } .crow .ccard{ flex-basis:320px; } .ccard.hero .cpv{ aspect-ratio:3/1; } }
 @media(min-width:700px){ .crow .ccard{ flex-basis:calc((100% - var(--m)*2 - var(--gg))/2); } }
 @media(min-width:1100px){ .crow .ccard{ flex-basis:calc((100% - var(--m)*2 - var(--gg)*2)/3); } }
 .cgrid{ display:grid; grid-template-columns:1fr; gap:var(--s1) var(--gg); margin:8px 0 0; }
@@ -1904,13 +1913,11 @@ let cdraft=null;
 const collSub = c => [(c.book&&c.book.title&&c.book.title!==c.title)?c.book.title:'', (c.book&&c.book.author)||c.author||''].filter(Boolean).join(' · ');
 
 /* Karten für Sammlungen: Startseite, Übersicht */
-/* Karte für Sammlungen und Kategorien: Zeichen statt Fotos, überall dasselbe Farbpaar */
-const cardHTML=(act,data,cls,ic,top,title,sub)=>`<a class="ccard ${cls}" data-act="${act}" ${data}><span class="ci">${ic}</span><span class="ck">${top}</span><span class="ct">${esc(title)}</span>${sub?`<span class="cw">${esc(sub)}</span>`:''}</a>`;
 function collCardHTML(c, hero){
-  const rows=collRecipes(c.id), n={}; rows.forEach(x=>{ const k=(x.r.courses||[])[0]; if(k) n[k]=(n[k]||0)+1; });
-  /* Zeichen der bis zu drei häufigsten Kategorien der Sammlung */
-  const top=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,3), bk=c.book||{}, mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/);
-  return cardHTML('opencoll',`data-id="${c.id}"`,hero?'hero':'',top.map(edgeGlyph).join(''),countTxt(rows.length),mm?mm[1]:c.title,bk.author||c.author||'');
+  const rows=collRecipes(c.id), n=rows.length, c1=x=>(x.r.courses||[])[0]||'',
+    pv=[...rows.filter(x=>phOn(x.r)),...rows.filter((x,i)=>!phOn(x.r)&&rows.findIndex(y=>!phOn(y.r)&&c1(y)===c1(x))===i)].slice(0,hero?4:3);
+  const bk=c.book||{}, mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/), T1=mm?mm[1]:c.title;
+  return `<a class="ccard${hero?' hero':''}" data-act="opencoll" data-id="${c.id}"><span class="cpv n${pv.length}">${pv.map(x=>`<span>${cover(x.r)}</span>`).join('')}</span><span class="ct">${esc(T1)}</span><span class="cw">${[countTxt(n),esc(bk.author||c.author||'')].filter(Boolean).join(' · ')}</span></a>`;
 }
 function renderColls(){
   app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="tabrez">${ICON.back}Start</button><span class="grow"></span></div></div>
@@ -2164,10 +2171,10 @@ function renderGaenge(){
   const el=$('#gaenge'); if(!el) return;
   if(!loaded){ el.innerHTML=''; return; }
   if(!recipes.length){ el.innerHTML=`<div class="empty"><h2>Noch keine Rezepte</h2><div class="stack"><button class="btn primary" data-act="new">${ICON.plus} Erstes Rezept</button><button class="btn" data-act="importfile">${ICON.folder} Importieren</button></div></div>`; return; }
-  const cell=(v,ic,name,n)=>cardHTML('scope',`data-v="${esc(v)}"`,'gang',ic,countTxt(n),name);
+  const cell=(act,v,ic,name,n)=>`<button type="button" class="gang" data-act="${act}" data-v="${esc(v)}">${ic}<span><b>${esc(name)}</b><small>${countTxt(n)}</small></span></button>`;
   const fav=recipes.filter(r=>r.fav).length;
-  el.innerHTML=`<section class="gsec"><div class="chead"><h2>Kategorien</h2><button data-act="allrec">Alle ${countTxt(recipes.length)}</button></div><div class="hgrid">${usedCourses().map(c=>cell('g:'+c,edgeGlyph(c),c,recipes.filter(r=>(r.courses||[]).includes(c)).length)).join('')}${fav?cell('f',`<svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true"><path d="M50 8L62 38L94 40.500L69 61L77.500 92L50 75L22.500 92L31 61L6 40.500L38 38Z"/></svg>`,'Favoriten',fav):''}</div></section>`;
-  requestAnimationFrame(()=>fitWords(el));
+  el.innerHTML=`<section class="gsec"><div class="chead"><h2>Kategorien</h2><button data-act="allrec">Alle ${countTxt(recipes.length)}</button></div><div class="ggrid">${usedCourses().map(c=>cell('scope','g:'+c,edgeGlyph(c),c,recipes.filter(r=>(r.courses||[]).includes(c)).length)).join('')}
+    ${fav?cell('scope','f',`<svg viewBox="0 0 100 100" fill="currentColor" style="transform:translateX(-1.5px);color:var(--g-ink)" aria-hidden="true"><path d="M50 8L62 38L94 40.500L69 61L77.500 92L50 75L22.500 92L31 61L6 40.500L38 38Z"/></svg>`,'Favoriten',fav):''}</div></section>`;
 }
 /* Darstellung direkt auf der Startseite: Farbwelt, Schrift und Ansicht einzeln */
 function renderLook(){
