@@ -338,13 +338,14 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .lhead h2 svg{ flex:none; width:1em; height:1em; }
 .lhead .count{ flex:none; font-size:14px; color:var(--ink2); }
 @media(max-width:379px){ .results.tiles .rtile{ padding-left:12px !important; padding-right:8px !important; } }
-.sea{ margin:var(--s2) 0 0; padding:16px 0 16px 16px; border-radius:var(--rt); background:var(--paper2); overflow:hidden; }
-.sea .chead{ align-items:center; padding-right:16px; }
-.sea .chead h2{ display:flex; align-items:center; gap:12px; font-size:var(--t-l); }
-.seam{ flex:none; width:32px; height:32px; fill:var(--rot); }
-.srow{ list-style:none; margin:0; padding:0 16px 0 0; display:flex; gap:var(--gg); overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; }
+.sea{ margin:var(--s2) 0 0; }
+.sea .chead{ align-items:center; }
+.sea .chead h2{ display:flex; align-items:center; gap:8px; }
+.seam{ flex:none; width:24px; height:24px; color:var(--g-rot); fill:currentColor; }
+.srow{ list-style:none; display:flex; gap:var(--gg); overflow-x:auto; scroll-snap-type:x proximity; scroll-padding:0 var(--m); margin:0 calc(var(--m)*-1); padding:0 var(--m) 4px; scrollbar-width:none; }
 .srow::-webkit-scrollbar{ display:none; }
 .srow .rtile{ flex:0 0 min(44vw,184px); height:216px; min-height:0; scroll-snap-align:start; margin:0; overflow:hidden; border-radius:var(--rt); }
+@media(min-width:900px){ .srow{ margin:0; padding:0 0 4px; scroll-padding:0; } .srow .rtile{ flex-basis:calc((100% - 5*var(--gg))/6); } }
 .gsec{ margin:var(--s2) 0; }
 .sheet:focus{ outline:none; }
 .ggrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--gg); }
@@ -505,9 +506,9 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .err{ color:var(--rot); font-weight:600; font-size:14px; }
 
 /* Sheets & Toast */
-.scrim{ position:fixed; inset:0; background:rgba(20,18,15,.45); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
+.scrim{ position:fixed; inset:0; background:rgba(0,0,0,.6); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
 .sheet{ background:var(--paper); width:100%; max-width:560px; padding:20px 16px calc(24px + env(safe-area-inset-bottom,0px)); border-top:var(--bar-bd); max-height:88vh; overflow:auto; border-radius:var(--rt) var(--rt) 0 0; }
-@media (min-width:700px){ .scrim{ align-items:center; } .sheet{ border:3px solid var(--ink); padding-bottom:24px; } }
+@media (min-width:700px){ .scrim{ align-items:center; } .sheet{ padding-bottom:24px; } }
 .sheet h2{ font:var(--disp-w) 20px/1.1 var(--f-disp); letter-spacing:var(--disp-ls); margin:0 0 8px; }
 .sheet p{ margin:0 0 16px; color:var(--ink2); }
 .sheet .stack{ display:grid; gap:12px; }
@@ -599,25 +600,30 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .look2 i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px;border:1px solid var(--line)}
 .look2.on i{outline:2px solid var(--ink);outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px} .sheet .two .btn{padding:0 8px;font-size:16px;white-space:nowrap}
-.two .btn:not(.primary) svg{width:20px;height:20px;flex:none;color:var(--rot)}
+.two .btn:not(.primary) svg{width:20px;height:20px;flex:none;color:var(--g-rot)}
 .sets h2,.tour h2{margin:0 0 12px} .sets .two{margin:0 0 8px} .sheet .sets .two .btn{font-size:14px} .sets .lrow{padding:3px 0;min-height:44px} .sets .lcap,.tour .lcap{min-height:0;padding:8px 0 4px;margin:0;color:var(--ink)} .lcap span+span{font-weight:400;color:var(--ink2)}
 .sets .in{width:176px;height:40px} .sets .fin{width:100%;margin-top:8px}
-.tour .tbody{min-height:296px} .tour .lcap{border-top:0} .tpv{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;padding:0} .tpv .rtile{min-height:0;height:128px;cursor:default;border-radius:var(--rt)}
+.tour{display:flex;flex-direction:column;max-height:calc(88vh - 48px)} .tour .tbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain} .tour .tdots,.tour .two{flex:none}
+.twel{display:flex;align-items:center;gap:16px;margin:0 0 16px} .twel img{flex:none;width:72px;height:72px;border-radius:16px} .sheet .twel h2{margin:0;font-size:24px;text-wrap:balance} @media(max-width:379px){ .twel img{width:56px;height:56px} .sheet .twel h2{font-size:20px} }
+.tour .lcap{border-top:0} .tpv{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;padding:0} .tpv .rtile{min-height:0;height:128px;cursor:default;border-radius:var(--rt)}
 .sheet .tnote{margin:4px 0 0;font-size:14px;line-height:20px}
 .lhome .lcap{border-top:1px solid var(--line);padding:12px 0 4px;margin:0;color:var(--ink);font-weight:700} .lhome .lrow{font-size:14px} .lhome .lrow:last-child{min-height:56px} .lhome .looks2{margin:0 calc(-1*var(--m));padding:4px var(--m) 12px}
 @media(min-width:1100px){.lgrid,.lhome .lrow:last-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gg)} .lhome .lcap{display:block;padding:12px 0} .lhome .lcap span{display:block} .lhome .looks2{grid-column:2/-1;margin:0;padding:12px 0 12px 4px;border-top:1px solid var(--line);margin-left:calc(-1*var(--gg));padding-left:var(--gg)} .lhome .lrow:last-child{grid-column:1/-1} .lhome .seg{justify-self:start}}
-.tlist{list-style:none;margin:0;padding:0} .tlist li{display:flex;align-items:center;gap:16px;min-height:64px;border-top:1px solid var(--line);font-size:16px}
-.tp{flex:none;display:grid;place-items:center;width:64px;height:48px;border-radius:var(--ri);background:var(--paper2);color:var(--rot);overflow:hidden} .tp svg{width:24px;height:24px}
-.tp.ts{background:var(--sb);color:var(--si)} .tp.ts svg{width:32px;height:32px;fill:currentColor} .tp.tc{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;place-items:stretch;background:none} .tc s{background:var(--rot)} .tc s:first-child{grid-row:1/3} .tc s+s{opacity:.6}
-.tdots{display:flex;justify-content:center;gap:8px;margin:16px 0} .tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .tdots i.on{background:var(--rot)}
+.tlist{list-style:none;margin:0;padding:0} .tlist li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)} .tlist b{display:block;font-size:16px;line-height:20px} .tlist small{display:block;margin-top:4px;font-size:14px;line-height:20px;color:var(--ink2)}
+.tp{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--g-rot)} .tp svg{width:24px;height:24px} .tp .seam{width:24px;height:24px}
+.tp.fr{width:24px;height:24px;border-radius:4px;border:1px solid var(--ink2)}
+.tdots{display:flex;justify-content:center;gap:8px;margin:16px 0} .tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .tdots i.on{background:var(--g-rot)}
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-weight:600}
 /* Fenster: gleiche Radien an allen Ecken, frei schwebend */
-.sheet{border-radius:var(--rt);margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));max-width:min(560px,calc(100% - 16px))}
+.sheet{border-radius:var(--rt);margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));max-width:min(560px,calc(100% - 16px));border:1px solid var(--line);box-shadow:0 24px 64px rgba(0,0,0,.45)}
+.sheet{--paper:#ffffff;--paper2:#ededed;--field:#ededed}
+html[data-mode=dark] .sheet{--paper:#2a2a2a;--paper2:#3a3a3a;--field:#3a3a3a;--line:#4a4a4a;--ink2:#bdbdbd}
+.scrim.mid{align-items:center} .scrim.mid .sheet{margin:0 8px}
 /* 3.5: kompakte Navigation – Kopfzeile mit Symbolknöpfen, Suche, eine Filterzeile */
 .masthead{align-items:center}
 .mbtns{display:flex;gap:8px}
 .mb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
-.mb svg{width:20px;height:20px;color:var(--rot)}
+.mb svg{width:20px;height:20px;color:var(--g-rot)}
 .sortline:has(#hits:empty){padding:4px 0 0}
 /* Kacheln als Spalten unterschiedlicher Höhe (nach Textlänge), breite Geräte mit mehr Spalten */
 /* ===== Ende BAUSTEIN ===== */
@@ -1352,9 +1358,9 @@ function shapePath(shape){
 const ICONS={"Frühstück": "<path d=\"M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0\"/><path d=\"M14 3a5 5 0 0 1 4.872 6.13a3 3 0 0 1 .178 5.681a3 3 0 1 1 -4.684 3.626a5 5 0 1 1 -8.662 -5a5 5 0 1 1 4.645 -8.856a4.982 4.982 0 0 1 3.651 -1.585l0 .004\"/>", "Vorspeisen & Snacks": "<path d=\"M4.519 20.008l16.481 -.008v-3.5a2 2 0 1 1 0 -4v-3.5h-16.722\"/><path d=\"M21 9l-9.385 -4.992c-2.512 .12 -4.758 1.42 -6.327 3.425c-1.423 1.82 -2.288 4.221 -2.288 6.854c0 2.117 .56 4.085 1.519 5.721\"/><path d=\"M15 13v.01\"/><path d=\"M8 13v.01\"/><path d=\"M11 16v.01\"/>", "Salate": "<path d=\"M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1\"/><path d=\"M18.5 11c.351 -1.017 .426 -2.236 .5 -3.714v-1.286h-2.256c-2.83 0 -4.616 .804 -5.64 2.076\"/><path d=\"M5.255 11.008a12.204 12.204 0 0 1 -.255 -2.008v-1h1.755c.98 0 1.801 .124 2.479 .35\"/><path d=\"M8 8l1 -4l4 2.5\"/><path d=\"M13 11v-.5a2.5 2.5 0 1 0 -5 0v.5\"/>", "Suppen & Eintöpfe": "<path d=\"M4 11h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1\"/><path d=\"M12 4a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M16 4a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/><path d=\"M8 4a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\"/>", "Hauptgerichte": "<path d=\"M19 3v12h-5c-.023 -3.681 .184 -7.406 5 -12m0 12v6h-1v-3m-10 -14v17m-3 -17v3a3 3 0 1 0 6 0v-3\"/>", "Beilagen": "<path d=\"M4 8h16a1 1 0 0 1 1 1v.5c0 1.5 -2.517 5.573 -4 6.5v1a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1v-1c-1.687 -1.054 -4 -5 -4 -6.5v-.5a1 1 0 0 1 1 -1\"/>", "Backen": "<path d=\"M18 4a3 3 0 0 1 2 5.235v8.765a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-8.764a3 3 0 0 1 1.824 -5.231h12.176v-.005\"/>", "Desserts & Süßes": "<path d=\"M12 21.5v-4.5\"/><path d=\"M8 17h8v-10a4 4 0 1 0 -8 0v10\"/><path d=\"M8 10.5l8 -3.5\"/><path d=\"M8 14.5l8 -3.5\"/>", "Getränke": "<path d=\"M8 21l8 0\"/><path d=\"M12 15l0 6\"/><path d=\"M17 3l1 7c0 3.012 -2.686 5 -6 5s-6 -1.988 -6 -5l1 -7h10\"/><path d=\"M6 10a5 5 0 0 1 6 0a5 5 0 0 0 6 0\"/>", "Pickles & Fermentiertes": "<path d=\"M10 5h4v-2a1 1 0 0 0 -1 -1h-2a1 1 0 0 0 -1 1v2\"/><path d=\"M14 3.5c0 1.626 .507 3.212 1.45 4.537l.05 .07a8.093 8.093 0 0 1 1.5 4.694v6.199a2 2 0 0 1 -2 2h-6a2 2 0 0 1 -2 -2v-6.2c0 -1.682 .524 -3.322 1.5 -4.693l.05 -.07a7.823 7.823 0 0 0 1.45 -4.537\"/><path d=\"M7 14.803a2.4 2.4 0 0 0 1 -.803a2.4 2.4 0 0 1 2 -1a2.4 2.4 0 0 1 2 1a2.4 2.4 0 0 0 2 1a2.4 2.4 0 0 0 2 -1a2.4 2.4 0 0 1 1 -.805\"/>", "Grundrezepte": "<path d=\"M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151\"/><path d=\"M6.161 17.009l11.839 -.009\"/>", "_": "<path d=\"M4 3h8l-1 9h-6l-1 -9\"/><path d=\"M7 18h2v3h-2l0 -3\"/><path d=\"M20 3v12h-5c-.023 -3.681 .184 -7.406 5 -12\"/><path d=\"M20 15v6h-1v-3\"/><path d=\"M8 12l0 6\"/>"};
 const colVar = c => `var(--g-${c||'ink'})`;
 function glyphInner(name){
-  const s=courseStyle(name);
-  if(pref.symbols==='icons'){ const p=ICONS[name]||ICONS._; return {vb:'0 0 24 24', cls:'ic', body:p, col:colVar(s.col)}; }
-  return {vb:'0 0 100 100', cls:'gl', body:shapePath(s.shape), col:colVar(s.col)};
+  const s=courseStyle(name), ci=COURSES.findIndex(x=>x[0]===name), col=(CUR_SYM&&CUR_SYM[ci])||colVar(s.col);
+  if(pref.symbols==='icons'){ const p=ICONS[name]||ICONS._; return {vb:'0 0 24 24', cls:'ic', body:p, col}; }
+  return {vb:'0 0 100 100', cls:'gl', body:shapePath(s.shape), col};
 }
 function glyph(name, cls='g'){ const g=glyphInner(name); return `<svg class="${cls} ${g.cls}" viewBox="${g.vb}" style="color:${g.col}" aria-hidden="true">${g.body}</svg>`; }
 function coverSVG(r){
@@ -1436,7 +1442,7 @@ async function initStore(){
   try{ if(navigator.storage && navigator.storage.persist) persisted = await navigator.storage.persist(); }catch(e){}
   onDataChanged();
   setTimeout(()=>backfillThumbs().catch(()=>{}),2500);
-  if(!pref.tour) tour(0);
+  if((pref.tour||0)<TOUR_V) tour(0);
 }
 async function persist(r){
   r.updatedAt = Date.now(); delete r._local;
@@ -1534,6 +1540,7 @@ function scaleStepText(t,f){
    Reihenfolge der Werte je Fassung: Hauptfarbe, Schrift darauf, helle Hauptfarbe, Schrift darauf, dunkle Hauptfarbe, Akzent, Schrift darauf, Hintergrund, zweiter Hintergrund, Karte. */
 const FARBEN=[
  {id:'atelier',n:'Mehrfarbig',a:'#ffe600',b:'#000000',ink:'#111111',lp:'#FDFBF4',dp:'#000000',fg1:'#000000',sw:['#ffe600','#ff5a1f','#2b1bd6','#ff9ad5','#c7f23a'],
+  syl:['#b86200','#5a7d00','#1f6b45','#d63f0b','#857200','#7d6f4c','#1c1c1e','#c22f90','#0d7d7a','#2b1bd6','#6b6b6b'],syd:['#ff9500','#c7f23a','#2fb171','#ff5a1f','#ffe600','#e9e3d3','#ffb38a','#ff9ad5','#63e6e2','#9a91ff','#a8a8a8'],
   pairs:[['#ff9500','#160b00'],['#c7f23a','#0b1400'],['#123524','#c7f23a'],['#ff5a1f','#140400'],['#ffe600','#000000'],['#e9e3d3','#111111'],['#1c1c1e','#ffe600'],['#ff9ad5','#24001a'],['#63e6e2','#0b2545'],['#2b1bd6','#ff9ad5'],['#1c1c1e','#ffffff'],['#1c1c1e','#ffffff']]},
  {id:'gelb-silber',pal:['#ffe600','#000000'],n:'Gelb · Silber',ha:{l:['#7a6e00','#ffffff','#dcd9bb','#000000','#544c00','#a69600','#000000','#f6f4e6','#ebe9d9','#ffffff'],d:['#ffe600','#000000','#f0d800','#000000','#544b00','#ffe600','#000000','#17160c','#39372a','#27261c']}},
  {id:'rosa-blau',pal:['#ff9ad5','#2b1bd6'],n:'Rosa · Blau',ha:{l:['#2b1bd6','#ffffff','#d7d3f7','#000000','#3424d8','#cc7baa','#000000','#f6eff5','#ebe2ec','#ffffff'],d:['#ff9ad5','#000000','#ffc8e8','#000000','#663e56','#ff9ad5','#000000','#171217','#393239','#272227']}},
@@ -1546,7 +1553,9 @@ const FARBEN=[
  {id:'blau-eis',pal:['#0a84ff','#ffffff'],n:'Blau · Eis',ha:{l:['#086acc','#ffffff','#c2daf2','#000000','#064a8f','#0a84ff','#000000','#e5edf8','#d5e0f0','#ffffff'],d:['#0f86ff','#000000','#b7dbff','#000000','#084a8e','#0f86ff','#000000','#0b1119','#28303c','#1b2129']}},
  {id:'gruen-pink',pal:['#30d158','#0a2a12'],n:'Grün · Pink',ha:{l:['#0a2a12','#ffffff','#d3d8d4','#000000','#36513d','#27a947','#000000','#e7f2ec','#d8e7e0','#ffffff'],d:['#30d158','#000000','#9ae9ad','#000000','#145724','#ff9ad5','#000000','#0d1511','#2a3630','#1d2521']}},
  {id:'silber-schwarz',pal:['#c7c7cc','#000000'],n:'Silber · Schwarz',ha:{l:['#3a3a3c','#ffffff','#d7d7d7','#000000','#4a4a4c','#3a3a3c','#ffffff','#f2f2f4','#e6e6eb','#ffffff'],d:['#c7c7cc','#000000','#d7d7da','#000000','#4a4a4c','#c7c7cc','#000000','#141417','#353538','#252527']}},
- {id:'marine-creme',pal:['#1c3557','#f2efe8'],n:'Marine · Creme',ha:{l:['#1c3557','#ffffff','#d3d7de','#000000','#364c6a','#1c3557','#ffffff','#e6e8ec','#d7d9e0','#ffffff'],d:['#77869a','#000000','#d3d8de','#000000','#434b57','#f2efe8','#000000','#0c0d11','#292b30','#1c1d21']}}];
+ {id:'marine-creme',pal:['#1c3557','#f2efe8'],n:'Marine · Creme',ha:{l:['#1c3557','#ffffff','#d3d7de','#000000','#364c6a','#1c3557','#ffffff','#e6e8ec','#d7d9e0','#ffffff'],d:['#77869a','#000000','#d3d8de','#000000','#434b57','#f2efe8','#000000','#0c0d11','#292b30','#1c1d21']}},
+ /* nur Schwarz, Weiß und Grau: Kacheln im hellen Modus schwarz, im dunklen weiß */
+ {id:'schwarz-weiss',n:'Schwarz · Weiß',mono:{l:['#141414','#ffffff','#d4d4d4'],d:['#f5f5f5','#141414','#3a3a3a']},sw:['#141414','#8a8a8a','#ffffff'],ha:{l:['#141414','#ffffff','#dcdcdc','#000000','#3a3a3a','#141414','#ffffff','#f7f7f7','#e9e9e9','#ffffff'],d:['#f5f5f5','#141414','#3a3a3a','#f5f5f5','#5c5c5c','#f5f5f5','#141414','#111111','#242424','#1c1c1c']}}];
 /* frühere Farbwelten → neue */
 const PAL_ALT={zitrone:'gelb-silber',orchidee:'rosa-blau',tanne:'limette-tanne',lagune:'mint-marine',moos:'limette-tanne',karmin:'rot-rose'};
 const SCHRIFTEN=[
@@ -1568,17 +1577,18 @@ const FONT_ALT={redaktion:'manuskript',zeitung:'manuskript',raster:'klar'};
 })();
 const mixHex=a=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),x=p(a),y=p('#fdfbf4');return'#'+x.map((v,i)=>Math.round(v*.6+y[i]*.4).toString(16).padStart(2,'0')).join('')};
 const CAT_IDX=[2,0,1,2,0,1,2,1,0,1,2,1];
-let CUR_PAIRS=null, CUR_PAIR=['var(--rot)','var(--paper)'];
+let CUR_SYM=null, CUR_PAIRS=null, CUR_PAIR=['var(--rot)','var(--paper)'];
 const mixc=(a,p,b)=>`color-mix(in srgb,${a} ${p}%,${b})`;
 const modeNow=()=> pref.mode==='dark' ? 'dark' : pref.mode==='auto' ? (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : 'light';
 /* Farbpaar einer Kategorie in der aktuellen Farbwelt (Kacheln und Kochansicht) */
 function buntPair(course){ if(!CUR_PAIRS) return null; const i=COURSES.findIndex(x=>x[0]===course); return CUR_PAIRS[i<0?CUR_PAIRS.length-1:i]; }
-/* Je Seite ein Farbpaar für alle Kacheln: das Paar der Farbwelt; in „Mehrfarbig“ auf der Seite einer Kategorie deren Paar */
-function pagePair(){ const k=scopeKey(); return (pref.pal==='atelier' && k[0]==='g' && buntPair(scopeName())) || CUR_PAIR; }
+/* Je Seite ein Farbpaar für alle Kacheln: das Paar der Farbwelt. Nur in „Mehrfarbig“ hat jede Kategorie ihr eigenes, auf der Seite einer Kategorie gilt deren Paar */
+function pagePair(r){ if(pref.pal!=='atelier') return CUR_PAIR; return buntPair(scopeKey()[0]==='g'?scopeName():((r&&r.courses)||[])[0]||'')||CUR_PAIR; }
 const lumOf=h=>{ const n=parseInt(h.slice(1),16), c=[n>>16,n>>8&255,n&255].map(v=>{ v/=255; return v<=.03928?v/12.92:((v+.055)/1.055)**2.4; }); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
 const crOf=(a,b)=>{ const x=lumOf(a), y=lumOf(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
 /* Fläche der Jahreszeit [Grund, Schrift]: das Paar der Farbwelt, dunkle Farbe als Grund (statt Schwarz die helle). Zu wenig Kontrast: dunkler Akzent der Farbwelt */
-function seaPair(F){
+function seaPair(F,dark){
+  if(F.mono) return F.mono[dark?'d':'l'].slice(0,2);
   const [d,l]=(F.pal||[F.a,F.b]).slice().sort((x,y)=>lumOf(x)-lumOf(y));
   if(d==='#000000') return [l,d];
   if(crOf(d,l)>=4.5) return [d,l];
@@ -1595,7 +1605,7 @@ function applyLook(){
      '--rot':pri,'--on-rot':onPri,'--blau':pri,'--gelb':lp,'--on-gelb':onLp,'--tint':bg2,'--tint-ink':I,'--field':bg2,
      '--g-rot':pri,'--g-blau':pri,'--g-gelb':pri,'--g-ink':pri};
     /* Kacheln wie in der Kartensammlung: Akzent mit Schrift darauf, umgekehrt, und die Zweitfarbe (Akzent zu 60 % mit Creme gemischt) */
-    const [A,O]=F.pal, tint=mixHex(A);
+    const [A,O,G]=F.mono?F.mono[dark?'d':'l']:F.pal, tint=G||mixHex(A);
     const tx=[O,A,'#000000'].reduce((m,c)=>crOf(tint,c)>crOf(tint,m)?c:m);
     const t=[[A,O],[O,A],[tint,tx]];
     CUR_PAIRS=CAT_IDX.map(k=>t[k]); themeBg=bg;
@@ -1609,7 +1619,8 @@ function applyLook(){
   /* Grund immer neutral in Weiß, Grau, Schwarz; Farbe nur in Kacheln, Akzenten, Knöpfen und Kochansicht */
   const N=dark?['#111111','#242424','#1c1c1c','#f5f5f5','#a8a8a8','#303030']:['#f7f7f7','#e9e9e9','#ffffff','#141414','#5c5c5c','#dcdcdc'];
   Object.assign(v,{'--paper':N[0],'--paper2':N[1],'--card':N[2],'--ink':N[3],'--ink2':N[4],'--line':N[5],'--tint':N[1],'--tint-ink':N[3],'--field':N[1]}); themeBg=N[0];
-  const [sb,si]=seaPair(F);
+  const [sb,si]=seaPair(F,dark);
+  CUR_SYM=F.syl?(dark?F.syd:F.syl):null;
   CUR_PAIR=[sb,si];
   Object.assign(v,{'--sb':sb,'--si':si,'--gl-fill':'currentColor','--gl-stroke':'none','--gl-sw':'0',
    '--r':E[2]+'px','--rt':E[3]+'px','--rtile':E[4]+'px','--ri':E[5]+'px','--danger':dark?'#FF7A6E':'#B3261E',
@@ -1631,22 +1642,60 @@ function lookRows(){
 }
 /* gewählten Eintrag in den sichtbaren Bereich der Zeile rücken */
 function showChosen(){ document.querySelectorAll('.looks2').forEach(l=>{ const o=l.querySelector('.on'); if(o) l.scrollLeft=o.offsetLeft-l.offsetLeft-(l.clientWidth-o.offsetWidth)/2; }); }
-/* Erster Start: drei Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Stil, 1 Startseite, 2 Importieren */
-let tourAt=0;
+/* Erster Start: vier Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Begrüßung, 1 Farbe und Schrift, 2 Startseite, 3 Hinzufügen */
+let tourAt=0; const TOUR_V=2;
+const infoRow=(pic,t,d)=>`<li><i class="tp">${pic}</i><span><b>${t}</b><small>${d}</small></span></li>`;
+const infoList=rows=>`<ul class="tlist">${rows.map(x=>infoRow(...x)).join('')}</ul>`;
 function tour(i){
-  tourAt=i; pref.tour=1; savePref();
+  tourAt=i; pref.tour=TOUR_V; savePref();
   const n=SEASONS.find(x=>x[1].includes(new Date().getMonth()+1))[0];
-  const line=(pic,t)=>`<li>${pic}<b>${t}</b></li>`;
   const body=[
-   ()=>`<h2>Wähle deinen Stil</h2><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul>${lookRows()}<p class="tnote">Später änderbar unten auf der Startseite</p>`,
-   ()=>`<h2>Die Startseite</h2><ul class="tlist">${line(`<i class="tp">${ICON.search}</i>`,'Suche in allen Rezepten')}${line('<i class="tp tc"><s></s><s></s><s></s></i>','Sammlungen')}${line(`<i class="tp ts"><svg viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg></i>`,'Rezepte der Jahreszeit')}${line(`<i class="tp">${glyph('Hauptgerichte')}</i>`,'Kategorien und Favoriten')}</ul>`,
-   ()=>`<h2>Rezepte importieren</h2><ul class="tlist">${line(`<i class="tp">${ICON.plus}</i>`,'„Hinzufügen“ für Foto oder Text')}${line(`<i class="tp">${ICON.folder}</i>`,'„Importieren“ für Rezeptdateien')}</ul>`
+   ()=>`<div class="twel"><img src="../icons/icon-192.png" alt=""><h2>Willkommen in deiner Rezeptesammlung</h2></div>${infoList([
+     [ICON.plus,'Sammeln','Rezepte abfotografieren, als Text einfügen oder selbst eintippen'],
+     [glyph('Hauptgerichte'),'Kochen','Portionen im Rezept ändern, die Mengen rechnen mit, „Kochmodus“ zeigt jeden Schritt groß und einzeln'],
+     [ICON.share,'Sichern','Die Rezepte liegen nur auf diesem Gerät, eine Sicherungsdatei gibt es über den Knopf oben rechts und „Teilen & sichern“']])}`,
+   ()=>`<h2>Farbe und Schrift wählen</h2><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul>${lookRows()}<p class="tnote">Später ändern: ganz unten auf der Startseite</p>`,
+   ()=>`<h2>Das steht auf der Startseite</h2>${infoList([
+     [ICON.search,'Suche','Findet Rezepte nach Titel, Zutat, Schlagwort oder Person, auch mit kleinen Tippfehlern'],
+     [ICON.folder,'Sammlungen','Rezepte aus einem Kochbuch oder zu einem Anlass, mit Kapiteln und eigener Reihenfolge, auch zusammen zu drucken'],
+     [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,n,`Jeden Tag andere Rezepte mit dem Schlagwort „${n}“, ab drei Rezepten`],
+     [glyph('Suppen & Eintöpfe'),'Kategorien','Zum Beispiel alle Suppen, dort weiter nach Zeit und Schlagwort filtern'],
+     [ICON.star,'Favoriten','Alle Rezepte, bei denen der Stern oben angetippt ist'],
+     [glyph('Salate'),'Mehrere Rezepte','In einer Liste ein Rezept gedrückt halten, weitere antippen, dann in eine Sammlung legen oder löschen']])}`,
+   ()=>`<h2>So kommen Rezepte hinein</h2>${infoList(ADD_ROWS())}`
   ][i]();
-  const last=i===2;
-  sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 3">${[0,1,2].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
-   <div class="two"><button class="btn" data-act="${last?'importfile':'closesheet'}">${last?'Importieren':'Überspringen'}</button><button class="btn primary" data-act="${last?'closesheet':'tournext'}">${last?'Fertig':'Weiter'}</button></div></div>`);
+  const last=i===3;
+  sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 4">${[0,1,2,3].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
+   <div class="two"><button class="btn" data-act="${last?'tourback':'closesheet'}">${last?'Zurück':'Überspringen'}</button><button class="btn primary" data-act="${last?'closesheet':'tournext'}">${last?'Fertig':'Weiter'}</button></div></div>`);
+  $('#scrim').classList.add('mid');
   showChosen(); tileFit($('.tour'));
 }
+const ADD_ROWS=()=>[
+  [ICON.camera,'Foto oder Screenshot','„Hinzufügen“ und das Feld mit der Kamera antippen, die App liest den Text aus dem Bild und füllt das Rezept aus'],
+  [ICON.edit,'Text','Rezept auf einer Website oder in einer Nachricht kopieren, bei „Hinzufügen“ einfügen, ein Link allein reicht nicht'],
+  [ICON.folder,'Rezeptdatei','Sicherung oder Datei von Freunden, über den Knopf oben rechts und „Importieren“'],
+  [ICON.plus,'Selbst eintippen','„Hinzufügen“ und die Felder ausfüllen, nur der Titel ist nötig']];
+/* Erklärung beim ersten Mal: Fenster mit Zeilen und einem Knopf, einmal je Gerät */
+function introOnce(key, html, btn, act){
+  if(pref[key]) return false; pref[key]=1; savePref();
+  sheet(`<div class="tour"><div class="tbody">${html}</div><div class="two" style="grid-template-columns:1fr;margin-top:16px"><button class="btn primary" data-act="${act||'closesheet'}">${btn}</button></div></div>`);
+  $('#scrim').classList.add('mid'); return true;
+}
+const addIntro=()=>introOnce('addIntro',`<h2>Rezept hinzufügen</h2>${infoList([
+  [ICON.camera,'Foto oder Screenshot','Oben auf das Feld mit der Kamera tippen, bei Rezepten über zwei Seiten beide Bilder zusammen wählen'],
+  [ICON.edit,'Text','Zutaten und Zubereitung zusammen kopieren, unter dem Kamerafeld einfügen und „Übernehmen“ antippen, das ist genauer als ein Foto'],
+  [ICON.search,'Prüfen','Mengen und Schritte vor dem Speichern durchsehen, unsichere Mengen sind rot'],
+  [ICON.imp,'Erstes Foto','Einmalig werden etwa 45 MB für die Texterkennung geladen, danach geht es ohne Internet']])}`,'Fertig');
+const FRAME_TXT={auto:'Die App erkennt selbst, was Zutaten und was Zubereitung ist',title:'Der Name des Rezepts',ing:'Die Liste mit den Mengen, zwei Rahmen ergeben zwei Listen, etwa Teig und Füllung',step:'Die Kochschritte',note:'Tipps und Hinweise, sie kommen in das Feld „Notizen“',prose:'Rezepte ohne Zutatenliste, die App sucht die Zutaten aus dem Text'};
+const frameIntro=()=>new Promise(done=>{
+  if(!introOnce('frameIntro',`<h2>Rahmen auf dem Foto</h2><p>Ohne Rahmen wird das ganze Bild gelesen. Rahmen helfen, wenn noch anderes auf der Seite steht. Erst die Art antippen, dann mit dem Finger einen Rahmen um den Text ziehen. Falsche Rahmen unter dem Bild mit ✕ entfernen, am Ende „Lesen“ antippen.</p>
+   <ul class="tlist">${Object.entries(RT).map(([k,v])=>`<li><i class="tp fr" style="background:${v[1]}"></i><span><b>${v[0]}</b><small>${FRAME_TXT[k]}</small></span></li>`).join('')}</ul>`,'Weiter')) return done();
+  $('#scrim').onclosed=done; });
+const fileIntro=()=>introOnce('fileIntro',`<h2>Rezeptdatei importieren</h2>${infoList([
+  [ICON.folder,'Welche Dateien','HTML- und JSON-Dateien, die mit „Teilen & sichern“ oder „Teilen“ in dieser App entstanden sind'],
+  [ICON.share,'Rezepte von Freunden','Die erhaltene Datei zuerst auf dem Gerät sichern, dann hier wählen'],
+  [ICON.search,'Schon vorhanden','Vor dem Übernehmen zeigt die App, wie viele Rezepte neu sind, vorhandene werden nicht doppelt angelegt'],
+  [ICON.camera,'PDF und Word','Gehen hier nicht, stattdessen einen Screenshot oder den kopierten Text bei „Hinzufügen“ nutzen']])}`,'Datei wählen','importgo');
 function lookSheet(){
   const sym = pref.symbols==='icons'?'icons':'shapes';
   const row=(label,opts,act,val)=>`<div class="lrow"><span>${label}</span><span class="seg small">${opts.map(([k,l])=>`<button class="${val===k?'on':''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</span></div>`;
@@ -1827,8 +1876,8 @@ function renderHelp(){
       'Rezepte liegen nur auf diesem Gerät. Kein Konto, keine Übertragung, offline nutzbar.',
       'Werden App- oder Browserdaten gelöscht, sind auch die Rezepte weg. Darum regelmäßig sichern, siehe „Sichern und wiederherstellen“.']))}
     ${S('Startseite', L([
-      'Oben die Sammlungen, darunter Rezepte passend zur Jahreszeit, dann die Kategorien, Favoriten und alle Rezepte.',
-      'Die Jahreszeit richtet sich nach Schlagwörtern wie Winter oder Sommer. Bis zum 26. Dezember erscheint Weihnachten.']))}
+      'Oben die Sammlungen, darunter Rezepte der Jahreszeit, dann Kategorien, Favoriten und die Einstellungen für Farbe und Schrift.',
+      'Zur Jahreszeit gehören Rezepte mit dem Schlagwort Winter, Frühling, Sommer oder Herbst. Ab drei Rezepten erscheinen sie, jeden Tag andere.']))}
     ${S('Sammlungen', L([
       'Eine Sammlung fasst Rezepte zu einem Thema oder Buch zusammen, mit Vortext und Kapiteln.',
       'Rezepte kommen in der Sammlung über „Rezepte hinzufügen“ dazu, im Rezeptformular unter „Sammlungen“ oder aus einer Liste durch Gedrückthalten.',
@@ -1842,7 +1891,8 @@ function renderHelp(){
       'Ohne Import die Felder einfach selbst ausfüllen.']))}
     ${S('Rahmen beim Fotoimport', L([
       'Optional. Ohne Rahmen wird das ganze Bild gelesen.',
-      'Arten: Auto, Titel, Zutaten, Zubereitung, Notizen und Fließtext für Rezepte ohne Zutatenliste.',
+      'Erst die Art antippen, dann einen Rahmen um den Text ziehen. Falsche Rahmen unter dem Bild mit ✕ entfernen.',
+      ...Object.entries(RT).map(([k,v])=>`${v[0]}: ${FRAME_TXT[k]}`),
       'Nach dem Lesen das Ergebnis prüfen. Das Originalbild bleibt unter „Vorlage“.']))}
     ${S('Rezept ansehen', L([
       'Portionen mit – und + ändern. Mengen im Text werden mit umgerechnet.',
@@ -1852,14 +1902,14 @@ function renderHelp(){
       'Eine Zutat pro Zeile, Schritte durch Leerzeilen trennen.',
       'Weitere Zutatenlisten und Schrittfolgen für Teile wie Teig und Glasur.',
       'Vorhandene Schlagwörter werden vorgeschlagen.']))}
-    ${S('Suchen', L(['Sucht in Titel, Schlagwörtern, Zutaten und Personen, Treffer im Titel stehen oben. Kleine Tippfehler spielen keine Rolle.','Innerhalb eines Gangs sucht das Feld nur dort.']))}
+    ${S('Suchen', L(['Sucht in Titel, Schlagwörtern, Zutaten und Personen, Treffer im Titel stehen oben. Kleine Tippfehler spielen keine Rolle.','Auf der Seite einer Kategorie sucht das Feld nur dort.']))}
     ${S('Sichern und wiederherstellen', L([
       '„Teilen &amp; sichern“ in den Einstellungen (oben rechts) speichert alle Rezepte in einer HTML-Datei. Sie dient als Sicherung, ist ohne App lesbar und lässt sich Freunden schicken.',
       'Die Datei in iCloud, Google Drive oder einem anderen Speicher ablegen.',
       'Wiederherstellen oder die Datei eines Freundes einlesen: Einstellungen, dann „Importieren“. Das geht auch, wenn noch keine Rezepte vorhanden sind.',
       'Rezepte von Freunden erhalten den Vermerk „geteilt von“ und lassen sich danach filtern. Die eigene Sicherung wird mit „Als eigenes Rezept übernehmen“ ohne den Vermerk übernommen. Vorhandene Rezepte werden nicht doppelt angelegt.']))}
     ${S('Drucken', L(['Hoch- oder Querformat im Druckdialog wählen. Auf dem iPhone als PDF über Teilen drucken.']))}
-    ${S('Darstellung', L(['Modus (Hell, Dunkel, Automatisch), dreizehn Farbwelten, fünf Schriften, drei Eckenformen und zwei Symbolarten. Gilt nur auf diesem Gerät.']))}
+    ${S('Darstellung', L(['Modus (Hell, Dunkel, Automatisch), vierzehn Farbwelten, fünf Schriften, drei Eckenformen und zwei Symbolarten. Gilt nur auf diesem Gerät.']))}
     ${S('Als App installieren', L([
       '<b>iPhone, iPad:</b> Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“.',
       '<b>Android:</b> Seite in Chrome öffnen, Menü ⋮, „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
@@ -2175,10 +2225,10 @@ const countTxt=n=>`${n} ${n===1?'Rezept':'Rezepte'}`;
 const SEASONS=[['Winter',[12,1,2]],['Frühling',[3,4,5]],['Sommer',[6,7,8]],['Herbst',[9,10,11]]];
 function seasonMatch(name,r){ return (r.tags||[]).some(t=>String(t).toLowerCase()===name.toLowerCase()); }
 function seasonNow(){ const m=new Date().getMonth()+1, n=SEASONS.find(x=>x[1].includes(m))[0]; return recipes.filter(r=>seasonMatch(n,r)).length>=3?n:''; }
-/* Zeichen der Jahreszeiten, 40 × 40: wie die Formen der Kategorien volle Flächen, jedes aus einem Stück */
+/* Zeichen der Jahreszeiten, 40 × 40, jedes aus einem Stück; Winter als schlanke Flocke */
 const turn=(n,d)=>Array.from({length:n},(_,i)=>`<path transform="rotate(${360/n*i} 20 20)" d="${d}"/>`).join('');
 const MOTIF={
-  Winter:turn(3,'M15 0H25V40H15Z'),
+  Winter:[0,60,120].map(a=>`<path transform="rotate(${a} 20 20)" fill="none" stroke="currentColor" stroke-width="2.75" d="M20 1V39M14.5 4.5L20 10L25.5 4.5M14.5 35.5L20 30L25.5 35.5"/>`).join(''),
   'Frühling':turn(4,'M0 0H6.4A14 14 0 0 1 20.4 14V20.4H14A14 14 0 0 1 0 6.4Z'),
   Sommer:`<path d="M${Array.from({length:16},(_,i)=>{ const t=i*Math.PI/8, r=i%2?13.5:20; return (20+Math.sin(t)*r).toFixed(2)+' '+(20-Math.cos(t)*r).toFixed(2); }).join('L')}Z"/>`,
   Herbst:'<path d="M40 0H29A29 29 0 0 0 0 29V40H11A29 29 0 0 0 40 11Z"/>'};
@@ -2214,7 +2264,7 @@ function renderLook(){
 if(document.fonts) document.fonts.ready.then(()=>tileFit($('#season')||undefined));
 addEventListener('resize',()=>{ const e=$('#season'); if(e) tileFit(e); });
 /* nach einer Änderung neu zeichnen, ohne dass die Seite springt */
-function relook(){ applyLook(); if($('.tour')) tour(0); const y=scrollY; render(); scrollTo(0,y); }
+function relook(){ applyLook(); if($('.tdots')) tour(1); const y=scrollY; render(); scrollTo(0,y); }
 function renderHome(){ renderCollBand(); renderSeason(); renderGaenge(); renderLook(); }
 /* Beschriftung des Zurück-Knopfs: nennt die Seite, auf die er führt */
 function backLabel(){ const p=navIdx>0&&navRoutes[navIdx-1]; if(!p||(p.v==='list'&&!p.all)) return 'Start'; return p.v==='list'?'Rezepte':p.v==='coll'?'Sammlung':p.v==='colls'?'Sammlungen':'Zurück'; }
@@ -2302,7 +2352,7 @@ function rowHTML(r){
 }
 
 /* Kachel: Kategorie oben klein, Titel groß in der Überschriftschrift, unten Zeit und Portionen; Farbe aus der Kategorie im aktuellen Stil; fehlende Angaben entfallen */
-function tileHTML(r){ const c=(r.courses||[])[0]||'', [bg,fg]=pagePair();
+function tileHTML(r){ const c=(r.courses||[])[0]||'', [bg,fg]=pagePair(r);
  const tl=(r.title||'').length, sz=tl<=15?'s':tl<=27?'m':'l';
  const a=activeMin(r),t=totalMin(r),time=a!=null?fmtDuration(a):(t!=null?fmtDuration(t):'');
  const inner=`${c?`<span class="tk">${esc(c)}</span>`:''}<div class="tbox"><h3 class="tt">${esc(r.title||'Ohne Titel')}</h3></div>${time?`<span class="tm"><span>${time}</span></span>`:''}`;
@@ -3527,6 +3577,7 @@ async function runOCR(files){
   files=[...files].filter(f=>/^image\//.test(f.type) || /\.(heic|jpe?g|png|webp)$/i.test(f.name));
   if(!files.length) return;
   const loading = getOCR().catch(e=>e);
+  await frameIntro();
   const jobs=[];
   for(let i=0;i<files.length;i++){ const j=await pickRegions(files[i], i, files.length); if(j) jobs.push(j); }
   if(!jobs.length) return;
@@ -3757,7 +3808,7 @@ function sheet(html, modal){
   document.body.appendChild(s);
   const f=s.querySelector('.sheet'); f.tabIndex=-1; f.focus({preventScroll:true});
 }
-function closeSheet(){ const s=$('#scrim'); if(s) s.remove(); }
+function closeSheet(){ const s=$('#scrim'); if(s){ s.remove(); if(s.onclosed) s.onclosed(); } }
 let confirmCb=null;
 function confirmSheet(title, text, label, cb){ confirmCb=cb; sheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="stack"><button class="btn red" data-act="confirmyes">${esc(label)}</button><button class="btn" data-act="closesheet">Abbrechen</button></div>`); }
 let toastT;
@@ -3777,7 +3828,7 @@ document.addEventListener('click', async e=>{
   const el = e.target.closest('[data-act]'); if(!el) return;
   const act=el.dataset.act, v=el.dataset.v;
   switch(act){
-    case 'new': draft=null; go({v:'edit', id:null}); break;
+    case 'new': draft=null; go({v:'edit', id:null}); addIntro(); break;
     case 'addphoto': closeSheet(); if(window.__TEST){ draft=null; go({v:'edit', id:null}); ocrProgress('Die Texterkennung funktioniert in dieser Vorschau nicht.', 0); break; }
       try{ if(!localStorage.getItem('ocrReady')){ ocrIntro(); break; } }catch(e){}
       draft=null; go({v:'edit', id:null}); getOCR().catch(()=>{}); $('#fileOcr').click(); break;
@@ -3800,13 +3851,15 @@ document.addEventListener('click', async e=>{
     case 'falltags': filt.allTags=!filt.allTags; renderFilters(); break;
     case 'ffav': filt.fav=!filt.fav; renderFilters(); renderResults(); break;
     case 'clearfilters': { const q=filt.q; resetFilters(); filt.q=q; renderFilters(); renderResults(); break; }
-    case 'importfile': closeSheet(); $('#fileImport').click(); break;
+    case 'importfile': closeSheet(); if(!fileIntro()) $('#fileImport').click(); break;
     case 'setname': closeSheet(); askName(); break;
     case 'setphotos': pref.photos=v; savePref(); applyLook(); if(route.v==='list'){ renderResults(); } else render(); lookSheet(); break;
     case 'setkmphoto': pref.kmPhoto=(v==='on'); savePref(); lookSheet(); break;
     case 'look': lookSheet(); break;
     case 'setpal': pref.pal=v; savePref(); relook(); break;
     case 'tournext': tour(tourAt+1); break;
+    case 'tourback': tour(tourAt-1); break;
+    case 'importgo': closeSheet(); $('#fileImport').click(); break;
     case 'setfont': pref.font=v; savePref(); relook(); break;
     case 'setcorner': pref.corner=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setmode': pref.mode=v; savePref(); applyLook(); lookSheet(); render(); break;
