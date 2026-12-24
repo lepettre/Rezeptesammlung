@@ -1,10 +1,11 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 5.0 (technisch `sw.js` VERSION v100). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 5.0 (technisch `sw.js` VERSION v101). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
+- Kurz fassen, viel kürzer als bisher, immer und überall: wenige Sätze, keine Tabellen und keine langen Aufzählungen, außer der Autor verlangt sie.
 - Änderungen erst vorschlagen bzw. zeigen, dann nach ausdrücklicher Freigabe umsetzen. Fragen wie „wie lässt sich das verbessern?“ nur mit Vorschlägen beantworten.
 - Fragen und Korrekturen nur mit Text beantworten. Neue Bilder, Entwürfe oder Code erst, wenn der Autor es ausdrücklich verlangt.
 - Token sparsam: Aufgaben sortieren, keine unnötigen Läufe.
@@ -30,7 +31,7 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v100). Anzeige in der App: `APP
 - Format und Regeln: `FORMAT.md`. Sammlungen liegen im localStorage unter `rkCollections` (`colls`), Zugehörigkeit je Rezept in `memberships[{c,ch,no}]`. Bewusst nicht in der IndexedDB (kein Versionssprung, der bei offenen Fenstern hängen kann).
 - Code: Datenmodell und schema.org-Ausgabe (`recipeLD`, `ldScript`) vor `onDataChanged`, Oberfläche (`renderColls`, `renderColl`, `renderCollEdit`) vor „Liste“. Oberfläche sichtbar; `LAB` ist standardmäßig an und lässt sich mit `?sammlung=aus` abschalten. Die Sammlungsseite hat drei Ansichten (`pref.collView`: Kennungen raster, strecke, inhalt, sichtbar als Karten, Groß, Liste; `collItems`, `renderColl`, CSS `.mg`, `.d1`–`.d3`) mit festem Raster (4, 8, 12 Spalten), Farben, Schriften, Ecken und Formen kommen aus den Einstellungen (Zahlenmarke in der Akzentfarbe des Stils, Formen über `glyph` nur in Filtern, Rezeptansicht und Platzhaltern, nicht neben Titeln in Listen und Sammlungen).
 - Reihenfolge: `collRecipes(id,mode)` sortiert je Kapitel nach Gang (`courseRank`, Reihenfolge von `COURSES`), dann nach `no`; Sammlungsfeld `sort` `kat` (Standard) oder `manuell`. Im Bearbeiten der Sammlung Abschnitt „Reihenfolge“ (`ordHTML`) mit Verschieben am Griff, speichert `no` je Rezept. Nummern folgen der Anzeige.
-- Startseite (`renderList`, `renderHome`): Sammlungen (`renderCollBand`), Jahreszeit (`renderSeason`: nur Winter, Frühling, Sommer, Herbst über Schlagwort; ab drei Rezepten, täglich drei andere, eigene Farben `SEACOL` unabhängig von der Farbwelt, Zeichen `MOTIF` als volle Fläche aus einem Stück wie die Formen der Kategorien; Innenabstand rundum 16 px, ab 600 px Kastenbreite 24 px, Zeichen so hoch wie die drei Fotos; Tippen öffnet „Alle Rezepte“ mit dem Schlagwort als Filter, `tagsearch`, keine eigene Seite), Kategorien mit Icon und Favoriten als kompakte Zeilen, „Alle … Rezepte“ in der Überschrift (`renderGaenge`). Ergebnisliste bei `route.all` oder Suche. Kategorie und Favoriten sind eigene Seiten (`route.s`: `g:Kategorie`, `f`; `inScope`), keine abwählbaren Filter; Suche, Schlagwörter und Anzahl gelten dort nur für die Seite. Suche und Filter gehören zum Eintrag im Verlauf (`filtMem`). Suchtreffer: Titel vor Schlagwort und Gang vor Zutaten, ähnliche Schreibweisen nur ohne genauen Treffer. Einführung `collIntro` erst, wenn es Sammlungen gibt.
+- Startseite (`renderList`, `renderHome`): Sammlungen (`renderCollBand`), Jahreszeit (`renderSeason`: nur Winter, Frühling, Sommer, Herbst über Schlagwort; ab drei Rezepten, täglich drei andere, Farben aus der Farbwelt über `seaPair`, Zeichen `MOTIF` als volle Fläche aus einem Stück wie die Formen der Kategorien; Farbfläche über die ganze Breite ohne Ecken, Inhalt auf der Seitenkante, Zeichen ab 600 px so hoch wie die drei Fotos; Tippen öffnet „Alle Rezepte“ mit dem Schlagwort als Filter, `tagsearch`, keine eigene Seite), Kategorien mit Icon und Favoriten als kompakte Zeilen, „Alle … Rezepte“ in der Überschrift (`renderGaenge`). Ergebnisliste bei `route.all` oder Suche. Kategorie und Favoriten sind eigene Seiten (`route.s`: `g:Kategorie`, `f`; `inScope`), keine abwählbaren Filter; Suche, Schlagwörter und Anzahl gelten dort nur für die Seite. Suche und Filter gehören zum Eintrag im Verlauf (`filtMem`). Suchtreffer: Titel vor Schlagwort und Gang vor Zutaten, ähnliche Schreibweisen nur ohne genauen Treffer. Einführung `collIntro` erst, wenn es Sammlungen gibt.
 - Drucken: `collPrintRoot` (Browser), `buildCollPDF` (iPhone-PDF), `collCoverHTML` (Titelseite und Inhalt, auch in der Exportdatei); jedes Rezept beginnt auf einer neuen Seite.
 - Zuordnen: Auswahlmodus in der Rezeptliste (`sel`, `selSheet`, `selGo`, `seldel`), aktiviert durch langes Drücken (Rechtsklick am Computer), kein sichtbarer Knopf, im Rezeptformular Abschnitt „Sammlungen“ mit „Neue Sammlung“ (`ednewcoll`), in der Sammlung „Rezepte hinzufügen“.
 - Export und Import sind additiv: unbekannte Felder bleiben erhalten, ältere App-Versionen ignorieren `collections`.
@@ -43,8 +44,8 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v100). Anzeige in der App: `APP
 - Raster: Container 1120 px mit 18 px Rand (`.wrap` und `.mg`), Umbruchpunkte nur 700, 900 und 1100 px, Schriftgrößen in ganzen Pixeln.
 
 ## Gestaltungsregeln
-- Farben: Seite, Flächen und Karten sind in jeder Farbwelt neutral und kühl (`NEUTRAL`), kein Pastell. Akzentfarbe nur für Bedienbares und Kacheln ohne Foto, Kategorien-Symbole in Schriftfarbe. Jahreszeiten mit je einem Farbpaar aus den Farbwelten (`SEACOL`: Marine, Tanne, Orange, Bordeaux).
-- Radien: außen = Innenabstand + Radius der Fotos (`--ri`), bei „Rund“ 16 + 8 = 24 und 24 + 8 = 32 px. Symbole der Kategorien sitzen mit der sichtbaren Form auf der linken Kante (`edgeGlyph`, `GX`, `GXI`).
+- Farben: Seite, Flächen und Karten sind in jeder Farbwelt neutral und kühl (`NEUTRAL`), kein Pastell. Akzentfarbe nur für Bedienbares und Kacheln ohne Foto, Kategorien-Symbole in Schriftfarbe. Jahreszeit im Farbpaar der gewählten Farbwelt.
+- Eine linke Kante für alle Inhalte der Startseite. Symbole der Kategorien sitzen mit der sichtbaren Form auf der linken Kante (`edgeGlyph`, `GX`, `GXI`).
 - Vor dem Zeigen jedes Entwurfs Raster und Abstände im Browser nachmessen.
 - In der Oberfläche immer „Kategorien“, nie „Gänge“.
 - Zahlen nie ohne Bezugsgröße: „23 Rezepte“, „20 von 23 Rezepten“, „Alle 6 Sammlungen“.
