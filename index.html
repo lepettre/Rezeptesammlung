@@ -34,7 +34,7 @@
   --paper:#F6F5F1; --paper2:#E1E9E3; --card:#FFFFFF; --ink:#23302B; --ink2:#6F7C74; --line:#DCE2DC;
   --rot:#4F7A60; --on-rot:#FFFFFF; --blau:#4F7A60; --gelb:#DCE9DF; --on-gelb:#23302B; --tint:#E1E9E3; --tint-ink:#3F5E48; --field:#EAEEE9;
   --g-rot:#4F7A60; --g-blau:#4F7A60; --g-gelb:#4F7A60; --g-ink:#4F7A60; --gl-fill:currentColor; --gl-stroke:none; --gl-sw:0;
-  --r:10px; --rt:12px; --danger:#B3261E; --fab-shadow:0 8px 22px rgba(0,0,0,.30), 0 2px 5px rgba(0,0,0,.20); --bar-bd:1px solid var(--line); --field-bd:1px solid transparent;
+  --r:10px; --rt:12px; --ri:4px; --danger:#B3261E; --fab-shadow:0 8px 22px rgba(0,0,0,.30), 0 2px 5px rgba(0,0,0,.20); --bar-bd:1px solid var(--line); --field-bd:1px solid transparent;
   --f-disp:"Fraunces",Georgia,serif; --f-body:"Inter","Helvetica Neue",Arial,sans-serif; --f-mono:"Inter","Helvetica Neue",Arial,sans-serif; --disp-w:600; --disp-ls:-.01em;
   color-scheme:light;
 }
@@ -322,26 +322,27 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .masthead.sub h1{ font-size:var(--t-l); display:flex; align-items:center; gap:.35em; min-width:0; }
 .masthead.sub h1 svg{ flex:none; width:.8em; height:.8em; }
 /* Jahreszeit: eine Fläche in der Akzentfarbe mit gezeichnetem Motiv und drei Rezepten, täglich andere */
-.sea{ margin:var(--s2) 0 0; border-radius:var(--rt); overflow:hidden; background:var(--sb); color:var(--si); }
-.seah{ position:relative; display:block; width:100%; height:144px; padding:20px 16px; border:0; background:none; color:inherit; text-align:left; overflow:hidden; }
-.seah h2{ margin:0 0 4px; font:var(--disp-w) var(--t-l)/1.12 var(--f-disp); letter-spacing:var(--disp-ls); }
-.seah span{ font-size:16px; font-weight:600; }
-.seam{ position:absolute; right:0; bottom:0; width:192px; height:144px; }
-.seam *{ stroke:currentColor; stroke-width:1.25; stroke-linecap:round; stroke-linejoin:round; } .seam{ fill:var(--sb); }
-.seal{ list-style:none; margin:0; padding:0 16px; }
-.seal li{ display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 0; border-top:1px solid color-mix(in srgb,currentColor 28%,transparent); cursor:pointer; }
-.seal .cov{ flex:none; width:48px; height:48px; overflow:hidden; border-radius:min(var(--r),8px); }
+.sea{ --p:16px; margin:var(--s2) 0 0; padding:var(--p); border-radius:var(--rt); background:var(--sb); color:var(--si); }
+#season{ container-type:inline-size; }
+.seah{ display:flex; justify-content:space-between; gap:12px; width:100%; padding:0; border:0; background:none; color:inherit; text-align:left; }
+.seah > span{ flex:1; min-width:0; }
+.seah h2{ margin:-4px 0 0; font:var(--disp-w) var(--t-l)/1.12 var(--f-disp); letter-spacing:var(--disp-ls); }
+.seah small{ display:block; font-size:16px; line-height:24px; font-weight:600; }
+.seam{ flex:none; width:96px; height:96px; fill:currentColor; }
+.seal{ list-style:none; margin:16px 0 -8px; padding:0; }
+.seal li{ display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 0; box-shadow:0 -1px 0 color-mix(in srgb,currentColor 32%,transparent); cursor:pointer; }
+.seal .cov{ flex:none; width:48px; height:48px; overflow:hidden; border-radius:var(--ri); }
 .seal .cov img,.seal .cov .tile{ width:100%; height:100%; object-fit:cover; display:block; }
 .seal .cov .tile{ display:flex; border-radius:0; }
-.seal b{ font-size:16px; font-weight:700; line-height:1.25; text-wrap:balance; }
-@media(min-width:700px){ .sea{ display:grid; grid-template-columns:1fr 1fr; column-gap:var(--gg); } .seah{ height:240px; padding:24px; } .seam{ width:320px; height:240px; } .seal{ align-self:center; padding:0 24px 0 0; } .seal li:first-child{ border-top:0; } }
+.seal b{ min-width:0; font-size:16px; font-weight:700; line-height:1.25; text-wrap:balance; }
+@container(min-width:600px){ .sea{ --p:24px; border-radius:var(--rtile); display:grid; grid-template-columns:5fr 4fr; column-gap:24px; } .seam{ width:176px; height:176px; } .seal{ margin:-8px 0; } .seal li:first-child{ box-shadow:none; } }
+@container(min-width:1000px){ .sea{ grid-template-columns:1fr 1fr; } .seah h2{ font-size:var(--t-xl); } }
 .gsec{ margin:var(--s2) 0; }
 .sheet:focus{ outline:none; }
 .ggrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--gg); }
 @media(min-width:700px){ .ggrid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .gang{ display:flex; align-items:center; gap:12px; min-width:0; min-height:56px; padding:8px 0; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); text-align:left; }
 .gang > svg{ flex:none; width:24px; height:24px; }
-.gang .gst{ flex:none; width:24px; font:400 24px/24px var(--f-body); text-align:center; color:var(--ink); }
 .gang > span{ min-width:0; }
 .gang b{ display:block; font-size:14px; font-weight:700; line-height:1.2; }
 .gang small{ display:block; font-size:12px; line-height:16px; color:var(--ink2); }
@@ -1522,7 +1523,7 @@ const SCHRIFTEN=[
  {id:'manuskript',n:'Fraunces',d:'"Fraunces",Georgia,serif',b:'"Inter","Helvetica Neue",Arial,sans-serif',m:'"Inter","Helvetica Neue",Arial,sans-serif',w:600,ls:'-.01em'},
  {id:'gerundet',n:'Nunito',d:'"Nunito",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif',b:'"Nunito",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif',m:'"Nunito",ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,sans-serif',w:800,ls:'-.02em'},
  {id:'maschine',n:'Space Mono',d:'"Space Mono",ui-monospace,Menlo,monospace',b:'"Space Mono",ui-monospace,Menlo,monospace',m:'"Space Mono",ui-monospace,Menlo,monospace',w:700,ls:'-.04em'}];
-const ECKEN=[['sharp','Eckig',0,0,0],['soft','Weich',10,12,18],['round','Rund',22,26,30]];
+const ECKEN=[['sharp','Eckig',0,0,0,0],['soft','Weich',10,12,16,4],['round','Rund',24,24,32,8]];
 const MODI=[['light','Hell'],['dark','Dunkel'],['auto','Automatisch']];
 /* Übernahme der früheren Stile: [Farbwelt, Schrift, Ecken, Modus] */
 const ALT_STILE={graphit:['rot-rose','klar','soft','light'],abend:['gelb-silber','klar','soft','dark'],bauhaus:['rot-rose','plakat','sharp','light'],nordisch:['orange-creme','gerundet','round','light'],altrosa:['rosa-blau','manuskript','soft','light'],kontrast:['mint-marine','klar','soft','light'],zitrone:['gelb-silber','plakat','round','dark'],bonbon:['rosa-blau','manuskript','round','light'],wald:['limette-tanne','klar','sharp','dark'],meer:['mint-marine','klar','soft','light'],pop:['atelier','plakat','round','dark'],sorbet:['rosa-blau','manuskript','round','light'],neon:['limette-tanne','klar','sharp','dark'],marine:['mint-marine','klar','soft','light']};
@@ -1566,7 +1567,7 @@ function applyLook(){
     CUR_PAIRS=F.pairs; themeBg=P;
   }
   Object.assign(v,{'--gl-fill':'currentColor','--gl-stroke':'none','--gl-sw':'0',
-   '--r':E[2]+'px','--rt':E[3]+'px','--rtile':E[4]+'px','--danger':dark?'#FF7A6E':'#B3261E',
+   '--r':E[2]+'px','--rt':E[3]+'px','--rtile':E[4]+'px','--ri':E[5]+'px','--danger':dark?'#FF7A6E':'#B3261E',
    '--fab-shadow':dark?'0 8px 22px rgba(0,0,0,.6), 0 2px 5px rgba(0,0,0,.4)':'0 8px 22px rgba(0,0,0,.30), 0 2px 5px rgba(0,0,0,.20)',
    '--f-disp':Sc.d,'--f-body':Sc.b,'--f-mono':Sc.m,'--disp-w':Sc.w,'--disp-ls':Sc.ls,'color-scheme':dark?'dark':'light'});
   for(const k in v) h.style.setProperty(k,v[k]);
@@ -2103,31 +2104,29 @@ function syncHome(){
 const countTxt=n=>`${n} ${n===1?'Rezept':'Rezepte'}`;
 /* Jahreszeit nach Monat, zugeordnet nur über vorhandene Schlagwörter. Farben gehören zur Jahreszeit, nicht zur Farbwelt. */
 const SEASONS=[['Winter',[12,1,2]],['Frühling',[3,4,5]],['Sommer',[6,7,8]],['Herbst',[9,10,11]]];
-const SEACOL={Winter:['#26323D','#EDF1F4'],'Frühling':['#2E3D36','#EDF3EF'],Sommer:['#4A2F33','#F6EFF0'],Herbst:['#3A3340','#F2EFF5']};
+const SEACOL={Winter:['#0B2545','#63E6E2'],'Frühling':['#0F2E1D','#C7F23A'],Sommer:['#FF5A1F','#000000'],Herbst:['#5A0F1F','#FFB38A']};
 function seasonMatch(name,r){ return (r.tags||[]).some(t=>String(t).toLowerCase()===name.toLowerCase()); }
 function seasonNow(){ const m=new Date().getMonth()+1, n=SEASONS.find(x=>x[1].includes(m))[0]; return recipes.filter(r=>seasonMatch(n,r)).length>=3?n:''; }
-const ring=(n,f)=>Array.from({length:n},(_,i)=>f(360/n*i)).join('');
-/* Zeichnungen 240 × 180: feine Linien in einer Stärke und einer Farbe. Winter Fichte, Frühling Bärlauch, Sommer Tomatenrispe, Herbst Pilze */
-const R1=v=>Math.round(v*10)/10;
-const fir=(x,y,a,len,nl)=>{ let d=`M0 0H${len}`; const n=Math.round(len/4.5); for(let i=2;i<=n;i++){ const px=i*len/n, k=nl*(1-.55*Math.pow(i/n,3)), w=(i%3-1)*1.5; d+=`M${R1(px)} 0l${R1(k*.62+w)} ${R1(-k*.78)}M${R1(px-2)} 0l${R1(k*.62-w)} ${R1(k*.78)}`; } return `<path transform="translate(${x} ${y}) rotate(${a})" d="${d}"/>`; };
-const blade=(x,y,a,l,w)=>`<g transform="translate(${x} ${y}) rotate(${a})">${[1,.6,.25].map((k,i)=>`<path d="M0 0C${R1(-w*k)} ${-l*.3} ${R1(-w*k)} ${-l*.7} 0 ${-l}C${R1(w*k)} ${-l*.7} ${R1(w*k)} ${-l*.3} 0 0Z"${i?' fill="none"':''}/>`).join('')}</g>`;
-const star=(x,y,r)=>`<g transform="translate(${R1(x)} ${R1(y)})">${ring(6,a=>`<path transform="rotate(${a})" d="M0 -1.5C${-r*.32} ${-r*.5} ${-r*.2} ${-r*.8} 0 ${-r}C${r*.2} ${-r*.8} ${r*.32} ${-r*.5} 0 -1.5Z"/>`)}</g>`;
-const tom=(x,y,r,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><circle r="${r}"/><path fill="none" d="M${R1(-r*.72)} ${R1(r*.1)}A${R1(r*.74)} ${R1(r*.74)} 0 0 0 ${R1(-r*.2)} ${R1(r*.7)}"/>${[-78,-40,0,40,78].map(q=>`<path transform="translate(0 ${R1(-r*.86)}) rotate(${q+180})" d="M0 0C-4 -5 -3 -12 0 -${R1(r*.6)}C3 -12 4 -5 0 0Z"/>`).join('')}</g>`;
-const pilz=(x,y,w,h)=>{ const e=w*.24; let g=''; for(let i=0;i<34;i++){ const t=i/34*Math.PI*2; g+=`M${R1(Math.cos(t)*w*.2)} ${R1(Math.sin(t)*e*.2)}L${R1(Math.cos(t)*w)} ${R1(Math.sin(t)*e)}`; } return `<g transform="translate(${x} ${y})"><path d="M${-w} 0C${-w} ${R1(-w*.72)} ${R1(-w*.5)} ${R1(-w*.98)} 0 ${R1(-w*.98)}C${R1(w*.5)} ${R1(-w*.98)} ${w} ${R1(-w*.72)} ${w} 0Z"/><ellipse rx="${w}" ry="${R1(e)}"/><path d="${g}"/><path d="M${R1(-w*.17)} 0C${R1(-w*.12)} ${h*.5} ${R1(-w*.22)} ${h*.8} ${R1(-w*.26)} ${h}H${R1(w*.26)}C${R1(w*.22)} ${h*.8} ${R1(w*.12)} ${h*.5} ${R1(w*.17)} 0Z"/><path fill="none" d="M${R1(-w*.05)} ${R1(h*.25)}V${h}M${R1(w*.06)} ${R1(h*.4)}V${h}"/></g>`; };
+/* Zeichen der Jahreszeiten, 40 × 40: wie die Formen der Kategorien volle Flächen, jedes aus einem Stück */
+const turn=(n,d)=>Array.from({length:n},(_,i)=>`<path transform="rotate(${360/n*i} 20 20)" d="${d}"/>`).join('');
 const MOTIF={
-  Winter:fir(212,64,128,96,20)+fir(176,34,96,104,20)+fir(230,22,163,180,26),
-  'Frühling':`<g transform="translate(-26 0)"><path fill="none" d="M184 184C182 130 168 96 148 62"/>${ring(11,a=>{ const t=(a-90)*Math.PI/180, l=30+(a%7); return `<path d="M148 62L${R1(148+Math.cos(t)*l)} ${R1(62+Math.sin(t)*l)}"/>`; })}${ring(11,a=>{ const t=(a-90)*Math.PI/180, l=36+(a%7); return star(148+Math.cos(t)*l,62+Math.sin(t)*l,11); })}${blade(190,190,-44,132,17)}${blade(194,190,22,150,18)}${blade(188,192,-14,96,16)}</g>`,
-  Sommer:`<path fill="none" d="M240 14C200 20 150 36 96 92M196 23C200 34 200 42 198 50M160 40C150 34 142 34 136 36M136 58C142 72 148 82 152 92"/>${tom(200,80,31,4)}${tom(120,52,20,64)}${tom(154,124,33,-6)}${tom(82,116,28,20)}`,
-  Herbst:pilz(104,122,34,64)+pilz(178,86,54,98)};
+  Winter:turn(3,'M15 0H25V40H15Z'),
+  'Frühling':turn(4,'M0 0H6.4A14 14 0 0 1 20.4 14V20.4H14A14 14 0 0 1 0 6.4Z'),
+  Sommer:`<path d="M${Array.from({length:16},(_,i)=>{ const t=i*Math.PI/8, r=i%2?13.5:20; return (20+Math.sin(t)*r).toFixed(2)+' '+(20-Math.cos(t)*r).toFixed(2); }).join('L')}Z"/>`,
+  Herbst:'<path d="M40 0H29A29 29 0 0 0 0 29V40H11A29 29 0 0 0 40 11Z"/>'};
 function dayHash(k){ const d=new Date().toLocaleDateString('sv')+k; let h=0; for(let i=0;i<d.length;i++) h=(h*31+d.charCodeAt(i))|0; return h; }
 function renderSeason(){
   const el=$('#season'); if(!el) return; const n=loaded&&recipes.length?seasonNow():''; if(!n){ el.innerHTML=''; return; }
   const rs=recipes.filter(r=>seasonMatch(n,r)), pick=rs.slice().sort((a,b)=>dayHash(a.id)-dayHash(b.id)).slice(0,3);
   const tag=rs.flatMap(r=>r.tags).find(t=>String(t).toLowerCase()===n.toLowerCase());
   el.innerHTML=`<section class="sea" style="--sb:${SEACOL[n][0]};--si:${SEACOL[n][1]}">
-    <button type="button" class="seah" data-act="tagsearch" data-v="${esc(tag)}"><svg class="seam" viewBox="0 0 240 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${MOTIF[n]}</svg><h2>${n}</h2><span>${countTxt(rs.length)}</span></button>
+    <button type="button" class="seah" data-act="tagsearch" data-v="${esc(tag)}"><span><h2>${n}</h2><small>${countTxt(rs.length)}</small></span><svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg></button>
     <ul class="seal">${pick.map(r=>`<li data-act="open" data-id="${r.id}"><span class="cov">${cover(r)}</span><b>${esc(r.title||'Ohne Titel')}</b></li>`).join('')}</ul></section>`;
 }
+/* Zeichen auf die linke Kante der Seite rücken: Luft links in der Form, in Hundertsteln der Breite */
+const GX={tri:6,sq:12,circ:8,half:8,quarter:12,arch:18,bars:10,dots:11,drop:14,sqin:8,tall:30,pie:8,cross:8};
+const GXI={"Frühstück":9,"Vorspeisen & Snacks":8.9,"Salate":8.9,"Suppen & Eintöpfe":8.9,"Hauptgerichte":17.2,"Beilagen":8.9,"Backen":8.9,"Desserts & Süßes":29.7,"Getränke":21.4,"Pickles & Fermentiertes":25.5,"Grundrezepte":9,"_":13};
+const edgeGlyph=c=>glyph(c).replace('style="',`style="transform:translateX(-${pref.symbols==='icons'?GXI[c]||0:GX[courseStyle(c).shape]||0}%);`);
 /* Kategorien: Icons stehen für Kategorien, Fotos nur für Rezepte */
 function renderGaenge(){
   const el=$('#gaenge'); if(!el) return;
@@ -2135,8 +2134,8 @@ function renderGaenge(){
   if(!recipes.length){ el.innerHTML=`<div class="empty"><h2>Noch keine Rezepte</h2><div class="stack"><button class="btn primary" data-act="new">${ICON.plus} Erstes Rezept</button><button class="btn" data-act="importfile">${ICON.folder} Importieren</button></div></div>`; return; }
   const cell=(act,v,ic,name,n)=>`<button type="button" class="gang" data-act="${act}" data-v="${esc(v)}">${ic}<span><b>${esc(name)}</b><small>${countTxt(n)}</small></span></button>`;
   const fav=recipes.filter(r=>r.fav).length;
-  el.innerHTML=`<section class="gsec"><div class="chead"><h2>Kategorien</h2><button data-act="allrec">Alle ${countTxt(recipes.length)}</button></div><div class="ggrid">${usedCourses().map(c=>cell('scope','g:'+c,glyph(c),c,recipes.filter(r=>(r.courses||[]).includes(c)).length)).join('')}
-    ${fav?cell('scope','f',`<i class="gst">★</i>`,'Favoriten',fav):''}</div></section>`;
+  el.innerHTML=`<section class="gsec"><div class="chead"><h2>Kategorien</h2><button data-act="allrec">Alle ${countTxt(recipes.length)}</button></div><div class="ggrid">${usedCourses().map(c=>cell('scope','g:'+c,edgeGlyph(c),c,recipes.filter(r=>(r.courses||[]).includes(c)).length)).join('')}
+    ${fav?cell('scope','f',`<svg viewBox="0 0 100 100" fill="currentColor" style="transform:translateX(-1.5px)" aria-hidden="true"><path d="M50 8L62 38L94 40.500L69 61L77.500 92L50 75L22.500 92L31 61L6 40.500L38 38Z"/></svg>`,'Favoriten',fav):''}</div></section>`;
 }
 function renderHome(){ renderCollBand(); renderSeason(); renderGaenge(); }
 /* Beschriftung des Zurück-Knopfs: nennt die Seite, auf die er führt */

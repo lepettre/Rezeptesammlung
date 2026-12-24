@@ -102,3 +102,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v97 (5.0): Jahreszeitenkarte heißt nach den vier Jahreszeiten, mit eigenen Farben und Zeichnungen. Kategorien kompakt in Zeilen. Zahlen immer mit Bezugsgröße. Ein Seitenrand, ein Spaltenabstand und acht feste Schriftgrößen statt stufenloser Werte. Kacheltitel in festen Größen.
 - v98 (5.0): Jahreszeiten-Zeichnungen aus denselben Grundformen wie die Kategorien-Symbole. Die Karte öffnet die Suche mit dem Schlagwort statt einer eigenen Seite.
 - v99 (5.0): Neutrale, kühle Flächen in allen Farbwelten statt Pastell, Akzentfarbe nur noch für Bedienbares, Symbole in Schriftfarbe. Jahreszeiten dunkel und wenig gesättigt mit feinen Linienzeichnungen.
+- v100 (5.0): Jahreszeiten mit eigenen Zeichen als volle Flächen und kräftigen Farbpaaren aus den Farbwelten, gleicher Innenabstand auf allen Seiten, aufeinander abgestimmte Radien, Symbole der Kategorien bündig an der linken Kante.
