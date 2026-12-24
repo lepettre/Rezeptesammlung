@@ -120,3 +120,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v115 (5.0): Alle Erklärungen lassen sich unter „So funktioniert die App“ erneut öffnen.
 - v116 (5.0): „App mit Erklärungen neu starten“ in den Einstellungen.
 - v117 (5.0): „Silber · Schwarz“ und „Schwarz · Weiß“ zu einer ruhigen Farbwelt in Grautönen vereint, Vorschau und Hinweis in der Begrüßung, Texte angepasst.
+- v118 (5.0): Umschalter für Kacheln und Liste direkt über den Rezepten, gleich platziert wie in den Sammlungen, nicht mehr in den Einstellungen.
