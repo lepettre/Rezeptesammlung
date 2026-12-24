@@ -1,5 +1,5 @@
 /* Rezeptesammlung – Offline-Cache. Bei Änderungen an index.html VERSION erhöhen. */
-const VERSION = 'v111';
+const VERSION = 'v112';
 const SHELL = 'rk-entwurf-' + VERSION;
 const OCR = 'rk-ocr-v4';
 const IMG = 'rk-img-v1';
