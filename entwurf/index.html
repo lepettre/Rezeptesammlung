@@ -110,7 +110,7 @@ h1,h2,h3,.dtitle,.rtile .tt,.rcard h3,.mg .ti,.ccard .ct,.chh,.sechead{ text-wra
 .inggrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:0 36px; align-items:start; }
 .cols.multi{ display:block; } .cols.multi .ingbox{ position:static; max-height:none; overflow:visible; margin-bottom:12px; }
 .inggrid .grphead:empty{ display:none; }
-#hits .linkish{ border:0; background:none; padding:0 0 0 8px; font:inherit; color:inherit; text-decoration:underline; }
+#hits .linkish{ border:0; background:none; padding:0; font:inherit; color:inherit; text-decoration:underline; }
 .chip{ flex:none; display:inline-flex; align-items:center; gap:8px; height:36px; padding:0 12px; border:1.5px solid var(--line); background:var(--card); font-size:16px; font-weight:500; white-space:nowrap; border-radius:min(var(--r),18px); }
 .chip.on{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
 .chip.on svg{ color:var(--paper) !important; }
@@ -391,11 +391,12 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .cintro .cban.ph3 img{ width:100%; height:100%; object-fit:cover; display:block; }
 .sheet .cintro h2,.sheet .cintro p,.sheet .cintro .stack{ margin-left:16px; margin-right:16px; }
 .sheet .cintro h2{ margin-top:16px; font-size:24px; }
-.mg .vsw{ display:flex; gap:16px; margin:var(--s1) 0 0; font:700 14px var(--f-mono);  }
-.mg .vsw button{ border:0; background:none; padding:12px 0; color:var(--ink2); font:inherit; border-bottom:2px solid transparent; }
-.mg .vsw button.on{ color:var(--ink); border-bottom-color:var(--ink); }
-.mg .vsw{ white-space:nowrap; }
-.mg .vsw .vl{ padding:12px 0; color:var(--ink2); opacity:.8; }
+.vsw{ display:flex; gap:16px; margin:var(--s1) 0 0; font:700 14px var(--f-mono);  }
+.vsw button{ border:0; background:none; padding:12px 0; color:var(--ink2); font:inherit; border-bottom:2px solid transparent; }
+.vsw button.on{ color:var(--ink); border-bottom-color:var(--ink); }
+.vsw{ white-space:nowrap; }
+.sortline{ flex-wrap:wrap; column-gap:12px; row-gap:0; padding:0; } .sortline .vsw{ margin:0; }
+.vsw .vl{ padding:12px 0; color:var(--ink2); opacity:.8; }
 .mg.noint.d2 .cards{ margin-top:var(--s1); }
 .mg details.intro{ margin:var(--s1) 0 0; max-width:46rem; }
 .mg .chh{ font:var(--disp-w) var(--t-l)/1 var(--f-disp); letter-spacing:var(--disp-ls); margin:var(--s3) 0 0; text-wrap:balance; }
@@ -606,7 +607,7 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .two .btn:not(.primary) svg{width:20px;height:20px;flex:none;color:var(--g-rot)}
 .sets h2,.tour h2{margin:0 0 12px} .sets .two{margin:0 0 8px} .sheet .sets .two .btn{font-size:14px} .sets .lrow{padding:3px 0;min-height:44px} .sets .lcap,.tour .lcap{min-height:0;padding:8px 0 4px;margin:0;color:var(--ink)} .lcap span+span{font-weight:400;color:var(--ink2)}
 .sets .in{width:176px;height:40px} .sets .fin{width:100%;margin-top:8px}
-.tour{display:flex;flex-direction:column;max-height:calc(88vh - 48px)} .tour .tbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain} .tour .tdots,.tour .two{flex:none}
+.tour{display:flex;flex-direction:column;max-height:calc(88vh - 48px)} .tour .tbody{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px} .tour .tdots,.tour .two{flex:none}
 .twel{display:flex;align-items:center;gap:16px;margin:0 0 16px} .twel img{flex:none;width:72px;height:72px;border-radius:16px} .sheet .twel h2{margin:0;font-size:24px;text-wrap:balance} @media(max-width:379px){ .twel img{width:56px;height:56px} .sheet .twel h2{font-size:20px} }
 .tour .lcap{border-top:0} .tpv{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;padding:0} .tpv .rtile{min-height:0;height:128px;cursor:default;border-radius:var(--rt)}
 .sheet .tnote{margin:4px 0 0;font-size:14px;line-height:20px}
@@ -618,14 +619,13 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 /* Fenster: gleiche Radien an allen Ecken, frei schwebend */
 .sheet{border-radius:var(--rt);margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));max-width:min(560px,calc(100% - 16px));border:1px solid var(--line);box-shadow:0 24px 64px rgba(0,0,0,.45)}
 .sheet{--paper:#ffffff;--paper2:#ededed;--field:#ededed}
-html[data-mode=dark] .sheet{--paper:#2a2a2a;--paper2:#3a3a3a;--field:#3a3a3a;--line:#4a4a4a;--ink2:#bdbdbd}
+html[data-mode=dark] .sheet{--paper:#2a2a2a;--paper2:#3a3a3a;--tint:#3a3a3a;--field:#3a3a3a;--line:#4a4a4a;--ink2:#bdbdbd}
 .scrim.mid{align-items:center} .scrim.mid .sheet{margin:0 8px}
 /* 3.5: kompakte Navigation – Kopfzeile mit Symbolknöpfen, Suche, eine Filterzeile */
 .masthead{align-items:center}
 .mbtns{display:flex;gap:8px}
 .mb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
 .mb svg{width:20px;height:20px;color:var(--g-rot)}
-.sortline:has(#hits:empty){padding:4px 0 0}
 /* Kacheln als Spalten unterschiedlicher Höhe (nach Textlänge), breite Geräte mit mehr Spalten */
 /* ===== Ende BAUSTEIN ===== */
 
@@ -1553,12 +1553,11 @@ const FARBEN=[
  {id:'pfirsich-bordeaux',pal:['#ffb38a','#5a0f1f'],n:'Pfirsich · Bordeaux',ha:{l:['#5a0f1f','#ffffff','#e1d4d6','#000000','#753744','#bf8668','#000000','#f6f0ef','#ebe4e5','#ffffff'],d:['#ffb38a','#000000','#ffcdb1','#000000','#624435','#ffb38a','#000000','#171313','#393434','#272423']}},
  {id:'blau-eis',pal:['#0a84ff','#ffffff'],n:'Blau · Eis',ha:{l:['#086acc','#ffffff','#c2daf2','#000000','#064a8f','#0a84ff','#000000','#e5edf8','#d5e0f0','#ffffff'],d:['#0f86ff','#000000','#b7dbff','#000000','#084a8e','#0f86ff','#000000','#0b1119','#28303c','#1b2129']}},
  {id:'gruen-pink',pal:['#30d158','#0a2a12'],n:'Grün · Pink',ha:{l:['#0a2a12','#ffffff','#d3d8d4','#000000','#36513d','#27a947','#000000','#e7f2ec','#d8e7e0','#ffffff'],d:['#30d158','#000000','#9ae9ad','#000000','#145724','#ff9ad5','#000000','#0d1511','#2a3630','#1d2521']}},
- {id:'silber-schwarz',pal:['#c7c7cc','#000000'],n:'Silber · Schwarz',ha:{l:['#3a3a3c','#ffffff','#d7d7d7','#000000','#4a4a4c','#3a3a3c','#ffffff','#f2f2f4','#e6e6eb','#ffffff'],d:['#c7c7cc','#000000','#d7d7da','#000000','#4a4a4c','#c7c7cc','#000000','#141417','#353538','#252527']}},
  {id:'marine-creme',pal:['#1c3557','#f2efe8'],n:'Marine · Creme',ha:{l:['#1c3557','#ffffff','#d3d7de','#000000','#364c6a','#1c3557','#ffffff','#e6e8ec','#d7d9e0','#ffffff'],d:['#77869a','#000000','#d3d8de','#000000','#434b57','#f2efe8','#000000','#0c0d11','#292b30','#1c1d21']}},
- /* nur Schwarz, Weiß und Grau: Kacheln im hellen Modus schwarz, im dunklen weiß */
- {id:'schwarz-weiss',n:'Schwarz · Weiß',mono:{l:['#141414','#ffffff','#d4d4d4'],d:['#f5f5f5','#141414','#3a3a3a']},sw:['#141414','#8a8a8a','#ffffff'],ha:{l:['#141414','#ffffff','#dcdcdc','#000000','#3a3a3a','#141414','#ffffff','#f7f7f7','#e9e9e9','#ffffff'],d:['#f5f5f5','#141414','#3a3a3a','#f5f5f5','#5c5c5c','#f5f5f5','#141414','#111111','#242424','#1c1c1c']}}];
+ /* nur Grautöne ohne reines Schwarz und Weiß: hell mit hellgrauen, dunkel mit dunkelgrauen Kacheln. n2 = Grund, zweiter Grund, Karte, Schrift, leise Schrift, Linie */
+ {id:'silber-schwarz',n:'Silber · Schwarz',mono:{l:['#e2e2e6','#2c2c2e','#d3d3d8'],d:['#3a3a3d','#ececef','#48484b']},n2:{l:['#f7f7f8','#ececef','#fdfdfd','#2c2c2e','#626266','#dedee2'],d:['#1c1c1e','#2c2c2e','#262628','#e6e6ea','#a6a6ab','#3a3a3d']},sw:['#3a3a3d','#a6a6ab','#e2e2e6'],ha:{l:['#48484b','#fdfdfd','#d3d3d8','#2c2c2e','#48484b','#48484b','#fdfdfd','#f7f7f8','#ececef','#fdfdfd'],d:['#c7c7cc','#1c1c1e','#48484b','#ececef','#48484b','#c7c7cc','#1c1c1e','#1c1c1e','#2c2c2e','#262628']}}];
 /* frühere Farbwelten → neue */
-const PAL_ALT={zitrone:'gelb-silber',orchidee:'rosa-blau',tanne:'limette-tanne',lagune:'mint-marine',moos:'limette-tanne',karmin:'rot-rose'};
+const PAL_ALT={zitrone:'gelb-silber',orchidee:'rosa-blau',tanne:'limette-tanne',lagune:'mint-marine',moos:'limette-tanne',karmin:'rot-rose','schwarz-weiss':'silber-schwarz'};
 const SCHRIFTEN=[
  {id:'klar',n:'Geist',d:'"Geist","Helvetica Neue",Arial,sans-serif',b:'"Geist","Helvetica Neue",Arial,sans-serif',m:'"Geist","Helvetica Neue",Arial,sans-serif',w:700,ls:'-.03em'},
  {id:'plakat',n:'Archivo Black',d:'"Archivo Black","Arial Black",Arial,sans-serif',b:'"Archivo","Helvetica Neue",Arial,sans-serif',m:'"Space Mono",ui-monospace,Menlo,monospace',w:400,ls:'-.02em'},
@@ -1618,7 +1617,7 @@ function applyLook(){
     CUR_PAIRS=F.pairs; themeBg=P;
   }
   /* Grund immer neutral in Weiß, Grau, Schwarz; Farbe nur in Kacheln, Akzenten, Knöpfen und Kochansicht */
-  const N=dark?['#111111','#242424','#1c1c1c','#f5f5f5','#a8a8a8','#303030']:['#f7f7f7','#e9e9e9','#ffffff','#141414','#5c5c5c','#dcdcdc'];
+  const N=F.n2?F.n2[dark?'d':'l']:dark?['#111111','#242424','#1c1c1c','#f5f5f5','#a8a8a8','#303030']:['#f7f7f7','#e9e9e9','#ffffff','#141414','#5c5c5c','#dcdcdc'];
   Object.assign(v,{'--paper':N[0],'--paper2':N[1],'--card':N[2],'--ink':N[3],'--ink2':N[4],'--line':N[5],'--tint':N[1],'--tint-ink':N[3],'--field':N[1]}); themeBg=N[0];
   const [sb,si]=seaPair(F,dark);
   CUR_SYM=F.syl?(dark?F.syd:F.syl):null;
@@ -1657,19 +1656,19 @@ function tour(i){
      [ICON.plus,'Sammeln','Füge Rezepte aus Fotos und Texten hinzu oder schreibe sie dir selbst auf'],
      [glyph('Hauptgerichte'),'Kochen','Der Kochmodus zeigt jeden Schritt einzeln in einer extra großen Ansicht, die sich auch beim Kochen leicht bedienen lässt'],
      [ICON.share,'Sichern','Alle Rezepte liegen datenschutzfreundlich nur auf diesem Gerät. Exportiere deshalb ab und zu alles. Du kannst alle deine Rezepte auch mit anderen teilen und tauschen']])}`,
-   ()=>`<h2>So funktionieren Farbe und Schrift</h2><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul>${lookRows()}<p class="tnote">Beides lässt sich später in den Einstellungen oben rechts ändern</p>`,
+   ()=>`<h2>So funktionieren Farbe und Schrift</h2><div class="lrow lcap"><span>Vorschau</span></div><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul><p class="tnote">Lege jetzt selbst fest, wie deine Rezeptesammlung aussehen soll</p>${lookRows()}<p class="tnote">Beides lässt sich später in den Einstellungen oben rechts ändern</p>`,
    ()=>`<h2>So funktioniert deine Startseite</h2>${infoList([
      [ICON.search,'Suche','Finde Rezepte über Zutaten, Schlagwörter und Personen'],
      [ICON.folder,'Sammlungen','Sammlungen fassen Rezepte aus einem Buch oder zu einem Thema zusammen'],
      [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,'Jahreszeiten','Sobald du mindestens drei Rezepte mit dem Schlagwort der aktuellen Jahreszeit gesammelt hast, tauchen sie hier auf'],
      [ICON.star,'Favoriten','Markiere Lieblingsrezepte mit dem Stern und finde sie später leicht wieder'],
      [ICON.copy,'Aufräumen','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`,
-   ()=>`<h2>${isInstalled()?'So funktioniert das Importieren von Rezepten':'So wird die App zu deiner eigenen'}</h2>${infoList([
+   ()=>`<h2>${isInstalled()?'So funktioniert das Importieren von Rezepten':'So wird die App jetzt zu deiner eigenen'}</h2>${infoList([
      ...(isInstalled()?[]:[
      [ICON.share,'iPhone und iPad','Öffne die Seite in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“'],
      [ICON.more,'Android','Öffne die Seite in Chrome, tippe auf das Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“'],
-     [ICON.plus,'Danach','Öffne die App immer über das neue Symbol. Auf iPhone und iPad übernimmt sie keine Rezepte aus dem Browser. Lege sie deshalb ab, bevor du Rezepte sammelst']]),
-     [ICON.folder,'Rezepte von anderen','Speichere die Datei, die du bekommen hast, auf deinem Gerät. Wähle sie dann in den Einstellungen oben rechts unter „Importieren“ aus. So übernimmst du einzelne Rezepte und ganze Sammlungen']])}`
+     [ICON.plus,'Ab sofort','Öffne die App immer über das neue Symbol. Auf iPhone und iPad übernimmt sie keine Rezepte aus dem Browser. Lege sie deshalb ab, bevor du Rezepte sammelst']]),
+     [ICON.folder,'Rezepte von anderen','Speichere Rezepte oder Sammlungen, die du bekommen hast, auf deinem Gerät. Importiere sie dann in den Einstellungen oben rechts. So übernimmst du alles in deine Rezeptesammlung']])}`
   ][i]();
   const last=i===3;
   sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 4">${[0,1,2,3].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
@@ -1723,7 +1722,6 @@ function lookSheet(){
    ${row('Modus',MODI,'setmode',pref.mode||'light')}
    ${lookRows()}
    ${row('Ecken',ECKEN.map(e=>[e[0],e[1]]),'setcorner',pref.corner||'soft')}
-   ${row('Ansicht',[['list','Liste'],['tiles','Kacheln']],'view',pref.view==='tiles'?'tiles':'list')}
    ${row('Fotos',[['on','Anzeigen'],['off','Ausblenden']],'setphotos',pref.photos==='off'?'off':'on')}
    ${row('Foto im Kochmodus',[['off','Aus'],['on','An']],'setkmphoto',pref.kmPhoto?'on':'off')}
    ${row('Symbole',[['shapes','Formen'],['icons','Zeichnungen']],'setsym',sym)}
@@ -1928,7 +1926,7 @@ function renderHelp(){
       'Eine exportierte oder geteilte Datei übernehmen: Einstellungen, dann „Importieren“. Das geht auch, wenn noch keine Rezepte vorhanden sind.',
       'Rezepte von Freunden erhalten den Vermerk „geteilt von“ und lassen sich danach filtern. Die eigene Datei wird mit „Als eigenes Rezept übernehmen“ ohne den Vermerk übernommen. Vorhandene Rezepte werden nicht doppelt angelegt.']))}
     ${S('Drucken', L(['Hoch- oder Querformat im Druckdialog wählen. Auf dem iPhone als PDF über Teilen drucken.']))}
-    ${S('Darstellung', L(['Modus (Hell, Dunkel, Automatisch), vierzehn Farbwelten, fünf Schriften, drei Eckenformen und zwei Symbolarten. Gilt nur auf diesem Gerät.']))}
+    ${S('Darstellung', L(['Modus (Hell, Dunkel, Automatisch), dreizehn Farbwelten, fünf Schriften, drei Eckenformen und zwei Symbolarten. Gilt nur auf diesem Gerät.']))}
     ${S('Als App installieren', L([
       '<b>iPhone, iPad:</b> Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“.',
       '<b>Android:</b> Seite in Chrome öffnen, Menü ⋮, „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
@@ -2124,6 +2122,9 @@ function collItems(view, rows, start){
   if(view==='inhalt') return rows.map((x,k)=>{ const r=x.r, i=start+k; return `<article class="grid row" ${go(r)} style="cursor:pointer"><span class="n">${nb(r,i)}</span><div class="t"><h2 class="ti">${esc(r.title||'Ohne Titel')}</h2><p class="cat">${catH(r)}</p>${totalMin(r)!=null?`<p class="me" style="margin-top:8px">${fmtDuration(totalMin(r))}</p>`:''}</div><span class="c">${catH(r)}</span><div class="th rph">${pic(r)}${favMark(r)}</div></article>`; }).join('');
   return `<div class="cards">${rows.map((x,k)=>{ const r=x.r, i=start+k, f=i===0; return `<article class="card ${f?'f':''}" ${go(r)} style="cursor:pointer"><div class="ph rph">${pic(r)}${favMark(r)}</div><p class="cat">${catH(r)}</p><h2 class="ti">${esc(r.title||'Ohne Titel')}</h2>${f&&collFirst(r.intro)?`<p class="st">${esc(collFirst(r.intro))}</p>`:''}<p class="me">${esc(meta(r))}</p></article>`; }).join('')}</div>`;
 }
+/* Umschalter der Darstellung, gleich in Listen und Sammlungen, immer direkt über den Rezepten */
+const LIST_VIEWS=[['tiles','Kacheln'],['list','Liste']];
+const viewSwitch=(views,act,val)=>`<nav class="vsw" aria-label="Ansicht"><span class="vl">Darstellung:</span>${views.map(([k,l])=>`<button class="${k===val?'on':''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</nav>`;
 function renderColl(){
   const c=getColl(route.id); if(!c){ go({v:'colls'},{replace:true}); return; }
   const view=COLL_VIEWS.some(x=>x[0]===pref.collView)?pref.collView:'raster';
@@ -2141,7 +2142,7 @@ function renderColl(){
     <button class="iconbtn" data-act="collprint" aria-label="Drucken">${ICON.print}</button>
     <button class="iconbtn" data-act="collshare" aria-label="Teilen">${ICON.share}</button></div></div>
   <div class="mg d${{strecke:1,raster:2,inhalt:3}[view]}${c.intro?'':' noint'}"><header class="open">${collHeadHTML(c,n)}</header>
-    <nav class="vsw" aria-label="Ansicht"><span class="vl">Darstellung:</span>${COLL_VIEWS.map(([k,l])=>`<button class="${k===view?'on':''}" data-act="collview" data-v="${k}">${l}</button>`).join('')}</nav>
+    ${viewSwitch(COLL_VIEWS,'collview',view)}
     ${c.intro?`<details class="intro"><summary>Vortext</summary><div class="txt" style="white-space:pre-line">${esc(c.intro)}</div></details>`:''}
     ${view==='inhalt'?'<p class="eb" style="margin:var(--s2) 0 16px">Inhalt</p>':''}
     ${body||'<p class="muted" style="margin-top:32px">Noch keine Rezepte</p>'}
@@ -2292,7 +2293,7 @@ function renderList(){
     <div id="listview" hidden>
     <div class="lhead"><h2>${k[0]==='g'?edgeGlyph(scopeName()):''}${route.all?esc(title):''}</h2><span class="count" id="count"></span></div>
     <div class="filters" id="filters"></div>
-    <div class="sortline"><span id="hits"></span></div>
+    <div class="sortline">${viewSwitch(LIST_VIEWS,'view',pref.view==='tiles'?'tiles':'list')}<span id="hits"></span></div>
     <ul class="results" id="results"></ul></div>
     <p class="helplink"><button type="button" data-act="help">So funktioniert die App</button><span aria-hidden="true">·</span><button type="button" data-act="info">Version und Rechtliches</button></p>
   </div>
@@ -3894,7 +3895,7 @@ document.addEventListener('click', async e=>{
     case 'kmIng': km.ingOn=!km.ingOn; kmPaint(); break;
     case 'kmIngChk': { const li=el; li.classList.toggle('done'); km.chk=km.chk||new Set(); const k=li.dataset.i; km.chk.has(k)?km.chk.delete(k):km.chk.add(k); } break;
     case 'cook': cookStart(); break;
-    case 'view': pref.view=v; savePref(); renderResults(); lookSheet(); break;
+    case 'view': pref.view=v; savePref(); document.querySelectorAll('.sortline .vsw button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); renderResults(); break;
     case 'setsort': filt.sort=v; pref.sort=v; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'sortgap': filt.gap=v==='1'; pref.gap=filt.gap; savePref(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'sortgang': filt.gang=v==='1'; pref.gang=filt.gang; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
