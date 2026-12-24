@@ -392,6 +392,8 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .helplink button{ border:0; background:none; color:var(--ink2); text-decoration:underline; font:inherit; font-size:14px; padding:8px; }
 .help{ padding-bottom:60px; max-width:720px; }
 .help a{ color:var(--rot); }
+.sets .sfoot{ display:grid; gap:8px; margin-top:8px; } .sets .sfoot .btn{ margin:0; font-size:14px; line-height:1.2; }
+@media (min-width:700px){ .sets .sfoot{ grid-template-columns:auto 1fr; } .sets .sfoot .btn{ white-space:nowrap; } }
 .hbtns{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 8px; }
 .hsec{ border-top:1px solid var(--line); padding:16px 0 8px; }
 .hsec h2{ font:var(--disp-w) 20px/1.15 var(--f-disp); letter-spacing:var(--disp-ls); margin:0 0 8px; }
@@ -1678,6 +1680,11 @@ function introAgain(k){
   delete pref[k]; ({addIntro,frameIntro,fileIntro})[k]();
   const b=$('.tour .primary'); b.dataset.act='closesheet'; b.textContent='Fertig';
 }
+/* Alle Erklärungen erscheinen wieder von selbst; Rezepte, Sammlungen und Einstellungen bleiben */
+function introReset(){
+  ['tour','addIntro','frameIntro','fileIntro','collIntro'].forEach(k=>delete pref[k]); collIntroDone=false; savePref();
+  closeSheet(); go({v:'list'}); tour(0); collIntroDone=false; /* erst beim nächsten Öffnen der Startseite, nicht über der Begrüßung */
+}
 function lookSheet(){
   const sym = pref.symbols==='icons'?'icons':'shapes';
   const y=$('.sets')?$('.sheet').scrollTop:0; /* Scrollstand nach einer Auswahl behalten */
@@ -1695,7 +1702,8 @@ function lookSheet(){
    ${row('Fotos',[['on','Anzeigen'],['off','Ausblenden']],'setphotos',pref.photos==='off'?'off':'on')}
    ${row('Foto im Kochmodus',[['off','Aus'],['on','An']],'setkmphoto',pref.kmPhoto?'on':'off')}
    ${row('Symbole',[['shapes','Formen'],['icons','Zeichnungen']],'setsym',sym)}
-   <button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
+   <div class="sfoot"><button class="btn" data-act="introreset">App mit Erklärungen neu starten</button>
+   <button class="btn primary fin" data-act="closesheet">Fertig</button></div></div>`);
   showChosen(); $('.sheet').scrollTop=y;
   { const ni=$('#nameInL'); if(ni) ni.addEventListener('change', async()=>{ const v=ni.value.trim(); await saveName(v); toast(v?'Name gespeichert':'Name entfernt'); onDataChanged(); }); }
 }
@@ -3838,6 +3846,7 @@ document.addEventListener('click', async e=>{
     case 'look': lookSheet(); break;
     case 'setpal': pref.pal=v; savePref(); relook(); break;
     case 'tournext': tour(tourAt+1); break;
+    case 'introreset': introReset(); break;
     case 'introagain': introAgain(el.dataset.v); break;
     case 'tourback': tour(tourAt-1); break;
     case 'importgo': closeSheet(); $('#fileImport').click(); break;
