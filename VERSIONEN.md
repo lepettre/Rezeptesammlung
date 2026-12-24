@@ -113,3 +113,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v108 (5.0): Hintergründe neutral hell oder dunkel, Farbe nur in Kacheln, Akzenten, Knöpfen und Kochansicht.
 - v109 (5.0): Begrüßung mit vier Tafeln, Erklärungen beim ersten Hinzufügen, ersten Foto und ersten Dateiimport, Fenster heben sich stärker ab, Jahreszeit ohne Kasten, „Mehrfarbig“ wieder bunt, neue Farbwelt „Schwarz · Weiß“.
 - v110 (5.0): Farbwelt, Schrift und Ansicht wieder in den Einstellungen, ohne Untermenü.
+- v111 (5.0): Texte der Begrüßung und Erklärungen neu, einheitliche Begriffe (Teilen, Importieren, Alles exportieren, Markieren), Begrüßung in der Hilfe erneut aufrufbar.
