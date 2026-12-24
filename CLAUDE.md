@@ -6,6 +6,7 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v99). Anzeige in der App: `APP_
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
 - Änderungen erst vorschlagen bzw. zeigen, dann nach ausdrücklicher Freigabe umsetzen. Fragen wie „wie lässt sich das verbessern?“ nur mit Vorschlägen beantworten.
+- Fragen und Korrekturen nur mit Text beantworten. Neue Bilder, Entwürfe oder Code erst, wenn der Autor es ausdrücklich verlangt.
 - Token sparsam: Aufgaben sortieren, keine unnötigen Läufe.
 - Nichts erfinden: Mengen, Fakten, Rezeptangaben nur übernehmen, wenn sie vorliegen. Unklares als offene Frage markieren.
 - Referenzgerät: iPhone 17 (Breite 402 px). Layouts dort prüfen, auch Umbrüche über mehrere Zeilen.
