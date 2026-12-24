@@ -1615,10 +1615,12 @@ function lookRows(){
 }
 /* gewählten Eintrag in den sichtbaren Bereich der Zeile rücken */
 function showChosen(){ document.querySelectorAll('.looks2').forEach(l=>{ const o=l.querySelector('.on'); if(o) l.scrollLeft=o.offsetLeft-l.offsetLeft-(l.clientWidth-o.offsetWidth)/2; }); }
-/* Erster Start: drei Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Begrüßung, 1 Farbe und Schrift, 2 Startseite */
-let tourAt=0; const TOUR_V=4, INTRO_V=4;
+/* Erster Start: vier Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Begrüßung, 1 Farbe und Schrift, 2 Startseite, 3 App ablegen und Rezepte von anderen */
+let tourAt=0; const TOUR_V=5, INTRO_V=4;
 const infoRow=(pic,t,d)=>`<li><i class="tp">${pic}</i><span><b>${t}</b><small>${d}</small></span></li>`;
 const infoList=rows=>`<ul class="tlist">${rows.map(x=>infoRow(...x)).join('')}</ul>`;
+/* läuft die Seite schon als abgelegte App, entfällt die Anleitung zum Ablegen */
+const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||!!navigator.standalone;
 function tour(i){
   tourAt=i; pref.tour=TOUR_V; savePref();
   const n=SEASONS.find(x=>x[1].includes(new Date().getMonth()+1))[0]; /* nur für das Zeichen, der Text gilt immer */
@@ -1633,10 +1635,16 @@ function tour(i){
      [ICON.folder,'Sammlungen','Sammlungen fassen Rezepte aus einem Buch oder zu einem Thema zusammen'],
      [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,'Jahreszeiten','Sobald du mindestens drei Rezepte mit dem Schlagwort der aktuellen Jahreszeit gesammelt hast, tauchen sie hier auf'],
      [ICON.star,'Favoriten','Markiere Lieblingsrezepte mit dem Stern und finde sie später leicht wieder'],
-     [ICON.copy,'Aufräumen','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`
+     [ICON.copy,'Aufräumen','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`,
+   ()=>`<h2>${isInstalled()?'So funktioniert das Importieren von Rezepten':'So funktioniert die App auf deinem Gerät'}</h2>${infoList([
+     ...(isInstalled()?[]:[
+     [ICON.share,'iPhone und iPad','Öffne die Seite in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“'],
+     [ICON.more,'Android','Öffne die Seite in Chrome, tippe auf das Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“'],
+     [ICON.plus,'Danach','Öffne die App immer über das neue Symbol. Auf iPhone und iPad übernimmt sie keine Rezepte aus dem Browser. Lege sie deshalb ab, bevor du Rezepte sammelst']]),
+     [ICON.folder,'Rezepte von anderen','Speichere die Datei, die du bekommen hast, auf deinem Gerät. Wähle sie dann in den Einstellungen oben rechts unter „Importieren“ aus. So übernimmst du einzelne Rezepte und ganze Sammlungen']])}`
   ][i]();
-  const last=i===2;
-  sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 3">${[0,1,2].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
+  const last=i===3;
+  sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 4">${[0,1,2,3].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
    <div class="two"><button class="btn" data-act="${last?'tourback':'closesheet'}">${last?'Zurück':'Überspringen'}</button><button class="btn primary" data-act="${last?'closesheet':'tournext'}">${last?'Fertig':'Weiter'}</button></div></div>`);
   $('#scrim').classList.add('mid');
   showChosen(); tileFit($('.tour'));
@@ -1883,6 +1891,7 @@ function renderHelp(){
     ${S('Als App installieren', L([
       '<b>iPhone, iPad:</b> Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“.',
       '<b>Android:</b> Seite in Chrome öffnen, Menü ⋮, „App installieren“ oder „Zum Startbildschirm hinzufügen“.',
+      'Auf iPhone und iPad übernimmt die abgelegte App keine Rezepte aus dem Browser. Dort vorher alles exportieren und danach in der App importieren.',
       '<b>Computer:</b> in Chrome oder Edge das Installieren-Symbol in der Adressleiste.',
       'Als installierte App bleiben die Daten dauerhaft erhalten. Updates kommen beim nächsten Öffnen mit Internet.']))}
   </div>`;

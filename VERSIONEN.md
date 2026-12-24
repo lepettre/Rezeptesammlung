@@ -116,3 +116,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v111 (5.0): Texte der Begrüßung und Erklärungen neu, einheitliche Begriffe (Teilen, Importieren, Alles exportieren, Markieren), Begrüßung in der Hilfe erneut aufrufbar.
 - v112 (5.0): Überschriften und Texte der Erklärfenster überarbeitet.
 - v113 (5.0): Erklärungen zum Auswählen von Text und zum Nachtragen ergänzt, „Zubereitungsschritte“ und „Coverfoto“ als Begriffe, Begrüßung mit drei Tafeln.
+- v114 (5.0): Begrüßung erklärt, wie die App auf dem Gerät abgelegt wird und wie Rezepte und Sammlungen von anderen importiert werden.
