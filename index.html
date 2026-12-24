@@ -327,6 +327,8 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .seah h2{ margin:0 0 4px; font:var(--disp-w) var(--t-l)/1.12 var(--f-disp); letter-spacing:var(--disp-ls); }
 .seah span{ font-size:16px; font-weight:600; }
 .seam{ position:absolute; right:0; bottom:0; width:192px; height:144px; }
+.seam .a{ fill:var(--si); } .seam .b{ fill:var(--sa); } .seam .c{ fill:var(--sb); }
+.seam.ln *{ fill:var(--sb); stroke:var(--si); stroke-width:4; stroke-linejoin:round; } .seam.ln .b{ stroke:var(--sa); }
 .seal{ list-style:none; margin:0; padding:0 16px; }
 .seal li{ display:flex; align-items:center; gap:12px; min-height:64px; padding:8px 0; border-top:1px solid color-mix(in srgb,currentColor 28%,transparent); cursor:pointer; }
 .seal .cov{ flex:none; width:48px; height:48px; overflow:hidden; border-radius:min(var(--r),8px); }
@@ -1641,10 +1643,10 @@ function activeMin(r){ return (r.prep==null && r.cook==null) ? null : (r.prep||0
 function totalMin(r){ if(r.total!=null) return r.total; const a=activeMin(r); return (a==null && r.rest==null) ? null : (a||0)+(r.rest||0); }
 const TIME_BUCKETS = [['all','Alle'],['30','bis 30 Min.'],['60','bis 1 Std.'],['120','bis 2 Std.'],['long','länger']];
 const filt = { q:'', courses:new Set(), tags:new Set(), people:new Set(), time:'all', timeBase:'active', fav:false, sort: pref.sort||'new', gang: !!pref.gang, gap: !!pref.gap };
-/* Seite der Ergebnisliste (route.s): 'g:Gang', 'j:Jahreszeit' oder 'f' für Favoriten. Gehört zur Seite, nicht zu den Filtern, und lässt sich dort nicht abwählen. */
+/* Seite der Ergebnisliste (route.s): 'g:Kategorie' oder 'f' für Favoriten. Gehört zur Seite, nicht zu den Filtern, und lässt sich dort nicht abwählen. */
 const scopeKey=()=>route.v==='list'&&route.s||'';
 const scopeName=()=>{ const k=scopeKey(); return k==='f'?'Favoriten':k.slice(2); };
-function inScope(r){ const k=scopeKey(); if(!k) return true; return k==='f'?!!r.fav : k[0]==='g'?(r.courses||[]).includes(k.slice(2)) : seasonMatch(k.slice(2),r); }
+function inScope(r){ const k=scopeKey(); if(!k) return true; return k==='f'?!!r.fav : (r.courses||[]).includes(k.slice(2)); }
 const chipsOn=()=>!!(filt.fav||filt.courses.size||filt.tags.size||filt.people.size||filt.time!=='all');
 const filtersOn=()=>chipsOn()||!!filt.q.trim();
 function filtered(){
@@ -1692,7 +1694,7 @@ const filtSnap=()=>({q:filt.q, fav:filt.fav, time:filt.time, courses:[...filt.co
 function filtRestore(x){ resetFilters(); if(!x) return; filt.q=x.q; filt.fav=x.fav; filt.time=x.time; ['courses','tags','people'].forEach(k=>x[k].forEach(v=>filt[k].add(v))); }
 function go(r,o){
   o=o||{}; scrollMem.set(navIdx, window.scrollY); filtMem.set(navIdx, filtSnap());
-  if(r.v==='list'){ resetFilters(); filt.q=o.q||''; }
+  if(r.v==='list'){ resetFilters(); filt.q=o.q||''; if(o.tag) filt.tags.add(o.tag); }
   const replace=o.replace||sameRoute(r,route);
   route=r;
   try{
@@ -2100,30 +2102,24 @@ function syncHome(){
 const countTxt=n=>`${n} ${n===1?'Rezept':'Rezepte'}`;
 /* Jahreszeit nach Monat, zugeordnet nur über vorhandene Schlagwörter. Farben gehören zur Jahreszeit, nicht zur Farbwelt. */
 const SEASONS=[['Winter',[12,1,2]],['Frühling',[3,4,5]],['Sommer',[6,7,8]],['Herbst',[9,10,11]]];
-const SEACOL={Winter:['#1F3B57','#FFF6E6'],'Frühling':['#D3E5B5','#1F3A1C'],Sommer:['#FFC93C','#43200A'],Herbst:['#5A2338','#FFEBD6']};
+const SEACOL={Winter:['#1F3B57','#FFF6E6','#F2A04E'],'Frühling':['#D3E5B5','#1F3A1C','#D8315F'],Sommer:['#FFC93C','#43200A','#D8361C'],Herbst:['#5A2338','#FFEBD6','#EE842E']};
 function seasonMatch(name,r){ return (r.tags||[]).some(t=>String(t).toLowerCase()===name.toLowerCase()); }
 function seasonNow(){ const m=new Date().getMonth()+1, n=SEASONS.find(x=>x[1].includes(m))[0]; return recipes.filter(r=>seasonMatch(n,r)).length>=3?n:''; }
 const ring=(n,f)=>Array.from({length:n},(_,i)=>f(360/n*i)).join('');
-/* Zeichnungen 240 × 180: Winter Orange, Sternanis, Tannenzweig; Frühling Spargel, Radieschen; Sommer Tomaten, Basilikum; Herbst Kürbis, Pilz */
-const spear=(x,y,a,l)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-9 0V${-l}C-9 ${-l-16} -4 ${-l-30} 0 ${-l-36}C4 ${-l-30} 9 ${-l-16} 9 ${-l}V0z" fill="#7DA548"/><path d="M3 0V${-l-28}C7 ${-l-20} 9 ${-l-10} 9 ${-l}V0z" fill="#648B38"/><g fill="#3F6B34"><path d="M-9 ${-l+4}Q-8 ${-l-14} 0 ${-l-20}Q-1 ${-l-4} -9 ${-l+4}zM9 ${-l-2}Q8 ${-l-18} 0 ${-l-26}Q1 ${-l-8} 9 ${-l-2}zM-5 ${-l-14}Q-5 ${-l-28} 0 ${-l-36}Q5 ${-l-28} 5 ${-l-18}Q0 ${-l-24} -5 ${-l-14}z"/><path d="M-6 ${-l+34}L0 ${-l+20}L5 ${-l+34}zM-3 ${-l+66}L3 ${-l+52}L8 ${-l+66}z"/></g></g>`;
-const radish=(x,y,a,k)=>`<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M-2 -22C-26 -40 -30 -66 -20 -84C-6 -76 2 -50 2 -24z" fill="#4C8240"/><path d="M0 -22C4 -48 16 -70 32 -76C38 -56 24 -34 6 -20z" fill="#66A052"/><path d="M0 -24C18 -26 27 -12 25 2C23 18 10 26 2 46C-2 26 -23 18 -25 2C-27 -12 -18 -26 0 -24z" fill="#D8315F"/><path d="M-19 14C-10 21 -4 28 2 46C6 30 14 22 20 14C8 20 -8 20 -19 14z" fill="#FFF1F0"/><path d="M-16 -8C-14 -16 -8 -18 -3 -18" fill="none" stroke="#F58BA6" stroke-width="4" stroke-linecap="round"/></g>`;
+/* Zeichnungen 240 × 180 aus denselben Grundformen wie die Kategorien (Dreieck, Kreis, Halbkreis, Bogen, Balken): a = Schriftfarbe der Karte, b = Akzent. Bei Symbolen als Zeichnung nur Konturen. */
+const tulip=(x,y)=>`<rect class="a" x="${x-4}" y="${y}" width="8" height="${180-y}"/><path class="a" d="M${x+4} 180A40 40 0 0 0 ${x+36} 140A40 40 0 0 0 ${x+4} 180Z"/><path class="b" d="M${x-24} ${y}V${y-40}L${x-12} ${y-22}L${x} ${y-40}L${x+12} ${y-22}L${x+24} ${y-40}V${y}A24 24 0 0 1 ${x-24} ${y}Z"/>`;
 const MOTIF={
-  Winter:`<g fill="none" stroke-linecap="round"><path d="M232 28C192 30 150 44 112 78" stroke="#7A5A3C" stroke-width="5"/><g stroke="#4F9477" stroke-width="5">${[...Array(12)].map((_,i)=>{const t=i/12,x=226-t*106,y=28+t*t*46;return `<path d="M${x} ${y}l-20 ${-20+t*6}M${x} ${y}l-8 26"/>`}).join('')}</g></g>
-   <g transform="translate(176 122)"><circle r="60" fill="#E56F14"/><circle r="53" fill="#FFE3B3"/>${ring(10,a=>`<path transform="rotate(${a})" d="M0 -11L-9.5 -40Q0 -49 9.5 -40z" fill="#F7952B" stroke="#F7952B" stroke-width="4" stroke-linejoin="round"/>`)}<circle r="4" fill="#FFE3B3"/></g>
-   <g transform="translate(92 140) rotate(12)">${ring(8,a=>`<g transform="rotate(${a})"><path d="M0 0C-9 -10 -8 -24 0 -34C8 -24 9 -10 0 0z" fill="#8A4B28"/><ellipse cy="-18" rx="3" ry="6" fill="#E6AF6C"/></g>`)}<circle r="4" fill="#5E3019"/></g>
-   <g fill="#FFF6E6"><circle cx="96" cy="58" r="3"/><circle cx="70" cy="92" r="2.5"/><circle cx="126" cy="24" r="2.5"/><circle cx="116" cy="104" r="2"/><circle cx="40" cy="150" r="2.5"/></g>`,
-  'Frühling':`<g transform="translate(-14 0)">${spear(150,196,-13,104)}${spear(212,196,12,100)}${spear(181,198,0,122)}<path d="M133 140Q180 154 226 140V157Q180 171 137 157z" fill="#E9D9A6"/><path d="M135 150Q180 164 225 150V157Q180 171 137 157z" fill="#CDB97C"/></g>${radish(88,126,-24,.86)}${radish(54,148,-52,.62)}`,
-  Sommer:`<g transform="translate(170 104)"><path d="M0 -46C38 -58 66 -32 64 4C62 42 34 66 0 66C-34 66 -62 42 -64 4C-66 -32 -38 -58 0 -46z" fill="#D8361C"/><path d="M64 4C62 42 34 66 0 66C-22 66 -42 56 -53 38C-10 56 40 38 50 -40C60 -30 65 -14 64 4z" fill="#B42713"/><path d="M-46 -8C-44 -24 -36 -33 -24 -36" fill="none" stroke="#FF8D6B" stroke-width="7" stroke-linecap="round"/><path d="M0 -44C-12 -40 -26 -42 -34 -32C-26 -58 -12 -54 -4 -56L0 -74L7 -73L6 -56C16 -56 28 -56 36 -34C26 -42 12 -40 0 -44z" fill="#3E7A34"/></g>
-   <g transform="translate(84 138)"><circle r="38" fill="#D8361C"/><circle r="32" fill="#F4694A"/>${ring(5,a=>`<g transform="rotate(${a})"><path d="M0 -8C-13 -13 -13 -27 0 -27C13 -27 13 -13 0 -8z" fill="#C42E16"/><ellipse cx="-4" cy="-19" rx="1.8" ry="3" fill="#FFE08A"/><ellipse cx="4" cy="-19" rx="1.8" ry="3" fill="#FFE08A"/></g>`)}</g>
-   <path d="M66 98C54 74 64 52 88 44C98 66 92 88 66 98z" fill="#4E9440"/><path d="M66 98C76 82 82 66 88 44C98 66 92 88 66 98z" fill="#3E7A34"/>`,
-  Herbst:`<g transform="translate(158 122)"><path d="M-4 -50C-8 -66 -2 -80 12 -86L20 -78C10 -72 9 -62 11 -50z" fill="#7E8B45"/><ellipse cx="-42" rx="32" ry="44" fill="#C9571A"/><ellipse cx="46" rx="32" ry="44" fill="#B84C14"/><ellipse cx="-22" rx="32" ry="51" fill="#DE6C20"/><ellipse cx="27" rx="32" ry="51" fill="#D2601B"/><ellipse cx="2" rx="27" ry="54" fill="#EE842E"/><path d="M-34 -26C-42 -10 -42 8 -36 22" fill="none" stroke="#F4A25A" stroke-width="5" stroke-linecap="round"/></g>
-   <g transform="translate(62 142)"><path d="M-12 -14C-10 6 -18 18 -14 30H16C20 18 10 6 12 -14z" fill="#F6E3C4"/><path d="M4 -14C6 6 2 18 4 30H16C20 18 10 6 12 -14z" fill="#DFC49B"/><path d="M-40 -8C-40 -36 -22 -50 0 -50C22 -50 40 -36 40 -8C26 -14 -26 -14 -40 -8z" fill="#A9683A"/><path d="M-40 -8C-26 -14 26 -14 40 -8C28 0 -28 0 -40 -8z" fill="#E8CDA2"/><path d="M-26 -22C-24 -32 -18 -38 -10 -40" fill="none" stroke="#CF9463" stroke-width="5" stroke-linecap="round"/></g>`};
+  Winter:'<rect class="a" x="170" y="156" width="20" height="24"/><polygon class="a" points="180,84 236,160 124,160"/><polygon class="a" points="180,50 224,112 136,112"/><polygon class="a" points="180,16 212,64 148,64"/><rect class="b" x="76" y="160" width="16" height="20"/><polygon class="b" points="84,112 120,164 48,164"/><polygon class="b" points="84,84 110,124 58,124"/><circle class="a" cx="96" cy="40" r="6"/><circle class="a" cx="44" cy="76" r="6"/><circle class="a" cx="124" cy="84" r="6"/><circle class="a" cx="28" cy="132" r="6"/>',
+  'Frühling':tulip(80,132)+tulip(140,92)+tulip(200,116),
+  Sommer:'<circle class="b" cx="36" cy="56" r="24"/><rect class="a" x="98" y="136" width="12" height="44"/><path class="b" d="M76 140V68a28 28 0 0 1 56 0v72Z"/><rect class="c" x="90" y="72" width="8" height="48"/><rect class="c" x="110" y="72" width="8" height="48"/><path class="a" d="M140 180A48 48 0 0 1 236 180Z"/><path class="b" d="M150 180A38 38 0 0 1 226 180Z"/><circle class="a" cx="170" cy="168" r="4"/><circle class="a" cx="188" cy="156" r="4"/><circle class="a" cx="206" cy="168" r="4"/>',
+  Herbst:'<rect class="a" x="152" y="92" width="36" height="88"/><path class="b" d="M112 100A58 58 0 0 1 228 100Z"/><circle class="a" cx="146" cy="80" r="8"/><circle class="a" cx="172" cy="62" r="8"/><circle class="a" cx="198" cy="82" r="8"/><rect class="b" x="72" y="136" width="20" height="44"/><path class="a" d="M50 144A32 32 0 0 1 114 144Z"/><path class="b" d="M44 84A40 40 0 0 0 80 44A40 40 0 0 0 44 84Z"/>'};
 function dayHash(k){ const d=new Date().toLocaleDateString('sv')+k; let h=0; for(let i=0;i<d.length;i++) h=(h*31+d.charCodeAt(i))|0; return h; }
 function renderSeason(){
   const el=$('#season'); if(!el) return; const n=loaded&&recipes.length?seasonNow():''; if(!n){ el.innerHTML=''; return; }
   const rs=recipes.filter(r=>seasonMatch(n,r)), pick=rs.slice().sort((a,b)=>dayHash(a.id)-dayHash(b.id)).slice(0,3);
-  el.innerHTML=`<section class="sea" style="--sb:${SEACOL[n][0]};--si:${SEACOL[n][1]}">
-    <button type="button" class="seah" data-act="scope" data-v="j:${n}"><svg class="seam" viewBox="0 0 240 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${MOTIF[n]}</svg><h2>${n}</h2><span>${countTxt(rs.length)}</span></button>
+  const tag=rs.flatMap(r=>r.tags).find(t=>String(t).toLowerCase()===n.toLowerCase());
+  el.innerHTML=`<section class="sea" style="--sb:${SEACOL[n][0]};--si:${SEACOL[n][1]};--sa:${SEACOL[n][2]}">
+    <button type="button" class="seah" data-act="tagsearch" data-v="${esc(tag)}"><svg class="seam${pref.symbols==='icons'?' ln':''}" viewBox="0 0 240 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">${MOTIF[n]}</svg><h2>${n}</h2><span>${countTxt(rs.length)}</span></button>
     <ul class="seal">${pick.map(r=>`<li data-act="open" data-id="${r.id}"><span class="cov">${cover(r)}</span><b>${esc(r.title||'Ohne Titel')}</b></li>`).join('')}</ul></section>`;
 }
 /* Kategorien: Icons stehen für Kategorien, Fotos nur für Rezepte */
@@ -3794,6 +3790,7 @@ document.addEventListener('click', async e=>{
     case 'printpdf': { closeSheet(); const r=getR(route.id); if(r) sharePDF(r); break; }
     case 'help': go({v:'help'}); break;
     case 'tabrez': go({v:'list'}); break;
+    case 'tagsearch': go({v:'list',all:1},{tag:v}); break;
     case 'scope': go({v:'list',all:1,s:v}); break;
     case 'allrec': go({v:'list',all:1}); break;
     case 'searchall': go({v:'list',all:1},{q:filt.q}); break;
