@@ -392,6 +392,7 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .helplink button{ border:0; background:none; color:var(--ink2); text-decoration:underline; font:inherit; font-size:14px; padding:8px; }
 .help{ padding-bottom:60px; max-width:720px; }
 .help a{ color:var(--rot); }
+.hbtns{ display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 8px; }
 .hsec{ border-top:1px solid var(--line); padding:16px 0 8px; }
 .hsec h2{ font:var(--disp-w) 20px/1.15 var(--f-disp); letter-spacing:var(--disp-ls); margin:0 0 8px; }
 .hsec p, .hsec li{ font-size:16px; line-height:1.5; color:var(--ink); }
@@ -1636,7 +1637,7 @@ function tour(i){
      [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,'Jahreszeiten','Sobald du mindestens drei Rezepte mit dem Schlagwort der aktuellen Jahreszeit gesammelt hast, tauchen sie hier auf'],
      [ICON.star,'Favoriten','Markiere Lieblingsrezepte mit dem Stern und finde sie später leicht wieder'],
      [ICON.copy,'Aufräumen','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`,
-   ()=>`<h2>${isInstalled()?'So funktioniert das Importieren von Rezepten':'So funktioniert die App auf deinem Gerät'}</h2>${infoList([
+   ()=>`<h2>${isInstalled()?'So funktioniert das Importieren von Rezepten':'So wird die App zu deiner eigenen'}</h2>${infoList([
      ...(isInstalled()?[]:[
      [ICON.share,'iPhone und iPad','Öffne die Seite in Safari, tippe auf „Teilen“ und wähle „Zum Home-Bildschirm“'],
      [ICON.more,'Android','Öffne die Seite in Chrome, tippe auf das Menü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“'],
@@ -1670,6 +1671,13 @@ const fileIntro=()=>introOnce('fileIntro',`<h2>So funktioniert das Importieren v
   [ICON.folder,'Passende Dateien','Importiere deine komplette Rezeptesammlung oder Rezepte, die andere mit dir geteilt haben'],
   [ICON.copy,'Vorhandene Rezepte','Sie werden nicht doppelt importiert. Neuere Fassungen lassen sich übernehmen'],
   [ICON.camera,'PDF und Word','Diese Dateien lassen sich nicht importieren. Füge stattdessen einen Screenshot als Foto hinzu']])}`,'Datei wählen','importgo');
+/* Erklärungen in der Hilfe erneut öffnen; „Datei wählen“ gehört nur zum Importieren selbst, hier steht „Fertig“ */
+const HELP_INTRO=[['tour','Begrüßung'],['app','App auf dem Gerät'],['addIntro','Rezepte hinzufügen'],['frameIntro','Text auswählen'],['fileIntro','Dateien importieren'],['coll','Sammlungen']];
+function introAgain(k){
+  if(k==='tour') return tour(0); if(k==='app') return tour(3); if(k==='coll') return collIntro();
+  delete pref[k]; ({addIntro,frameIntro,fileIntro})[k]();
+  const b=$('.tour .primary'); b.dataset.act='closesheet'; b.textContent='Fertig';
+}
 function lookSheet(){
   const sym = pref.symbols==='icons'?'icons':'shapes';
   const y=$('.sets')?$('.sheet').scrollTop:0; /* Scrollstand nach einer Auswahl behalten */
@@ -1849,13 +1857,13 @@ function renderHelp(){
   </div></div>
   <div class="wrap help">
     <h1 class="dtitle" style="font-size:clamp(28px,7vw,44px)">So funktioniert die App</h1>
+    ${S('Erklärungen noch einmal zeigen', `<div class="hbtns">${HELP_INTRO.map(([k,l])=>`<button class="btn" data-act="introagain" data-v="${k}">${l}</button>`).join('')}</div>`)}
     ${S('Grundsätzliches', L([
       'Rezepte liegen nur auf diesem Gerät. Kein Konto, keine Übertragung, offline nutzbar.',
       'Werden App- oder Browserdaten gelöscht, sind auch die Rezepte weg. Darum ab und zu alles exportieren, siehe „Exportieren und importieren“.']))}
     ${S('Startseite', L([
       'Oben die Sammlungen, darunter Rezepte der Jahreszeit, dann Kategorien und Favoriten.',
       'Zur Jahreszeit gehören Rezepte mit dem Schlagwort Winter, Frühling, Sommer oder Herbst. Ab drei Rezepten erscheinen sie, jeden Tag andere.']))}
-    <button class="btn" data-act="touragain">Begrüßung noch einmal zeigen</button>
     ${S('Sammlungen', L([
       'Eine Sammlung fasst Rezepte zu einem Thema oder Buch zusammen, mit Vortext und Kapiteln.',
       'Rezepte kommen in der Sammlung über „Rezepte hinzufügen“ dazu, im Rezeptformular unter „Sammlungen“ oder aus einer Liste durch Gedrückthalten.',
@@ -3830,7 +3838,7 @@ document.addEventListener('click', async e=>{
     case 'look': lookSheet(); break;
     case 'setpal': pref.pal=v; savePref(); relook(); break;
     case 'tournext': tour(tourAt+1); break;
-    case 'touragain': tour(0); break;
+    case 'introagain': introAgain(el.dataset.v); break;
     case 'tourback': tour(tourAt-1); break;
     case 'importgo': closeSheet(); $('#fileImport').click(); break;
     case 'setfont': pref.font=v; savePref(); relook(); break;
@@ -3934,7 +3942,7 @@ document.addEventListener('click', async e=>{
     case 'selpick': sel.target=v; selSheet(); break;
     case 'selgo': await selGo(); break;
     case 'hideteaser': pref.collTeaser=false; savePref(); renderCollBand(); break;
-    case 'collintrogo': closeSheet(); { const el=$('#collband'); if(el&&el.firstElementChild) el.scrollIntoView({behavior:'smooth',block:'start'}); } break;
+    case 'collintrogo': closeSheet(); if(route.v!=='list') go({v:'list'}); { const el=$('#collband'); if(el&&el.firstElementChild) el.scrollIntoView({behavior:'smooth',block:'start'}); } break;
     case 'collprint': { const c=getColl(route.id); if(!c) break; if(!collRecipes(c.id).length){ toast('Noch keine Rezepte in der Sammlung'); break; }
       if(isIOSApp()){
         const go2=()=>{ toast('Im Menü „Drucken“ wählen'); sharePDFBlob(buildCollPDF(c), slug(c.title)+'.pdf'); };
