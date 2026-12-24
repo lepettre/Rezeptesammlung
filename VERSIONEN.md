@@ -104,3 +104,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v99 (5.0): Neutrale, kühle Flächen in allen Farbwelten statt Pastell, Akzentfarbe nur noch für Bedienbares, Symbole in Schriftfarbe. Jahreszeiten dunkel und wenig gesättigt mit feinen Linienzeichnungen.
 - v100 (5.0): Jahreszeiten mit eigenen Zeichen als volle Flächen und kräftigen Farbpaaren aus den Farbwelten, gleicher Innenabstand auf allen Seiten, aufeinander abgestimmte Radien, Symbole der Kategorien bündig an der linken Kante.
 - v101 (5.0): Jahreszeit im Farbpaar der gewählten Farbwelt, Fläche über die ganze Breite, eine gemeinsame linke Kante.
+- v102 (5.0): Hintergründe und Symbolfarben der Farbwelten wieder da, Einstellungen auf einem Bildschirm, beim ersten Start drei Tafeln (Stil, Startseite, Importieren).

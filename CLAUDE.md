@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 5.0 (technisch `sw.js` VERSION v101). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 5.0 (technisch `sw.js` VERSION v102). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -44,7 +44,7 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v101). Anzeige in der App: `APP
 - Raster: Container 1120 px mit 18 px Rand (`.wrap` und `.mg`), Umbruchpunkte nur 700, 900 und 1100 px, Schriftgrößen in ganzen Pixeln.
 
 ## Gestaltungsregeln
-- Farben: Seite, Flächen und Karten sind in jeder Farbwelt neutral und kühl (`NEUTRAL`), kein Pastell. Akzentfarbe nur für Bedienbares und Kacheln ohne Foto, Kategorien-Symbole in Schriftfarbe. Jahreszeit im Farbpaar der gewählten Farbwelt.
+- Farben: Hintergründe, Akzente und Symbolfarben kommen aus der gewählten Farbwelt (`FARBEN[].ha`) und werden nie ohne Freigabe entfernt oder ersetzt. Jahreszeit im Farbpaar der gewählten Farbwelt.
 - Eine linke Kante für alle Inhalte der Startseite. Symbole der Kategorien sitzen mit der sichtbaren Form auf der linken Kante (`edgeGlyph`, `GX`, `GXI`).
 - Vor dem Zeigen jedes Entwurfs Raster und Abstände im Browser nachmessen.
 - In der Oberfläche immer „Kategorien“, nie „Gänge“.
@@ -53,6 +53,8 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v101). Anzeige in der App: `APP
 - Icons (`glyph`) stehen für Kategorien, Fotos nur für Rezepte. Sammlungskarten zeigen Vorschauen ihrer Rezepte (`collCardHTML`, `.cpv`), kein eigenes Titelbild.
 - Texte in der Oberfläche: keine Erklärungen, keine Beispiel-Platzhalter („z. B. …“), kein „Noch keine“ in Formularen, keine Punkte am Ende. Begriff ist „Schlagwörter“. Zurück-Knöpfe nennen das Ziel (`backLabel`).
 - Filter in genau zwei Zeilen (`renderFilters`): oben (nur in der Ergebnisliste) Sortierung (ganz links, `sortSheet`: `filt.gang` nach Gängen in der Reihenfolge von `COURSES`, kombinierbar mit `filt.sort` Hinzugefügt am, Alphabetisch, Zubereitungsdauer; optional `filt.gap` Lücke zwischen den Gängen, Gruppen als `.grp`), Favoriten und Zeit (Knöpfe mit Auswahlfenster `timeSheet`/`sortSheet`), unten Schlagwörter und Personen.
+- Erster Start: `tour` mit drei Tafeln (Stil, Startseite, Importieren), einmal je Gerät (`pref.tour`, nur wenn `seedIfNew` Beispielrezepte anlegt), überspringbar. Neue Geräte bekommen nur `SEEDS`.
+- Einstellungen passen am Handy ohne Untermenü auf einen Bildschirm.
 - Einstellungen (`lookSheet`, ein Knopf oben rechts, kein weiterer Knopf in der Kopfzeile) enthalten Teilen & sichern, Importieren, Name, (keine Sammlungen) Modus, Farbwelt, Schrift, Ecken, Ansicht, „Fotos“ (`pref.photos` on oder off, `phOn(r)`, Klasse `nophotos` am body; Fotos bleiben gespeichert, im Rezeptformular sichtbar) und „Foto im Kochmodus“ (`pref.kmPhoto`, Standard aus). Darstellung (`applyLook`): getrennt wählbar Modus (`pref.mode`: light, dark, auto), Farbwelt (`pref.pal`, `FARBEN`), Schrift (`pref.font`, `SCHRIFTEN`: Geist, Archivo Black, Fraunces, Nunito, Space Mono, Namen = echte Schriftnamen; frühere Kennungen redaktion, zeitung, raster wandelt `FONT_ALT` um), Ecken (`pref.corner`, `ECKEN`) und Symbole (`pref.symbols`). Kein Nachtmodus. Farbwelten: zwölf Paletten passend zu den Home-Assistant-Themes des Autors (Werte hell und dunkel in `FARBEN[].ha`), dazu „Mehrfarbig“ (Kennung atelier) mit den mehrfarbigen StandBy-Rezeptfarben; Kachelpaare je Kategorie (`CUR_PAIRS`, `buntPair`). Fotokacheln wie im StandBy-Dashboard (Bild, dunkler Verlauf, weiße Schrift). Alte `pref.style` werden in `migrateLook` übernommen. Wörter in Kacheln nie trennen (Titel wird kleiner). Kochansicht übernimmt das Farbpaar der Kategorie. Kacheln: hochkant gleich breit und unterschiedlich hoch, quer gleich hoch und unterschiedlich breit (`data-sz` nach Titellänge). Keine Portionen oder Mengen auf Kacheln. „Fertig“ in Fenstern immer als Hauptknopf (`btn primary fin`). Titel mit Zeilenhöhe mindestens 1,1 (Unterlängen). Keine fast leeren letzten Zeilen: Überschriften `text-wrap:balance`, Fließtext und Kochmodus `text-wrap:pretty`, Zahl und Einheit mit geschütztem Leerzeichen (`nbq`). Knopf „Hinzufügen“ bleibt schwebend unten mittig, nicht in die Kopfzeile versetzen.
 - Unsplash: Suche für Rezeptfotos wie im StandBy-Dashboard, erreichbar im Rezeptformular (oben, auch beim Anlegen) und in der Rezeptansicht, nicht im Kochmodus (`photoDrawerHTML`, `unSearch`, `unPick`, `UN_KEY` = öffentlicher Access Key, kein Geheimnis). Die Suche beginnt immer mit dem Rezepttitel. Bilder per Hotlink, Fotograf und Unsplash nennen (`photoCredit`), Download melden. Bei Änderungen am Ablauf StandBy und Rezeptesammlung gleich halten.
 - Kein Server und kein Worker; Links (z. B. Instagram) werden nicht abgerufen, nur als Quelle gespeichert.

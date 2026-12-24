@@ -443,7 +443,7 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .wake{ display:inline-flex; align-items:center; gap:8px; font-size:14px; font-weight:600; border:0; background:none; padding:12px 0; }
 .wake .sw{ width:38px; height:22px; border:2px solid var(--ink); position:relative; }
 .wake .sw::after{ content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; background:var(--ink); transition:left .15s; }
-.wake.on .sw{ background:var(--rot); } .wake.on .sw::after{ left:18px; }
+.wake.on .sw{ background:var(--gelb); } .wake.on .sw::after{ left:18px; }
 
 /* Editor */
 .form{ padding:8px 0 140px; max-width:760px; }
@@ -586,11 +586,20 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .rtile.ph .tk,.rtile.ph .tbox,.rtile.ph .tm,.rtile.ph .fav{position:relative;z-index:3}
 .rtile.ph .fav{color:#fff;position:absolute}
 /* Darstellung kompakt */
-.looks2{display:flex;gap:8px;overflow-x:auto;padding:8px 8px 12px;margin:0 -6px;scrollbar-width:none}
+.looks2{display:flex;gap:12px;overflow-x:auto;padding:4px 16px 8px;margin:0 -16px;scrollbar-width:none}
 .look2{flex:none;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;color:var(--ink)}
-.look2 i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px;border:1px solid var(--line)}
+.look2 i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:16px;border:1px solid var(--line)}
 .look2.on i{outline:2px solid var(--ink);outline-offset:2px}
-.look2 small{font-size:11px;max-width:62px;text-align:center;line-height:1.15;white-space:normal}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px} .sheet .two .btn{padding:0 8px;font-size:16px;white-space:nowrap}
+.two .btn:not(.primary) svg{width:20px;height:20px;flex:none;color:var(--rot)}
+.sets h2,.tour h2{margin:0 0 12px} .sets .two{margin:0 0 8px} .sheet .sets .two .btn{font-size:14px} .sets .lrow{padding:3px 0;min-height:44px} .sets .lcap,.tour .lcap{min-height:0;padding:8px 0 4px;margin:0;color:var(--ink)} .lcap span+span{font-weight:400;color:var(--ink2)}
+.sets .in{width:176px;height:40px} .sets .fin{width:100%;margin-top:8px}
+.tour .tbody{min-height:296px} .tour .lcap{border-top:0} .tpv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 8px} .tpv i{display:grid;place-items:center;height:72px;border-radius:var(--rt)} .tpv svg{width:32px;height:32px}
+.tnote{display:flex;align-items:center;gap:4px;margin:8px 0 0;font-size:14px;color:var(--ink2)} .tnote svg{width:20px;height:20px;color:var(--rot)}
+.tlist{list-style:none;margin:0;padding:0} .tlist li{display:flex;align-items:center;gap:16px;min-height:64px;border-top:1px solid var(--line);font-size:16px}
+.tp{flex:none;display:grid;place-items:center;width:64px;height:48px;border-radius:var(--ri);background:var(--paper2);color:var(--rot);overflow:hidden} .tp svg{width:24px;height:24px}
+.tp.ts{background:var(--sb);color:var(--si)} .tp.ts svg{width:32px;height:32px;fill:currentColor} .tp.tc{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;place-items:stretch;background:none} .tc s{background:var(--rot)} .tc s:first-child{grid-row:1/3} .tc s+s{opacity:.6}
+.tdots{display:flex;justify-content:center;gap:8px;margin:16px 0} .tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .tdots i.on{background:var(--rot)}
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-weight:600}
 /* Fenster: gleiche Radien an allen Ecken, frei schwebend */
 .sheet{border-radius:var(--rt);margin:0 8px calc(8px + env(safe-area-inset-bottom,0px));max-width:min(560px,calc(100% - 16px))}
@@ -598,7 +607,7 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .masthead{align-items:center}
 .mbtns{display:flex;gap:8px}
 .mb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;padding:0}
-.mb svg{width:20px;height:20px;color:var(--ink)}
+.mb svg{width:20px;height:20px;color:var(--rot)}
 .sortline:has(#hits:empty){padding:4px 0 0}
 /* Kacheln als Spalten unterschiedlicher Höhe (nach Textlänge), breite Geräte mit mehr Spalten */
 /* ===== Ende BAUSTEIN ===== */
@@ -1391,6 +1400,7 @@ async function seedIfNew(){
   try{ if(recipes.length || localStorage.getItem('rkSeeded')) return; localStorage.setItem('rkSeeded','1'); }catch(e){ return; }
   const now=Date.now();
   for(const [i,s] of SEEDS.entries()){ const r={...blankRecipe(), ...s, by:'', via:'', createdAt:now-i*1000, source:{name:'Beispielrezept',author:'',page:'',url:''}}; Object.assign(r, flattenGroups({ing:r.ingGroups, steps:r.stepGroups})); await persist(r); }
+  return true;
 }
 async function initStore(){
   loadColls();
@@ -1400,11 +1410,12 @@ async function initStore(){
     // Altbestand aus localStorage übernehmen
     try{ const old=JSON.parse(localStorage.getItem(LS_KEY)||'null'); if(Array.isArray(old) && old.length){ for(const r of old){ delete r._local; if(!recipes.some(x=>x.id===r.id)){ recipes.push(r); await idbTx(s=>s.put(r)); } } localStorage.removeItem(LS_KEY); } }catch(e){}
   }catch(e){ toast('Speicher nicht verfügbar – privater Modus?'); }
-  try{ await seedIfNew(); }catch(e){}
+  let isNew=false; try{ isNew=await seedIfNew(); }catch(e){}
   loaded = true;
   try{ if(navigator.storage && navigator.storage.persist) persisted = await navigator.storage.persist(); }catch(e){}
   onDataChanged();
   setTimeout(()=>backfillThumbs().catch(()=>{}),2500);
+  if(isNew && !pref.tour) tour(0);
 }
 async function persist(r){
   r.updatedAt = Date.now(); delete r._local;
@@ -1541,8 +1552,6 @@ const mixc=(a,p,b)=>`color-mix(in srgb,${a} ${p}%,${b})`;
 const modeNow=()=> pref.mode==='dark' ? 'dark' : pref.mode==='auto' ? (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light') : 'light';
 /* Farbpaar einer Kategorie in der aktuellen Farbwelt (Kacheln und Kochansicht) */
 function buntPair(course){ if(!CUR_PAIRS) return null; const i=COURSES.findIndex(x=>x[0]===course); return CUR_PAIRS[i<0?CUR_PAIRS.length-1:i]; }
-/* Seite, Fläche und Karte sind in jeder Farbwelt neutral; die Farbwelt zeigt sich nur in Knöpfen und Kacheln */
-const NEUTRAL={l:['#F6F7F8','#E9EBED','#FFFFFF'],d:['#0F1113','#2B2F32','#1B1E21']};
 const lumOf=h=>{ const n=parseInt(h.slice(1),16), c=[n>>16,n>>8&255,n&255].map(v=>{ v/=255; return v<=.03928?v/12.92:((v+.055)/1.055)**2.4; }); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
 const crOf=(a,b)=>{ const x=lumOf(a), y=lumOf(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
 /* Fläche der Jahreszeit [Grund, Schrift]: das Paar der Farbwelt, dunkle Farbe als Grund (statt Schwarz die helle). Zu wenig Kontrast: dunkler Akzent der Farbwelt */
@@ -1558,20 +1567,20 @@ function applyLook(){
   const dark=modeNow()==='dark', h=document.documentElement;
   let v, themeBg;
   if(F.ha){
-    const [pri,onPri,lp,onLp]=F.ha[dark?'d':'l'], [bg,bg2,card]=NEUTRAL[dark?'d':'l'], I=dark?'#f4f4f6':'#141a1c', I2=dark?'#a6a6ab':'#5a5f64';
+    const [pri,onPri,lp,onLp,dp,acc,onAcc,bg,bg2,card]=F.ha[dark?'d':'l'], I=dark?'#f4f4f6':'#141a1c', I2=dark?'#a6a6ab':'#5a5f64';
     v={'--paper':bg,'--paper2':bg2,'--card':card,'--ink':I,'--ink2':I2,'--line':mixc(I,14,bg),
-     '--rot':pri,'--on-rot':onPri,'--blau':pri,'--gelb':bg2,'--on-gelb':I,'--tint':bg2,'--tint-ink':I,'--field':bg2,
-     '--g-rot':I,'--g-blau':I,'--g-gelb':I,'--g-ink':I};
+     '--rot':pri,'--on-rot':onPri,'--blau':pri,'--gelb':lp,'--on-gelb':onLp,'--tint':bg2,'--tint-ink':I,'--field':bg2,
+     '--g-rot':pri,'--g-blau':pri,'--g-gelb':pri,'--g-ink':pri};
     /* Kacheln wie in der Kartensammlung: Akzent mit Schrift darauf, umgekehrt, und die Zweitfarbe (Akzent zu 60 % mit Creme gemischt) */
     const [A,O]=F.pal, tint=mixHex(A);
     const tx=[O,A,'#000000'].reduce((m,c)=>crOf(tint,c)>crOf(tint,m)?c:m);
     const t=[[A,O],[O,A],[tint,tx]];
     CUR_PAIRS=CAT_IDX.map(k=>t[k]); themeBg=bg;
   } else {
-    const P=NEUTRAL[dark?'d':'l'][0], I=dark?'#F4F1E8':F.ink, T=dark?mixc(F.a,82,'#fff'):F.b;
+    const P=dark?F.dp:F.lp, I=dark?'#F4F1E8':F.ink, T=dark?mixc(F.a,82,'#fff'):F.b;
     v={'--paper':P,'--paper2':mixc(I,8,P),'--card':dark?mixc(I,9,P):'#FFFFFF','--ink':I,'--ink2':mixc(I,62,P),'--line':mixc(I,16,P),
      '--rot':F.a,'--on-rot':F.fg1,'--blau':T,'--gelb':mixc(F.a,dark?30:26,P),'--on-gelb':I,'--tint':mixc(I,dark?12:8,P),'--tint-ink':I,'--field':mixc(I,dark?12:7,P),
-     '--g-rot':I,'--g-blau':I,'--g-gelb':I,'--g-ink':I};
+     '--g-rot':T,'--g-blau':T,'--g-gelb':T,'--g-ink':T};
     CUR_PAIRS=F.pairs; themeBg=P;
   }
   const [sb,si]=seaPair(F);
@@ -1584,27 +1593,51 @@ function applyLook(){
   const m=document.getElementById('themeColor'); if(m) m.setAttribute('content', themeBg);
 }
 if(window.matchMedia){ try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(pref.mode==='auto'){ applyLook(); if(typeof render==='function') render(); } }); }catch(e){} }
+/* Farbwelt und Schrift: Auswahl in je einer Zeile, der Name der Wahl steht in der Überschrift */
+function lookRows(){
+  const stripe=F=>{ const c=F.sw||[F.ha.d[0],F.ha.l[0],F.ha.l[2]]; const w=100/c.length; return `linear-gradient(90deg,${c.map((x,i)=>`${x} ${i*w}% ${(i+1)*w}%`).join(',')})`; };
+  const F0=FARBEN.find(F=>F.id===pref.pal), S0=SCHRIFTEN.find(S=>S.id===pref.font);
+  return `<div class="lrow lcap"><span>Farbwelt</span><span>${F0?F0.n:''}</span></div>
+   <div class="looks2">${FARBEN.map(F=>`<button class="look2 ${F.id===pref.pal?'on':''}" data-act="setpal" data-v="${F.id}" aria-label="${F.n}"><i class="sw" style="background:${stripe(F)}"></i></button>`).join('')}</div>
+   <div class="lrow lcap"><span>Schrift</span><span>${S0?S0.n:''}</span></div>
+   <div class="looks2">${SCHRIFTEN.map(S=>`<button class="look2 ${S.id===pref.font?'on':''}" data-act="setfont" data-v="${S.id}" aria-label="${S.n}"><i style="background:var(--card);color:var(--ink);font-family:${S.d.replace(/"/g,"'")};font-weight:${S.w}">Aa</i></button>`).join('')}</div>`;
+}
+/* gewählten Eintrag in den sichtbaren Bereich der Zeile rücken */
+function showChosen(){ document.querySelectorAll('.looks2').forEach(l=>{ const o=l.querySelector('.on'); if(o) l.scrollLeft=o.offsetLeft-l.offsetLeft-(l.clientWidth-o.offsetWidth)/2; }); }
+/* Erster Start: drei Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Stil, 1 Startseite, 2 Importieren */
+let tourAt=0;
+function tour(i){
+  tourAt=i; pref.tour=1; savePref();
+  const g=c=>glyph(c), n=SEASONS.find(x=>x[1].includes(new Date().getMonth()+1))[0];
+  const line=(pic,t)=>`<li>${pic}<b>${t}</b></li>`;
+  const body=[
+   ()=>`<h2>Wähle deinen Stil</h2><div class="tpv">${COURSES.slice(1,5).map(c=>{ const p=buntPair(c[0]); return `<i style="background:${p[0]};--g-ink:${p[1]};--g-rot:${p[1]};--g-blau:${p[1]};--g-gelb:${p[1]}">${g(c[0])}</i>`; }).join('')}</div>${lookRows()}<p class="tnote">Später änderbar über ${ICON.sliders} oben rechts</p>`,
+   ()=>`<h2>Die Startseite</h2><ul class="tlist">${line(`<i class="tp">${ICON.search}</i>`,'Suche in allen Rezepten')}${line('<i class="tp tc"><s></s><s></s><s></s></i>','Sammlungen')}${line(`<i class="tp ts"><svg viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg></i>`,'Rezepte der Jahreszeit')}${line(`<i class="tp">${g('Hauptgerichte')}</i>`,'Kategorien und Favoriten')}</ul>`,
+   ()=>`<h2>Rezepte importieren</h2><ul class="tlist">${line(`<i class="tp">${ICON.plus}</i>`,'„Hinzufügen“ für Foto oder Text')}${line(`<i class="tp">${ICON.folder}</i>`,'„Importieren“ für Rezeptdateien')}${line('<i class="tp tc"><s></s><s></s><s></s></i>','Sammlungen kommen mit')}</ul>`
+  ][i]();
+  const last=i===2;
+  sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 3">${[0,1,2].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
+   <div class="two"><button class="btn" data-act="${last?'importfile':'closesheet'}">${last?'Importieren':'Überspringen'}</button><button class="btn primary" data-act="${last?'closesheet':'tournext'}">${last?'Fertig':'Weiter'}</button></div></div>`);
+  showChosen();
+}
 function lookSheet(){
   const sym = pref.symbols==='icons'?'icons':'shapes', tiles=pref.view==='tiles';
   const row=(label,opts,act,val)=>`<div class="lrow"><span>${label}</span><span class="seg small">${opts.map(([k,l])=>`<button class="${val===k?'on':''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</span></div>`;
-  const stripe=F=>{ const c=F.sw||[F.ha.d[0],F.ha.l[0],F.ha.l[2]]; const w=100/c.length; return `linear-gradient(90deg,${c.map((x,i)=>`${x} ${i*w}% ${(i+1)*w}%`).join(',')})`; };
-  sheet(`<h2>Einstellungen</h2>
-   <div class="stack addopts" style="margin-bottom:14px">
-     <button class="btn" data-act="sharelib">${ICON.share}<span><b>Teilen & sichern</b></span></button>
-     <button class="btn" data-act="importfile">${ICON.folder}<span><b>Importieren</b></span></button>
+  sheet(`<div class="sets"><h2>Einstellungen</h2>
+   <div class="two">
+     <button class="btn" data-act="sharelib">${ICON.share}Teilen & sichern</button>
+     <button class="btn" data-act="importfile">${ICON.folder}Importieren</button>
    </div>
-   <label class="fld" style="margin-bottom:10px"><span>Dein Name</span><input class="in" id="nameInL" value="${esc(myName())}" autocomplete="given-name"></label>
+   <label class="lrow"><span>Dein Name</span><input class="in" id="nameInL" value="${esc(myName())}" autocomplete="given-name"></label>
    ${row('Modus',MODI,'setmode',pref.mode||'light')}
-   <div class="lrow lcap"><span>Farbwelt</span></div>
-   <div class="looks2">${FARBEN.map(F=>`<button class="look2 ${F.id===pref.pal?'on':''}" data-act="setpal" data-v="${F.id}" aria-label="${F.n}"><i class="sw" style="background:${stripe(F)}"></i><small>${F.n}</small></button>`).join('')}</div>
-   <div class="lrow lcap"><span>Schrift</span></div>
-   <div class="looks2">${SCHRIFTEN.map(S=>`<button class="look2 ${S.id===pref.font?'on':''}" data-act="setfont" data-v="${S.id}" aria-label="${S.n}"><i style="background:var(--card);color:var(--ink);font-family:${S.d.replace(/"/g,"'")};font-weight:${S.w}">Aa</i><small>${S.n}</small></button>`).join('')}</div>
+   ${lookRows()}
    ${row('Ecken',ECKEN.map(e=>[e[0],e[1]]),'setcorner',pref.corner||'soft')}
    ${row('Ansicht',[['list','Liste'],['tiles','Kacheln']],'view',tiles?'tiles':'list')}
    ${row('Fotos',[['on','Anzeigen'],['off','Ausblenden']],'setphotos',pref.photos==='off'?'off':'on')}
    ${row('Foto im Kochmodus',[['off','Aus'],['on','An']],'setkmphoto',pref.kmPhoto?'on':'off')}
    ${row('Symbole',[['shapes','Formen'],['icons','Zeichnungen']],'setsym',sym)}
-   <div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
+   <button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
+  showChosen();
   { const ni=$('#nameInL'); if(ni) ni.addEventListener('change', async()=>{ const v=ni.value.trim(); await saveName(v); toast(v?'Name gespeichert':'Name entfernt'); onDataChanged(); }); }
 }
 /* Zeit und Sortierung: Knopf in der Filterzeile, genaue Auswahl im Fenster */
@@ -2143,7 +2176,7 @@ function renderGaenge(){
   const cell=(act,v,ic,name,n)=>`<button type="button" class="gang" data-act="${act}" data-v="${esc(v)}">${ic}<span><b>${esc(name)}</b><small>${countTxt(n)}</small></span></button>`;
   const fav=recipes.filter(r=>r.fav).length;
   el.innerHTML=`<section class="gsec"><div class="chead"><h2>Kategorien</h2><button data-act="allrec">Alle ${countTxt(recipes.length)}</button></div><div class="ggrid">${usedCourses().map(c=>cell('scope','g:'+c,edgeGlyph(c),c,recipes.filter(r=>(r.courses||[]).includes(c)).length)).join('')}
-    ${fav?cell('scope','f',`<svg viewBox="0 0 100 100" fill="currentColor" style="transform:translateX(-1.5px)" aria-hidden="true"><path d="M50 8L62 38L94 40.500L69 61L77.500 92L50 75L22.500 92L31 61L6 40.500L38 38Z"/></svg>`,'Favoriten',fav):''}</div></section>`;
+    ${fav?cell('scope','f',`<svg viewBox="0 0 100 100" fill="currentColor" style="transform:translateX(-1.5px);color:var(--g-ink)" aria-hidden="true"><path d="M50 8L62 38L94 40.500L69 61L77.500 92L50 75L22.500 92L31 61L6 40.500L38 38Z"/></svg>`,'Favoriten',fav):''}</div></section>`;
 }
 function renderHome(){ renderCollBand(); renderSeason(); renderGaenge(); }
 /* Beschriftung des Zurück-Knopfs: nennt die Seite, auf die er führt */
@@ -3736,8 +3769,9 @@ document.addEventListener('click', async e=>{
     case 'setphotos': pref.photos=v; savePref(); applyLook(); if(route.v==='list'){ renderResults(); } else render(); lookSheet(); break;
     case 'setkmphoto': pref.kmPhoto=(v==='on'); savePref(); lookSheet(); break;
     case 'look': lookSheet(); break;
-    case 'setpal': pref.pal=v; savePref(); applyLook(); lookSheet(); render(); break;
-    case 'setfont': pref.font=v; savePref(); applyLook(); lookSheet(); render(); break;
+    case 'setpal': pref.pal=v; savePref(); applyLook(); $('.tour')?tour(0):lookSheet(); render(); break;
+    case 'tournext': tour(tourAt+1); break;
+    case 'setfont': pref.font=v; savePref(); applyLook(); $('.tour')?tour(0):lookSheet(); render(); break;
     case 'setcorner': pref.corner=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setmode': pref.mode=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setsym': pref.symbols=v; savePref(); lookSheet(); render(); break;
