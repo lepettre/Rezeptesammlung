@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 5.0 (technisch `sw.js` VERSION v107). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 5.0 (technisch `sw.js` VERSION v108). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -45,7 +45,7 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v107). Anzeige in der App: `APP
 
 ## Gestaltungsregeln
 - Je Seite ein Farbpaar für alle Kacheln und Karten (`pagePair`, `CUR_PAIR`): das Paar der Farbwelt; in „Mehrfarbig“ auf der Seite einer Kategorie deren Paar.
-- Farben: Hintergründe, Akzente und Symbolfarben kommen aus der gewählten Farbwelt (`FARBEN[].ha`) und werden nie ohne Freigabe entfernt oder ersetzt. Jahreszeit im Farbpaar der gewählten Farbwelt.
+- Farben: Hintergrund immer neutral, hell oder dunkel (Weiß, Grau, Schwarz; vom Autor so entschieden). Farbe der Farbwelt nur in Kacheln, Akzenten, Symbolen, Knöpfen und Kochansicht; diese nie ohne Freigabe entfernen oder ersetzen. Jahreszeit im Farbpaar der gewählten Farbwelt.
 - Eine linke Kante für alle Inhalte der Startseite. Symbole der Kategorien sitzen mit der sichtbaren Form auf der linken Kante (`edgeGlyph`, `GX`, `GXI`).
 - Vor dem Zeigen jedes Entwurfs Raster und Abstände im Browser nachmessen.
 - In der Oberfläche immer „Kategorien“, nie „Gänge“.

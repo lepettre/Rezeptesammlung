@@ -110,3 +110,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v105 (5.0): Startseite wieder im bisherigen Aufbau, Sammlungen und Kategorien mit Zeichen statt Fotos, je Seite ein Farbpaar, schlankere Kopfzeile auf Kategorieseiten, „Rezepte“ führt zur Startseite.
 - v106 (5.0): Sammlungen wieder mit Foto-Vorschau, Kategorien wieder als kompakte Zeilen.
 - v107 (5.0): Sammlungskarten wieder wie bis v95 mit großem Foto.
+- v108 (5.0): Hintergründe neutral hell oder dunkel, Farbe nur in Kacheln, Akzenten, Knöpfen und Kochansicht.
