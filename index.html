@@ -1615,8 +1615,8 @@ function lookRows(){
 }
 /* gewählten Eintrag in den sichtbaren Bereich der Zeile rücken */
 function showChosen(){ document.querySelectorAll('.looks2').forEach(l=>{ const o=l.querySelector('.on'); if(o) l.scrollLeft=o.offsetLeft-l.offsetLeft-(l.clientWidth-o.offsetWidth)/2; }); }
-/* Erster Start: vier Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Begrüßung, 1 Farbe und Schrift, 2 Startseite, 3 Hinzufügen */
-let tourAt=0; const TOUR_V=4, INTRO_V=3;
+/* Erster Start: drei Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Begrüßung, 1 Farbe und Schrift, 2 Startseite */
+let tourAt=0; const TOUR_V=4, INTRO_V=4;
 const infoRow=(pic,t,d)=>`<li><i class="tp">${pic}</i><span><b>${t}</b><small>${d}</small></span></li>`;
 const infoList=rows=>`<ul class="tlist">${rows.map(x=>infoRow(...x)).join('')}</ul>`;
 function tour(i){
@@ -1633,13 +1633,10 @@ function tour(i){
      [ICON.folder,'Sammlungen','Sammlungen fassen Rezepte aus einem Buch oder zu einem Thema zusammen'],
      [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,'Jahreszeiten','Sobald du mindestens drei Rezepte mit dem Schlagwort der aktuellen Jahreszeit gesammelt hast, tauchen sie hier auf'],
      [ICON.star,'Favoriten','Markiere Lieblingsrezepte mit dem Stern und finde sie später leicht wieder'],
-     [ICON.copy,'Aufräumen','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`,
-   ()=>`<h2>So funktionieren Hinzufügen und Importieren</h2>${infoList([
-     [ICON.plus,'Hinzufügen','Lege unten auf der Startseite ein neues Rezept an'],
-     [ICON.folder,'Importieren','Übernimm in den Einstellungen geteilte Rezepte oder eine komplette Rezeptesammlung']])}`
+     [ICON.copy,'Aufräumen','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`
   ][i]();
-  const last=i===3;
-  sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 4">${[0,1,2,3].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
+  const last=i===2;
+  sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 3">${[0,1,2].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
    <div class="two"><button class="btn" data-act="${last?'tourback':'closesheet'}">${last?'Zurück':'Überspringen'}</button><button class="btn primary" data-act="${last?'closesheet':'tournext'}">${last?'Fertig':'Weiter'}</button></div></div>`);
   $('#scrim').classList.add('mid');
   showChosen(); tileFit($('.tour'));
@@ -1653,10 +1650,12 @@ function introOnce(key, html, btn, act){
 const addIntro=()=>introOnce('addIntro',`<h2>So funktioniert das Hinzufügen von Rezepten</h2>${infoList([
   [ICON.camera,'Foto','Füge Fotos oder Screenshots eines Rezepts hinzu, auch mehrere auf einmal'],
   [ICON.edit,'Text','Füge den Text eines Rezepts ein und bearbeite ihn'],
-  [ICON.search,'Prüfen','Die Texterkennung macht manchmal Fehler. Überprüfe deshalb vor allem die Mengen']])}`,'Fertig');
-const MARK_TXT={auto:'Die App versucht, Zutaten und Zubereitung selbst zu erkennen',ing:'Markiere jede Zutatenliste einzeln',prose:'Die App sucht in einem längeren Text selbst nach den Zutaten'};
+  [ICON.search,'Prüfen','Die Texterkennung macht manchmal Fehler. Überprüfe deshalb vor allem die Mengen'],
+  [ICON.plus,'Ergänzen','Trage die fehlende Zubereitungsdauer, Mengenangaben oder weitere Schritte nach'],
+  [ICON.sliders,'Schritte','Lasse zwischen zwei Schritten immer eine Leerzeile, damit sie richtig erkannt werden']])}`,'Fertig');
+const MARK_TXT={auto:'Die App versucht, Zutaten und Zubereitungsschritte selbst zu erkennen',title:'So heißt dein Rezept',ing:'Markiere jede Zutatenliste einzeln',step:'Alle Schritte des Rezepts in der richtigen Reihenfolge',note:'Zusätzlicher Text, der nicht zum eigentlichen Rezept gehört, aber dennoch wichtig ist',prose:'Die App sucht in einem längeren Text selbst nach den Zutaten'};
 const frameIntro=()=>new Promise(done=>{
-  if(!introOnce('frameIntro',`<h2>So funktioniert das Markieren von Rezepten</h2><p>Markiere das eigentliche Rezept, damit es leichter erkannt wird. Ohne Markierung liest die App das ganze Bild</p>
+  if(!introOnce('frameIntro',`<h2>So funktioniert das Auswählen von Text</h2><p>Markiere alle wichtigen Teile, damit das Rezept leichter erkannt wird. Ohne Markierung liest die App das ganze Bild</p>
    <ul class="tlist">${Object.entries(RT).map(([k,v])=>`<li><i class="tp fr" style="background:${v[1]}"></i><span><b>${v[0]}</b>${MARK_TXT[k]?`<small>${MARK_TXT[k]}</small>`:''}</span></li>`).join('')}</ul>`,'Weiter')) return done();
   $('#scrim').onclosed=done; });
 const fileIntro=()=>introOnce('fileIntro',`<h2>So funktioniert das Importieren von Dateien</h2>${infoList([
@@ -1857,10 +1856,10 @@ function renderHelp(){
     ${S('Mehrere Rezepte', L([
       'In einer Liste ein Rezept gedrückt halten, dann weitere antippen. Unten stehen „Zu Sammlung“ und das Löschen. Am Computer genügt ein Rechtsklick.']))}
     ${S('Hinzufügen', L([
-      '„Hinzufügen“ öffnet ein neues Rezept. Oben Foto, Screenshot oder Datei antippen oder hineinziehen, oder Text einfügen und „Übernehmen“ tippen.',
+      '„Hinzufügen“ öffnet ein neues Rezept. Oben Foto, Screenshot oder Datei antippen oder hineinziehen, oder Text einfügen und „Übernehmen und bearbeiten“ tippen.',
       'Fotos werden auf dem Gerät gelesen. Beim ersten Mal werden etwa 45 MB geladen. Kopierter Text ist genauer als ein Foto.',
       'Ohne Import die Felder einfach selbst ausfüllen.']))}
-    ${S('Rezept auf dem Foto markieren', L([
+    ${S('Text auf dem Foto auswählen', L([
       'Ohne Markierung wird das ganze Bild gelesen.',
       'Erst die Art antippen, dann den Text farbig umranden. Falsche Markierungen unter dem Bild mit ✕ entfernen.',
       ...Object.keys(MARK_TXT).map(k=>`${RT[k][0]}: ${MARK_TXT[k]}`),
@@ -2388,7 +2387,7 @@ function renderDetail(keep){
   const stepHTML = G.steps.map(g=>gh(G.steps,g)+'<ol class="steps">'+displaySteps(g.text).map(s=>{ if(s.h) return `<li class="grp">${esc(s.h)}</li>`; if(s.n!=null) return `<li class="step hint"><p>${nbq(factor!==1?scaleStepText(s.n,factor):esc(s.n))}</p></li>`; si++; return `<li class="step ${ds.done.has(si)?'done':''}" data-act="stepdone" data-i="${si}"><p>${nbq(factor!==1?scaleStepText(s.t,factor):esc(s.t))}</p></li>`; }).join('')+'</ol>').join('');
   const partHTML = `<div class="cols${multiIng?' multi':''}">
       <section class="ingbox"><h2 class="sechead">Zutaten</h2>${ingIdx>=0?ingHTML:'<p class="muted">Keine Zutaten</p>'}</section>
-      <section><h2 class="sechead">Zubereitung</h2>${si>=0?stepHTML:'<p class="muted">Keine Schritte</p>'}</section></div>`;
+      <section><h2 class="sechead">Zubereitungsschritte</h2>${si>=0?stepHTML:'<p class="muted">Keine Schritte</p>'}</section></div>`;
   const src = r.source||{};
   const srcLine = [src.name, src.author, src.page].filter(Boolean).map(esc).join(', ');
   app.innerHTML = `
@@ -2493,7 +2492,7 @@ function renderEditor(keep){
   draft.source = draft.source||{};
   if(!draft.ingGroups || !draft.stepGroups){ const G=getGroups(draft); draft.ingGroups=G.ing.map(x=>({...x})); draft.stepGroups=G.steps.map(x=>({...x})); }
   const durVal = m => m==null ? '' : (m%60===0 && m>=60 ? (m/60)+' h' : (m>60 ? Math.floor(m/60)+':'+String(m%60).padStart(2,'0') : String(m)));
-  const phBlock = `<div class="phtop"><div class="cov" id="photoPrev">${cover(draft,false,true)}</div><div class="phcol"><b>Foto</b><div class="phbtns"><button class="btn" data-act="photoedit">${ICON.camera} ${draft.photo?'Ändern':'Hinzufügen'}</button>${draft.photo?'<button class="btn ghost" data-act="nophoto">Entfernen</button>':''}</div>${draft.photo&&draft.photoCredit?`<small class="dcred">Foto ${esc(draft.photoCredit.name)} · Unsplash</small>`:''}</div></div>`;
+  const phBlock = `<div class="phtop"><div class="cov" id="photoPrev">${cover(draft,false,true)}</div><div class="phcol"><b>Coverfoto</b><div class="phbtns"><button class="btn" data-act="photoedit">${ICON.camera} ${draft.photo?'Ändern':'Hinzufügen'}</button>${draft.photo?'<button class="btn ghost" data-act="nophoto">Entfernen</button>':''}</div>${draft.photo&&draft.photoCredit?`<small class="dcred">Foto ${esc(draft.photoCredit.name)} · Unsplash</small>`:''}</div></div>`;
   app.innerHTML = `
   <div class="bar"><div class="wrap">
     <button class="iconbtn backbtn" data-act="cancel">Abbrechen</button><span class="grow"></span>
@@ -2506,7 +2505,7 @@ function renderEditor(keep){
       <div id="ocrState" class="hidden"><div id="ocrMsg" style="font-size:14px;font-weight:600"></div><div class="ocrbar"><i id="ocrBar"></i></div></div>
       <textarea class="ta" id="pasteText" placeholder="Oder Text einfügen" rows="4" style="margin-top:10px;min-height:110px"></textarea>
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
-        <button class="btn primary" data-act="parse">Übernehmen</button>
+        <button class="btn primary" data-act="parse">Übernehmen und bearbeiten</button>
       </div>
       <div id="parseMsg" style="margin-top:8px;font-size:14px;font-weight:600"></div><ul id="parseHints" class="phints"></ul>
     </div>${phBlock}`:''}
@@ -2536,7 +2535,7 @@ function renderEditor(keep){
       <div id="igBox">${draft.ingGroups.map((g,i)=>groupEditHTML('ig',g,i,draft.ingGroups.length)).join('')}</div>
       <button type="button" class="btn" data-act="addgroup" data-v="ig">${ICON.plus} Weitere Zutatenliste</button>
     </div>
-    <div class="fset"><h2>Zubereitung</h2>
+    <div class="fset"><h2>Zubereitungsschritte</h2>
       <div id="sgBox">${draft.stepGroups.map((g,i)=>groupEditHTML('sg',g,i,draft.stepGroups.length)).join('')}</div>
       <button type="button" class="btn" data-act="addgroup" data-v="sg">${ICON.plus} Weitere Schrittfolge</button>
     </div>
@@ -2646,7 +2645,7 @@ function fillFromParse(p){
   const paste=$('#pasteText').value;
   renderEditor(true); $('#pasteText').value=paste;
   const n = d.ingGroups.reduce((s,x)=>s+parseIngredientsText(x.text).filter(y=>!y.h).length,0), s = d.stepGroups.reduce((s2,x)=>s2+parseStepsText(x.text).filter(y=>!y.h).length,0);
-  $('#parseMsg').textContent = `${n} ${n===1?'Zutat':'Zutaten'}, ${s} ${s===1?'Schritt':'Schritte'} erkannt, bitte prüfen`;
+  $('#parseMsg').textContent = `${n} ${n===1?'Zutat':'Zutaten'}, ${s} ${s===1?'Zubereitungsschritt':'Zubereitungsschritte'} erkannt, bitte prüfen`;
   /* Unsichere Stellen benennen, statt still zu raten */
   const h=[];
   if(p.onlyLink && !n && !s) $('#parseMsg').textContent='Kein Rezepttext gefunden';
@@ -2718,7 +2717,7 @@ function unPick(i){const p=UNRES[i];if(!p||!phTarget)return;
  fetch(p.links.download_location+(p.links.download_location.includes('?')?'&':'?')+'client_id='+encodeURIComponent(UN_KEY)).catch(()=>{});
  setRecipePhoto(phTarget,p.urls.regular,{name:p.user.name,link:p.user.links.html+'?utm_source=rezeptesammlung&utm_medium=referral'}).then(()=>toast('Foto übernommen'))}
 async function photoFromBlob(b){ const u=URL.createObjectURL(b); try{ const d=await shrinkDataURL(u,1100); await setRecipePhoto(phTarget,d,null); toast('Foto übernommen'); } finally{ URL.revokeObjectURL(u); } }
-function photoSheet(id){ sheet(`<h2>Foto</h2><div class="ph-dr">${photoDrawerHTML(id)}</div><div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`); unSearch((id==='draft'?draft.title:getR(id).title)||''); }
+function photoSheet(id){ sheet(`<h2>Coverfoto</h2><div class="ph-dr">${photoDrawerHTML(id)}</div><div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`); unSearch((id==='draft'?draft.title:getR(id).title)||''); }
 document.addEventListener('submit',e=>{ const f=e.target.closest('form[data-form="un"]'); if(!f) return; e.preventDefault(); const q=(f.q.value||'').trim(); if(q) unSearch(q); });
 document.addEventListener('change',e=>{ if(e.target.id==='phFile'){ const f=e.target.files[0]; e.target.value=''; if(f) photoFromBlob(f).catch(()=>toast('Bild nicht lesbar')); } });
 async function onPhotoPicked(file){
@@ -2809,7 +2808,7 @@ ${facts.length?`<dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`
 ${r.intro?`<p class="intro">${esc(r.intro)}</p>`:''}
 ${(()=>{ const G=getGroups(r), mi=G.ing.length>1||G.ing.some(g=>g.t), ms=G.steps.length>1||G.steps.some(g=>g.t);
   return `<div class="cols"><section><h2>Zutaten</h2>${G.ing.map(g=>`${mi?`<h3>${esc(g.t||'')}</h3>`:''}<ul class="ing">${plainIngLines(g.text).map(x=>x.h?`<li class="h">${esc(x.h)}</li>`:`<li><b>${esc(x.a)}</b><span>${esc(x.n)}</span></li>`).join('')}</ul>`).join('')}</section>
-<section><h2>Zubereitung</h2>${G.steps.map(g=>`${ms?`<h3>${esc(g.t||'')}</h3>`:''}<ol>${parseStepsText(g.text).map(s=>s.h?`<li class="h">${esc(s.h)}</li>`:`<li><span>${esc(s.t)}</span></li>`).join('')}</ol>`).join('')}</section></div>`; })()}
+<section><h2>Zubereitungsschritte</h2>${G.steps.map(g=>`${ms?`<h3>${esc(g.t||'')}</h3>`:''}<ol>${parseStepsText(g.text).map(s=>s.h?`<li class="h">${esc(s.h)}</li>`:`<li><span>${esc(s.t)}</span></li>`).join('')}</ol>`).join('')}</section></div>`; })()}
 ${r.notes?`<div class="notes">${esc(r.notes)}</div>`:''}
 ${(sl||src.url)?`<p class="src">Quelle: ${sl}${src.url?`<br><a href="${esc(src.url)}">${esc(src.url)}</a>`:''}</p>`:''}`;
 }
@@ -2914,10 +2913,10 @@ function layoutPortrait(r, p){
   const hs=stepHeights(p, W, sc), S=hs.reduce((a,b)=>a+b,0), hn=p.notes?measureMM(p.notes,W,sc):0, hin=p.intro?measureMM(p.intro,W,sc):0;
   const avail=H-hh-hi-14;
   const wrap=b=>`<div class="pp p" style="font-size:${10*sc}pt">${b}</div>`;
-  if(S+hn<=avail) return wrap(p.head+(S+hn+hin<=avail?p.intro:'')+ingBlock+'<h3>Zubereitung</h3>'+stepsHTML(p.steps)+p.notes);
+  if(S+hn<=avail) return wrap(p.head+(S+hn+hin<=avail?p.intro:'')+ingBlock+'<h3>Zubereitungsschritte</h3>'+stepsHTML(p.steps)+p.notes);
   const {k, used}=splitAt(hs, avail);
-  if(used>=S/3 || S+hn>H-10) return wrap(p.head+ingBlock+'<h3>Zubereitung</h3>'+stepsHTML(p.steps.slice(0,k))+'<div class="brk"></div>'+stepsHTML(p.steps.slice(k))+p.notes);
-  return wrap(p.head+ingBlock+'<div class="brk"></div><h3>Zubereitung</h3>'+stepsHTML(p.steps)+p.notes);
+  if(used>=S/3 || S+hn>H-10) return wrap(p.head+ingBlock+'<h3>Zubereitungsschritte</h3>'+stepsHTML(p.steps.slice(0,k))+'<div class="brk"></div>'+stepsHTML(p.steps.slice(k))+p.notes);
+  return wrap(p.head+ingBlock+'<div class="brk"></div><h3>Zubereitungsschritte</h3>'+stepsHTML(p.steps)+p.notes);
 }
 function layoutLandscape(r, p){
   const W=267, H=168, IW=80, SW=W-IW-8; const hh=measureMM(p.head, W);
@@ -2927,20 +2926,20 @@ function layoutLandscape(r, p){
   if(hh+hi1<=H){
     const avail=H-hh-4;
     const hs=stepHeights(p, SW, 1), S=hs.reduce((a,b)=>a+b,0);
-    const side=(st, cols)=>`<div class="side" style="grid-template-columns:${IW}mm 1fr"><div><h3>Zutaten</h3>${p.ing}</div><div><h3>Zubereitung</h3><div class="scols" style="columns:${cols}">${st}</div></div></div>`;
+    const side=(st, cols)=>`<div class="side" style="grid-template-columns:${IW}mm 1fr"><div><h3>Zutaten</h3>${p.ing}</div><div><h3>Zubereitungsschritte</h3><div class="scols" style="columns:${cols}">${st}</div></div></div>`;
     if(S+hn<=avail) return wrap(p.head+side(stepsHTML(p.steps)+p.notes,1));
-    const two=measureMM(`<h3>Zubereitung</h3><div class="scols" style="columns:2">${stepsHTML(p.steps)}${p.notes}</div>`, SW);
+    const two=measureMM(`<h3>Zubereitungsschritte</h3><div class="scols" style="columns:2">${stepsHTML(p.steps)}${p.notes}</div>`, SW);
     if(two<=avail) return wrap(p.head+side(stepsHTML(p.steps)+p.notes,2));
     const {k, used}=splitAt(hs, avail-8);
     const fullTwo=measureMM(`<div class="scols" style="columns:2">${stepsHTML(p.steps)}${p.notes}</div>`, W);
     if(used>=S/3 || fullTwo>H-10) return wrap(p.head+side(stepsHTML(p.steps.slice(0,k)),1)+'<div class="brk"></div><div class="scols" style="columns:2">'+stepsHTML(p.steps.slice(k))+p.notes+'</div>');
-    return wrap(p.head+`<h3>Zutaten</h3><div class="icols" style="columns:3">${p.ing}</div><div class="brk"></div><h3>Zubereitung</h3><div class="scols" style="columns:2">${stepsHTML(p.steps)}${p.notes}</div>`);
+    return wrap(p.head+`<h3>Zutaten</h3><div class="icols" style="columns:3">${p.ing}</div><div class="brk"></div><h3>Zubereitungsschritte</h3><div class="scols" style="columns:2">${stepsHTML(p.steps)}${p.notes}</div>`);
   }
   // sehr viele Zutaten: volle Breite, drei Spalten
   const hiF=measureMM(`<h3>Zutaten</h3><div class="icols" style="columns:3">${p.ing}</div>`, W);
   const rest=H-hh-hiF-8, st2=measureMM(`<div class="scols" style="columns:2">${stepsHTML(p.steps)}${p.notes}</div>`, W);
   const ingF=`<h3>Zutaten</h3><div class="icols" style="columns:3">${p.ing}</div><div class="gap"></div>`;
-  const stF=`<h3>Zubereitung</h3><div class="scols" style="columns:2">${stepsHTML(p.steps)}${p.notes}</div>`;
+  const stF=`<h3>Zubereitungsschritte</h3><div class="scols" style="columns:2">${stepsHTML(p.steps)}${p.notes}</div>`;
   if(st2<=rest || rest>=st2/3/2) return wrap(p.head+ingF+stF);
   return wrap(p.head+ingF+'<div class="brk"></div>'+stF);
 }
@@ -3484,7 +3483,7 @@ function pickRegions(file, idx, total){
     const url=URL.createObjectURL(file);
     let img; try{ img=await loadImg(url); }catch(e){ URL.revokeObjectURL(url); toast('Bild nicht lesbar'); resolve(null); return; }
     const rects=[]; let type='ing';
-    sheet(`<h2>Rezept markieren${total>1?` <span class="mono muted" style="font-size:14px">Bild ${idx+1}/${total}</span>`:''}</h2>
+    sheet(`<h2>Text auswählen${total>1?` <span class="mono muted" style="font-size:14px">Bild ${idx+1}/${total}</span>`:''}</h2>
       <p style="font-size:14px">Art wählen und den Text farbig umranden, ohne Markierung wird alles gelesen</p>
       <div class="rtgrid" id="rtSeg">${Object.entries(RT).map(([k,v])=>`<button type="button" data-rt="${k}" class="${k===type?'on':''}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('')}</div>
       <div id="cropWrap" style="position:relative;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none"><img id="cropImg" src="${url}" alt="" style="width:100%;height:100%;display:block;pointer-events:none"><canvas id="cropCv" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas><div id="cropHit" style="position:absolute;inset:-16px -12px;touch-action:none;z-index:2"></div></div>
@@ -3726,7 +3725,7 @@ function buildPDF(r, doc0){
   let fit=0; { let acc2=8; for(const s of steps){ acc2+=sH(s); if(acc2>avail) break; fit=acc2; } }
   if(S>avail && fit<S/3 && S<=PH-2*M){ doc.addPage(); y=M; }
   const need=h=>{ if(y+h>PH-M){ doc.addPage(); y=M; } };
-  need(10); set(12,'bold'); doc.text('Zubereitung',M,y+4); y+=8;
+  need(10); set(12,'bold'); doc.text('Zubereitungsschritte',M,y+4); y+=8;
   for(const s of steps){ const h=sH(s); need(h);
     if(s.h){ set(11,'bold'); doc.text(s.h,M,y+4); y+=h; continue; }
     set(10,'bold'); doc.text(String(s.n),M,y+3.5); const tl=wrap(s.t,10,'normal',CW-8); set(10,'normal'); doc.text(tl,M+8,y+3.5); y+=h; }
