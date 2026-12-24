@@ -122,3 +122,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v117 (5.0): „Silber · Schwarz“ und „Schwarz · Weiß“ zu einer ruhigen Farbwelt in Grautönen vereint, Vorschau und Hinweis in der Begrüßung, Texte angepasst.
 - v118 (5.0): Umschalter für Kacheln und Liste direkt über den Rezepten, gleich platziert wie in den Sammlungen, nicht mehr in den Einstellungen.
 - v119 (5.0): Karten auch in den Rezeptlisten, Liste auch quer und am Computer als Zeilen, Kategorie in der Sammlungsliste nur noch einmal.
+- v120 (5.0): Kacheln quer mit versetzten Fugen, Importieren nur noch einmal in den Einstellungen, die dabei offen bleiben, Hinweis zu Links in der Erklärung zum Importieren.

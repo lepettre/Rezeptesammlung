@@ -574,6 +574,15 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
  .results.tiles .rtile{grid-row:span 18}
  .results.tiles .rtile[data-sz="l"]{grid-column:span 2}
 }
+/* quer: doppelt so feines Raster, Breiten je Reihe aus tileRows, damit keine Fuge unter einer anderen liegt */
+@media (orientation:landscape) and (min-width:700px){
+ .results.tiles{grid-template-columns:repeat(8,minmax(0,1fr))}
+ .results.tiles .rtile,.results.tiles .rtile[data-sz="l"]{grid-column:span var(--w8,2)}
+}
+@media (orientation:landscape) and (min-width:1100px){
+ .results.tiles{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .results.tiles .rtile,.results.tiles .rtile[data-sz="l"]{grid-column:span var(--w12,2)}
+}
 .rtile .tbox{flex:1;min-height:0;display:flex;align-items:flex-end;overflow:hidden}
 .rtile .tt{margin:0;min-width:0;max-width:100%}
 .rtile.ph{background:#000;color:#fff}
@@ -1668,6 +1677,7 @@ const frameIntro=()=>new Promise(done=>{
 const fileIntro=()=>introOnce('fileIntro',`<h2>So funktioniert das Importieren von Dateien</h2>${infoList([
   [ICON.folder,'Passende Dateien','Importiere deine komplette Rezeptesammlung oder Rezepte, die andere mit dir geteilt haben'],
   [ICON.copy,'Vorhandene Rezepte','Sie werden nicht doppelt importiert. Neuere Fassungen lassen sich übernehmen'],
+  [ICON.edit,'Links','Über einen Link lassen sich keine Rezepte importieren. Füge stattdessen den Text ein oder einen Screenshot hinzu'],
   [ICON.camera,'PDF und Word','Diese Dateien lassen sich nicht importieren. Füge stattdessen einen Screenshot als Foto hinzu']])}`,'Datei wählen','importgo');
 /* Erklärungen in der Hilfe erneut öffnen; „Datei wählen“ gehört nur zum Importieren selbst, hier steht „Fertig“ */
 const HELP_INTRO=[['tour','Begrüßung'],['app','App auf dem Gerät'],['addIntro','Rezepte hinzufügen'],['frameIntro','Text auswählen'],['fileIntro','Dateien importieren'],['coll','Sammlungen']];
@@ -1702,6 +1712,8 @@ function lookSheet(){
   showChosen(); $('.sheet').scrollTop=y;
   { const ni=$('#nameInL'); if(ni) ni.addEventListener('change', async()=>{ const v=ni.value.trim(); await saveName(v); toast(v?'Name gespeichert':'Name entfernt'); onDataChanged(); }); }
 }
+/* Importieren aus den Einstellungen: schließt sich das Fenster darüber, stehen die Einstellungen wieder da */
+function backToSets(){ const at=route; $('#scrim').onclosed=()=>setTimeout(()=>{ if(route===at && !$('#scrim')) lookSheet(); }); }
 /* Zeit und Sortierung: Knopf in der Filterzeile, genaue Auswahl im Fenster */
 const SORTS=[['new','Hinzugefügt am'],['az','Alphabetisch'],['fast','Zubereitungsdauer']];
 function timeSheet(){
@@ -2319,7 +2331,7 @@ function renderResults(){
   if(pref.view==='tiles'){
     ul.classList.toggle('tiles', !grp);
     ul.innerHTML = grp ? groups.map(g=>`<li class="grp"><ul class="results tiles">${g.a.map(tileHTML).join('')}</ul></li>`).join('') : list.map(tileHTML).join('');
-    requestAnimationFrame(()=>tileFit(ul)); applySel(); selTip(); return; }
+    tileRows(ul); requestAnimationFrame(()=>tileFit(ul)); applySel(); selTip(); return; }
   ul.classList.remove('tiles'); selTip();
   if(pref.view==='cards'){
     ul.innerHTML = (grp?groups.map(g=>g.a):[list]).map(a=>`<li class="mg d2 klist${grp?' grp':''}">${collItems('raster',a.map(r=>({r})),0,true)}</li>`).join('');
@@ -2347,6 +2359,34 @@ function tileHTML(r){ const c=(r.courses||[])[0]||'', [bg,fg]=pagePair(r);
  const inner=`${c?`<span class="tk">${esc(c)}</span>`:''}<div class="tbox"><h3 class="tt">${esc(r.title||'Ohne Titel')}</h3></div>${time?`<span class="tm"><span>${time}</span></span>`:''}`;
  /* mit Foto wie im StandBy-Dashboard: Bild füllt die Kachel, dunkler Verlauf von unten, weiße Schrift */
  return phOn(r)?`<li class="rtile ph" data-sz="${sz}" data-act="open" data-id="${r.id}"><img src="${thumbOf(r)}" alt="" loading="lazy" decoding="async"><span class="shade"></span>${r.fav?'<span class="fav">★</span>':''}${inner}</li>`:`<li class="rtile" data-sz="${sz}" data-act="open" data-id="${r.id}" style="--tbg:${bg};--tfg:${fg}">${r.fav?'<span class="fav">★</span>':''}${inner}</li>`}
+/* Kacheln quer: teilt die Rezepte in ihrer Reihenfolge auf Reihen auf. Jede Kachel ist 2, 3 oder 4 Spalten breit,
+   lange Titel möglichst breit, keine Fuge liegt unter einer Fuge der Reihe darüber, und die vorletzte Aufteilung wiederholt sich möglichst nicht. */
+const ROWS={};
+function rowsFor(cols){
+  if(ROWS[cols]) return ROWS[cols];
+  const all=[], add=(w,sum)=>{ if(w.length) all.push({w, full:sum===cols, cuts:w.map((x,i)=>w.slice(0,i+1).reduce((a,b)=>a+b)).filter(c=>c<cols)}); [2,3,4].forEach(x=>{ if(sum+x<=cols) add([...w,x],sum+x); }); };
+  add([],0);
+  all.forEach(a=>{ a.hit=all.map(b=>a.cuts.filter(c=>b.cuts.includes(c)).length); });
+  return ROWS[cols]=all;
+}
+function tileWidths(sizes, cols){
+  const R=rowsFor(cols), n=sizes.length, COST={s:{2:0,3:.5,4:2}, m:{2:.5,3:0,4:1.5}, l:{2:3,3:1,4:0}};
+  /* best[i][k]: günstigste Aufteilung der ersten i Rezepte, deren letzte Reihe die Form k hat */
+  const best=Array.from({length:n+1},()=>[]);
+  for(let i=1;i<=n;i++) R.forEach((a,k)=>{
+    const from=i-a.w.length; if(from<0 || (!a.full && i<n)) return;
+    let c=a.w.reduce((sum,w,j)=>sum+COST[sizes[from+j]][w],0) + (a.full?0:20) + (a.w.every(w=>w===2)?8:0), prev=-1;
+    if(from){ let m=Infinity; best[from].forEach((b,j)=>{ const t=b.c+a.hit[j]*100+(b.prev===k?4:0); if(t<m){ m=t; prev=j; } }); if(prev<0) return; c+=m; }
+    best[i][k]={c,prev};
+  });
+  const out=[]; let i=n, k=-1; best[n].forEach((b,j)=>{ if(k<0 || b.c<best[n][k].c) k=j; });
+  while(i>0){ const w=R[k].w, p=best[i][k].prev; out.unshift(...w); i-=w.length; k=p; }
+  return out;
+}
+function tileRows(ul){
+  (ul.classList.contains('tiles')?[ul]:ul.querySelectorAll('.tiles')).forEach(g=>{ const t=[...g.children], sizes=t.map(e=>e.dataset.sz);
+    [8,12].forEach(cols=>tileWidths(sizes,cols).forEach((w,i)=>t[i].style.setProperty('--w'+cols,w))); });
+}
 addEventListener('resize',()=>{if(pref.view==='tiles')tileFit()});
 
 /* ===================== Detail ===================== */
@@ -3090,19 +3130,12 @@ function libSheet(){
   const nf = filtered().length, n = recipes.length;
   const photoBytes = recipes.reduce((s,r)=>s+(r.photo||'').length,0);
   const textBytes = 140000 + recipes.reduce((s,r)=>s+JSON.stringify({...r,photo:'',thumb:'',scans:[]}).length*2,0);
-  const imp=`<button class="btn" data-act="importfile">${ICON.folder}<span><b>Importieren</b></span></button>`;
-  if(!recipes.length){
-    sheet(`<h2>Importieren</h2>
-     <div class="stack addopts">${imp}<button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
-    return;
-  }
   sheet(`<h2>Alles exportieren</h2>
    <div class="stack">
      <button class="btn primary" data-act="libshare" data-v="all">${n===1?'Das eine Rezept exportieren':`Alle ${n} Rezepte exportieren`}</button>
      ${nf!==n?`<button class="btn" data-act="libshare" data-v="filter">Nur aktuelle Auswahl teilen (${countTxt(nf)})</button>`:''}
      <label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libPhotos" checked style="width:20px;height:20px">Mit Fotos <span class="muted" style="font-weight:400">${photoBytes?`(ca. ${fmtSize(textBytes+photoBytes)}, ohne Fotos ca. ${fmtSize(textBytes)})`:''}</span></label>
      ${LAB&&colls.length?`<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libColl" checked style="width:20px;height:20px"><span>Mit Sammlungen</span></label>`:''}
-     <div class="stack addopts">${imp}</div>
      <button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
 }
 const isTouchDevice = () => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent));
@@ -3190,7 +3223,8 @@ async function importFile(file){
     if(items.length===1 && lastId) go({v:'detail', id:lastId}); else go({v:'list'});
   };
   const maybeMine = foreign && !myName();
-  if(items.length===1 && !dupes && !maybeMine){ doImport(false); return; }
+  if(items.length===1 && !dupes && !maybeMine){ closeSheet(); doImport(false); return; }
+  const set=!!$('.sets');
   sheet(`<h2>${foreign?`Rezepte von ${esc(from)}`:'Rezepte importieren'}</h2>
     <p>${countTxt(items.length)}${dupes?`, davon ${dupes} schon vorhanden`:''}${inColls.length?`<br>${inColls.length===1?'Sammlung':'Sammlungen'} ${inColls.map(c=>'„'+esc(c.title||'')+'“').join(', ')}`:''}</p>
     <div class="stack">
@@ -3198,9 +3232,11 @@ async function importFile(file){
       ${dupes?`<button class="btn" id="impUpd">Neue übernehmen, vorhandene aktualisieren</button>`:''}
       ${maybeMine?`<button class="btn" id="impMine">Als eigenes Rezept übernehmen</button>`:''}
       <button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
-  if($('#impMine')) $('#impMine').onclick=()=>{ closeSheet(); doImport(true, true); };
-  if($('#impNew')) $('#impNew').onclick=()=>{ closeSheet(); doImport(false); };
-  if($('#impUpd')) $('#impUpd').onclick=()=>{ closeSheet(); doImport(true); };
+  if(set) backToSets();
+  const run=(...a)=>{ $('#scrim').onclosed=null; closeSheet(); doImport(...a); };
+  if($('#impMine')) $('#impMine').onclick=()=>run(true, true);
+  if($('#impNew')) $('#impNew').onclick=()=>run(false);
+  if($('#impUpd')) $('#impUpd').onclick=()=>run(true);
 }
 function backup(){
   const data = JSON.stringify({format:'rezeptkasten', version:2, kind:'backup', name:myName(), exported:new Date().toISOString(), recipes:recipes.map(r=>{ const c={...r}; delete c._local; delete c.thumb; delete c.thumbKey; return c; }), ...(colls.length?{collections:colls}:{})}, null, 1);
@@ -3840,7 +3876,7 @@ document.addEventListener('click', async e=>{
     case 'falltags': filt.allTags=!filt.allTags; renderFilters(); break;
     case 'ffav': filt.fav=!filt.fav; renderFilters(); renderResults(); break;
     case 'clearfilters': { const q=filt.q; resetFilters(); filt.q=q; renderFilters(); renderResults(); break; }
-    case 'importfile': closeSheet(); if(!fileIntro()) $('#fileImport').click(); break;
+    case 'importfile': { const set=!!$('.sets'); if(!fileIntro()) $('#fileImport').click(); else if(set) backToSets(); break; }
     case 'setname': closeSheet(); askName(); break;
     case 'setphotos': pref.photos=v; savePref(); applyLook(); if(route.v==='list'){ renderResults(); } else render(); lookSheet(); break;
     case 'setkmphoto': pref.kmPhoto=(v==='on'); savePref(); lookSheet(); break;
@@ -3855,7 +3891,7 @@ document.addEventListener('click', async e=>{
     case 'setcorner': pref.corner=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setmode': pref.mode=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setsym': pref.symbols=v; savePref(); lookSheet(); render(); break;
-    case 'sharelib': closeSheet(); if(recipes.length) withName(libSheet); else libSheet(); break;
+    case 'sharelib': if(recipes.length){ closeSheet(); withName(libSheet); } else toast('Noch keine Rezepte zum Exportieren'); break;
     case 'libshare': { const ph=$('#libPhotos')?$('#libPhotos').checked:true, co=$('#libColl')?$('#libColl').checked:true; closeSheet(); shareLibrary(v, ph, co); break; }
     case 'closesheet': closeSheet(); break;
     case 'confirmyes': closeSheet(); if(confirmCb){ const cb=confirmCb; confirmCb=null; cb(); } break;
