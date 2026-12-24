@@ -348,21 +348,19 @@ body.selmode #results .rcard::after{ border-color:var(--ink2); background:var(--
 .chead button{ border:0; background:none; font:700 14px var(--f-body); color:var(--ink2); min-height:44px; padding:0; text-decoration:underline; text-underline-offset:3px; }
 .crow{ display:flex; gap:var(--gg); overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding:0 var(--m); margin:0 calc(var(--m)*-1); padding:0 var(--m) 4px; scrollbar-width:none; }
 .crow::-webkit-scrollbar{ display:none; }
-.crow .ccard{ flex:0 0 calc((100% - var(--m)*2 - var(--gg)*3)/4*3 + var(--gg)*2); scroll-snap-align:start; }
-.ccard{ display:flex; flex-direction:column; min-width:0; color:var(--ink); cursor:pointer; text-decoration:none; }
-.cpv{ display:grid; grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; gap:4px; aspect-ratio:3/2; border-radius:var(--rt); overflow:hidden; background:var(--paper2); }
-.cpv > span{ min-width:0; min-height:0; overflow:hidden; }
-.cpv > span:first-child{ grid-row:1/3; }
-.cpv.n1{ grid-template-columns:1fr; } .cpv.n2 > span{ grid-row:1/3; }
-.cpv img,.cpv .tile{ width:100%; height:100%; object-fit:cover; display:block; }
-.cpv .tile{ display:flex; border-radius:0; }
-.ccard .ct{ display:block; margin-top:12px; font:var(--disp-w) 20px/1.15 var(--f-disp); letter-spacing:var(--disp-ls); overflow-wrap:normal; hyphens:manual; -webkit-hyphens:manual; text-wrap:balance; }
-.ccard .cw{ margin-top:4px; font-size:14px; line-height:1.35; color:var(--ink2); }
-.ccard.hero .cpv{ aspect-ratio:2/1; } .ccard.hero .cpv.n4{ grid-template-columns:2fr 1fr 1fr; } .ccard.hero .cpv.n4 > span:last-child{ grid-row:1/3; grid-column:3; }
-.ccard.hero .ct{ font-size:32px; }
-@media(min-width:900px){ .crow{ margin:0; padding:0 0 4px; } .crow .ccard{ flex-basis:320px; } .ccard.hero .cpv{ aspect-ratio:3/1; } }
-@media(min-width:700px){ .crow .ccard{ flex-basis:calc((100% - var(--m)*2 - var(--gg))/2); } }
-@media(min-width:1100px){ .crow .ccard{ flex-basis:calc((100% - var(--m)*2 - var(--gg)*2)/3); } }
+.crow .ccard{ flex:0 0 min(80%,340px); scroll-snap-align:start; }
+.ccard{ position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:flex-end; min-height:min(250px,62vh); border-radius:var(--rt,22px); overflow:hidden; padding:18px; background:var(--cbg); color:var(--cfg); cursor:pointer; text-decoration:none; }
+.ccard img.bg{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
+.ccard .shade{ position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.84),rgba(0,0,0,.04) 72%); z-index:-1; }
+.ccard .ck{ margin-bottom:auto; font:700 12px var(--f-mono); letter-spacing:.12em; text-transform:uppercase; opacity:.9; }
+.ccard .ct{ display:block; overflow-wrap:normal; hyphens:manual; -webkit-hyphens:manual; font:var(--disp-w) round(clamp(26px,7vw,40px),1px)/1.05 var(--f-disp); letter-spacing:var(--disp-ls); margin-top:8px; text-wrap:balance; }
+.ccard .cw{ font-size:14px; margin-top:8px; opacity:.92; }
+.ccard .cstk{ position:absolute; top:16px; right:16px; display:flex; }
+.ccard .cstk img{ width:36px; height:36px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,.92); margin-left:-11px; }
+.ccard.hero{ min-height:min(clamp(240px,58vw,380px),70vh); padding:clamp(18px,3vw,32px); }
+.ccard.hero .ct{ font-size:round(clamp(30px,8vw,56px),1px); max-width:16ch; }
+@media(min-width:900px){ .ccard.hero{ min-height:340px; } .crow .ccard{ flex-basis:340px; } }
+@media(min-width:900px){ .crow{ margin:0; padding:0 0 4px; } }
 .cgrid{ display:grid; grid-template-columns:1fr; gap:var(--s1) var(--gg); margin:8px 0 0; }
 .cnew{ margin:28px 0 72px; }
 .empty + .cnew{ margin-top:0; }
@@ -1914,10 +1912,12 @@ const collSub = c => [(c.book&&c.book.title&&c.book.title!==c.title)?c.book.titl
 
 /* Karten für Sammlungen: Startseite, Übersicht */
 function collCardHTML(c, hero){
-  const rows=collRecipes(c.id), n=rows.length, c1=x=>(x.r.courses||[])[0]||'',
-    pv=[...rows.filter(x=>phOn(x.r)),...rows.filter((x,i)=>!phOn(x.r)&&rows.findIndex(y=>!phOn(y.r)&&c1(y)===c1(x))===i)].slice(0,hero?4:3);
+  const rows=collRecipes(c.id), n=rows.length, wp=rows.filter(x=>phOn(x.r)), ph=wp[0]&&wp[0].r.photo;
   const bk=c.book||{}, mm=c.title.match(/^(.+?)\s[–—-]\s(.+)$/), T1=mm?mm[1]:c.title;
-  return `<a class="ccard${hero?' hero':''}" data-act="opencoll" data-id="${c.id}"><span class="cpv n${pv.length}">${pv.map(x=>`<span>${cover(x.r)}</span>`).join('')}</span><span class="ct">${esc(T1)}</span><span class="cw">${[countTxt(n),esc(bk.author||c.author||'')].filter(Boolean).join(' · ')}</span></a>`;
+  const who=bk.author||c.author||'';
+  const bp=['var(--paper2)','var(--ink)']; /* ohne Foto: ruhige Fläche */
+  const stack=wp.slice(1,4).map(x=>`<img src="${thumbOf(x.r)}" alt="" loading="lazy">`).join('');
+  return `<a class="ccard${hero?' hero':''}${ph?' ph':''}" data-act="opencoll" data-id="${c.id}" style="--cbg:${bp[0]};--cfg:${ph?'#fff':bp[1]}">${ph?`<img class="bg" src="${ph}" alt="" loading="lazy"><span class="shade"></span>`:''}${stack?`<span class="cstk">${stack}</span>`:''}<span class="ck">Sammlung · ${n} ${n===1?'Rezept':'Rezepte'}</span><span class="ct">${esc(T1)}</span>${who?`<span class="cw">${esc(who)}</span>`:''}</a>`;
 }
 function renderColls(){
   app.innerHTML = `<div class="bar"><div class="wrap"><button class="iconbtn backbtn" data-act="tabrez">${ICON.back}Start</button><span class="grow"></span></div></div>
