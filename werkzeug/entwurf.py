@@ -34,8 +34,8 @@ async function kopie(){
   localStorage.setItem('rezepteKopiert','1');
 }""")
 r("    recipes = await idbAll();\n    for(const r of recipes){ if(migrateRecipe","    await kopie(); recipes = await idbAll();\n    for(const r of recipes){ if(migrateRecipe")
-r("if(isNew && !pref.tour) tour(0);","if(!pref.tour) tour(0);")
-s=re.sub(r'url\(fonts/','url(../fonts/',s); s=s.replace('href="icons/','href="../icons/')
+r("if(isNew && (pref.tour||0)<TOUR_V) tour(0);","if((pref.tour||0)<TOUR_V) tour(0);")
+s=re.sub(r'url\(fonts/','url(../fonts/',s); s=s.replace('href="icons/','href="../icons/').replace('src="icons/','src="../icons/')
 r("new URL('ocr/', location.href)","new URL('../ocr/', location.href)")
 s=re.sub(r"(['\"`])(ocr|pdf)/",r"\1../\2/",s).replace("'../../","'../")
 open(D+'index.html','w').write(s)

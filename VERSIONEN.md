@@ -111,3 +111,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v106 (5.0): Sammlungen wieder mit Foto-Vorschau, Kategorien wieder als kompakte Zeilen.
 - v107 (5.0): Sammlungskarten wieder wie bis v95 mit großem Foto.
 - v108 (5.0): Hintergründe neutral hell oder dunkel, Farbe nur in Kacheln, Akzenten, Knöpfen und Kochansicht.
+- v109 (5.0): Begrüßung mit vier Tafeln, Erklärungen beim ersten Hinzufügen, ersten Foto und ersten Dateiimport, Fenster heben sich stärker ab, Jahreszeit ohne Kasten, „Mehrfarbig“ wieder bunt, neue Farbwelt „Schwarz · Weiß“.
