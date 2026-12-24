@@ -593,7 +593,7 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .twel{display:flex;align-items:center;gap:16px;margin:0 0 16px} .twel img{flex:none;width:72px;height:72px;border-radius:16px} .sheet .twel h2{margin:0;font-size:24px;text-wrap:balance} @media(max-width:379px){ .twel img{width:56px;height:56px} .sheet .twel h2{font-size:20px} }
 .tour .lcap{border-top:0} .tpv{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;padding:0} .tpv .rtile{min-height:0;height:128px;cursor:default;border-radius:var(--rt)}
 .sheet .tnote{margin:4px 0 0;font-size:14px;line-height:20px}
-.tlist{list-style:none;margin:0;padding:0} .tlist li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)} .tlist b{display:block;font-size:16px;line-height:20px} .tlist small{display:block;margin-top:4px;font-size:14px;line-height:20px;color:var(--ink2)}
+.tlist{list-style:none;margin:0;padding:0} .tlist li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)} .tlist b{display:block;font-size:16px;line-height:20px} .tlist small{display:block;text-wrap:pretty;margin-top:4px;font-size:14px;line-height:20px;color:var(--ink2)}
 .tp{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--g-rot)} .tp svg{width:24px;height:24px} .tp .seam{width:24px;height:24px}
 .tp.fr{width:24px;height:24px;border-radius:4px;border:1px solid var(--ink2)}
 .tdots{display:flex;justify-content:center;gap:8px;margin:16px 0} .tdots i{width:8px;height:8px;border-radius:50%;background:var(--line)} .tdots i.on{background:var(--g-rot)}
@@ -1616,7 +1616,7 @@ function lookRows(){
 /* gewählten Eintrag in den sichtbaren Bereich der Zeile rücken */
 function showChosen(){ document.querySelectorAll('.looks2').forEach(l=>{ const o=l.querySelector('.on'); if(o) l.scrollLeft=o.offsetLeft-l.offsetLeft-(l.clientWidth-o.offsetWidth)/2; }); }
 /* Erster Start: vier Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Begrüßung, 1 Farbe und Schrift, 2 Startseite, 3 Hinzufügen */
-let tourAt=0; const TOUR_V=3, INTRO_V=2;
+let tourAt=0; const TOUR_V=4, INTRO_V=3;
 const infoRow=(pic,t,d)=>`<li><i class="tp">${pic}</i><span><b>${t}</b><small>${d}</small></span></li>`;
 const infoList=rows=>`<ul class="tlist">${rows.map(x=>infoRow(...x)).join('')}</ul>`;
 function tour(i){
@@ -1624,17 +1624,17 @@ function tour(i){
   const n=SEASONS.find(x=>x[1].includes(new Date().getMonth()+1))[0]; /* nur für das Zeichen, der Text gilt immer */
   const body=[
    ()=>`<div class="twel"><img src="icons/icon-192.png" alt=""><h2>Willkommen in deiner Rezeptesammlung</h2></div>${infoList([
-     [ICON.plus,'Sammeln','Füge Rezepte aus Fotos und Texten hinzu oder schreibe sie selbst'],
-     [glyph('Hauptgerichte'),'Kochen','Der Kochmodus zeigt jeden Schritt einzeln'],
-     [ICON.share,'Sichern','Alle Rezepte liegen datenschutzfreundlich nur auf diesem Gerät. Exportiere deshalb ab und zu alles. Du kannst deine Rezepte auch mit anderen teilen und tauschen']])}`,
-   ()=>`<h2>Farbe und Schrift</h2><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul>${lookRows()}<p class="tnote">Beides lässt sich später in den Einstellungen oben rechts ändern</p>`,
-   ()=>`<h2>Startseite</h2>${infoList([
-     [ICON.search,'Suche','Finde Rezepte auch über Zutaten, Schlagwörter und Personen'],
-     [ICON.folder,'Sammlungen','Fasse Rezepte aus einem Buch oder zu einem Thema zusammen'],
-     [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,'Jahreszeiten','Sobald du mindestens drei Rezepte mit dem Schlagwort der aktuellen Jahreszeit sammelst, tauchen sie hier auf'],
+     [ICON.plus,'Sammeln','Füge Rezepte aus Fotos und Texten hinzu oder schreibe sie dir selbst auf'],
+     [glyph('Hauptgerichte'),'Kochen','Der Kochmodus zeigt jeden Schritt einzeln in einer extra großen Ansicht, die sich auch beim Kochen leicht bedienen lässt'],
+     [ICON.share,'Sichern','Alle Rezepte liegen datenschutzfreundlich nur auf diesem Gerät. Exportiere deshalb ab und zu alles. Du kannst alle deine Rezepte auch mit anderen teilen und tauschen']])}`,
+   ()=>`<h2>So funktionieren Farbe und Schrift</h2><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul>${lookRows()}<p class="tnote">Beides lässt sich später in den Einstellungen oben rechts ändern</p>`,
+   ()=>`<h2>So funktioniert deine Startseite</h2>${infoList([
+     [ICON.search,'Suche','Finde Rezepte über Zutaten, Schlagwörter und Personen'],
+     [ICON.folder,'Sammlungen','Sammlungen fassen Rezepte aus einem Buch oder zu einem Thema zusammen'],
+     [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,'Jahreszeiten','Sobald du mindestens drei Rezepte mit dem Schlagwort der aktuellen Jahreszeit gesammelt hast, tauchen sie hier auf'],
      [ICON.star,'Favoriten','Markiere Lieblingsrezepte mit dem Stern und finde sie später leicht wieder'],
-     [glyph('Salate'),'Mehrere Rezepte','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`,
-   ()=>`<h2>Rezepte hinzufügen und importieren</h2>${infoList([
+     [ICON.copy,'Aufräumen','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`,
+   ()=>`<h2>So funktionieren Hinzufügen und Importieren</h2>${infoList([
      [ICON.plus,'Hinzufügen','Lege unten auf der Startseite ein neues Rezept an'],
      [ICON.folder,'Importieren','Übernimm in den Einstellungen geteilte Rezepte oder eine komplette Rezeptesammlung']])}`
   ][i]();
@@ -1650,16 +1650,16 @@ function introOnce(key, html, btn, act){
   sheet(`<div class="tour"><div class="tbody">${html}</div><div class="two" style="grid-template-columns:1fr;margin-top:16px"><button class="btn primary" data-act="${act||'closesheet'}">${btn}</button></div></div>`);
   $('#scrim').classList.add('mid'); return true;
 }
-const addIntro=()=>introOnce('addIntro',`<h2>Neues Rezept</h2>${infoList([
+const addIntro=()=>introOnce('addIntro',`<h2>So funktioniert das Hinzufügen von Rezepten</h2>${infoList([
   [ICON.camera,'Foto','Füge Fotos oder Screenshots eines Rezepts hinzu, auch mehrere auf einmal'],
   [ICON.edit,'Text','Füge den Text eines Rezepts ein und bearbeite ihn'],
   [ICON.search,'Prüfen','Die Texterkennung macht manchmal Fehler. Überprüfe deshalb vor allem die Mengen']])}`,'Fertig');
 const MARK_TXT={auto:'Die App versucht, Zutaten und Zubereitung selbst zu erkennen',ing:'Markiere jede Zutatenliste einzeln',prose:'Die App sucht in einem längeren Text selbst nach den Zutaten'};
 const frameIntro=()=>new Promise(done=>{
-  if(!introOnce('frameIntro',`<h2>Rezept markieren</h2><p>Markiere das eigentliche Rezept, damit es leichter erkannt wird. Ohne Markierung liest die App das ganze Bild</p>
+  if(!introOnce('frameIntro',`<h2>So funktioniert das Markieren von Rezepten</h2><p>Markiere das eigentliche Rezept, damit es leichter erkannt wird. Ohne Markierung liest die App das ganze Bild</p>
    <ul class="tlist">${Object.entries(RT).map(([k,v])=>`<li><i class="tp fr" style="background:${v[1]}"></i><span><b>${v[0]}</b>${MARK_TXT[k]?`<small>${MARK_TXT[k]}</small>`:''}</span></li>`).join('')}</ul>`,'Weiter')) return done();
   $('#scrim').onclosed=done; });
-const fileIntro=()=>introOnce('fileIntro',`<h2>Datei importieren</h2>${infoList([
+const fileIntro=()=>introOnce('fileIntro',`<h2>So funktioniert das Importieren von Dateien</h2>${infoList([
   [ICON.folder,'Passende Dateien','Importiere deine komplette Rezeptesammlung oder Rezepte, die andere mit dir geteilt haben'],
   [ICON.copy,'Vorhandene Rezepte','Sie werden nicht doppelt importiert. Neuere Fassungen lassen sich übernehmen'],
   [ICON.camera,'PDF und Word','Diese Dateien lassen sich nicht importieren. Füge stattdessen einen Screenshot als Foto hinzu']])}`,'Datei wählen','importgo');
