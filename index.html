@@ -594,8 +594,9 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .two .btn:not(.primary) svg{width:20px;height:20px;flex:none;color:var(--rot)}
 .sets h2,.tour h2{margin:0 0 12px} .sets .two{margin:0 0 8px} .sheet .sets .two .btn{font-size:14px} .sets .lrow{padding:3px 0;min-height:44px} .sets .lcap,.tour .lcap{min-height:0;padding:8px 0 4px;margin:0;color:var(--ink)} .lcap span+span{font-weight:400;color:var(--ink2)}
 .sets .in{width:176px;height:40px} .sets .fin{width:100%;margin-top:8px}
-.tour .tbody{min-height:296px} .tour .lcap{border-top:0} .tpv{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 8px} .tpv i{display:grid;place-items:center;height:72px;border-radius:var(--rt)} .tpv svg{width:32px;height:32px}
-.tnote{display:flex;align-items:center;gap:4px;margin:8px 0 0;font-size:14px;color:var(--ink2)} .tnote svg{width:20px;height:20px;color:var(--rot)}
+.tour .tbody{min-height:296px} .tour .lcap{border-top:0} .tpv{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;padding:0} .tpv .rtile{min-height:0;height:128px;cursor:default;border-radius:var(--rt)}
+.sheet .tnote{margin:4px 0 0;font-size:14px;line-height:20px}
+.lhome .lcap{border-top:1px solid var(--line);padding:12px 0 4px;margin:0;color:var(--ink);font-weight:700} .lhome .lrow{font-size:14px} .lhome .lrow:last-child{min-height:56px} .lhome .looks2{margin:0 calc(-1*var(--m));padding:4px var(--m) 12px}
 .tlist{list-style:none;margin:0;padding:0} .tlist li{display:flex;align-items:center;gap:16px;min-height:64px;border-top:1px solid var(--line);font-size:16px}
 .tp{flex:none;display:grid;place-items:center;width:64px;height:48px;border-radius:var(--ri);background:var(--paper2);color:var(--rot);overflow:hidden} .tp svg{width:24px;height:24px}
 .tp.ts{background:var(--sb);color:var(--si)} .tp.ts svg{width:32px;height:32px;fill:currentColor} .tp.tc{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:2px;place-items:stretch;background:none} .tc s{background:var(--rot)} .tc s:first-child{grid-row:1/3} .tc s+s{opacity:.6}
@@ -1608,20 +1609,20 @@ function showChosen(){ document.querySelectorAll('.looks2').forEach(l=>{ const o
 let tourAt=0;
 function tour(i){
   tourAt=i; pref.tour=1; savePref();
-  const g=c=>glyph(c), n=SEASONS.find(x=>x[1].includes(new Date().getMonth()+1))[0];
+  const n=SEASONS.find(x=>x[1].includes(new Date().getMonth()+1))[0];
   const line=(pic,t)=>`<li>${pic}<b>${t}</b></li>`;
   const body=[
-   ()=>`<h2>Wähle deinen Stil</h2><div class="tpv">${COURSES.slice(1,5).map(c=>{ const p=buntPair(c[0]); return `<i style="background:${p[0]};--g-ink:${p[1]};--g-rot:${p[1]};--g-blau:${p[1]};--g-gelb:${p[1]}">${g(c[0])}</i>`; }).join('')}</div>${lookRows()}<p class="tnote">Später änderbar über ${ICON.sliders} oben rechts</p>`,
-   ()=>`<h2>Die Startseite</h2><ul class="tlist">${line(`<i class="tp">${ICON.search}</i>`,'Suche in allen Rezepten')}${line('<i class="tp tc"><s></s><s></s><s></s></i>','Sammlungen')}${line(`<i class="tp ts"><svg viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg></i>`,'Rezepte der Jahreszeit')}${line(`<i class="tp">${g('Hauptgerichte')}</i>`,'Kategorien und Favoriten')}</ul>`,
-   ()=>`<h2>Rezepte importieren</h2><ul class="tlist">${line(`<i class="tp">${ICON.plus}</i>`,'„Hinzufügen“ für Foto oder Text')}${line(`<i class="tp">${ICON.folder}</i>`,'„Importieren“ für Rezeptdateien')}${line('<i class="tp tc"><s></s><s></s><s></s></i>','Sammlungen kommen mit')}</ul>`
+   ()=>`<h2>Wähle deinen Stil</h2><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul>${lookRows()}<p class="tnote">Später änderbar unten auf der Startseite</p>`,
+   ()=>`<h2>Die Startseite</h2><ul class="tlist">${line(`<i class="tp">${ICON.search}</i>`,'Suche in allen Rezepten')}${line('<i class="tp tc"><s></s><s></s><s></s></i>','Sammlungen')}${line(`<i class="tp ts"><svg viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg></i>`,'Rezepte der Jahreszeit')}${line(`<i class="tp">${glyph('Hauptgerichte')}</i>`,'Kategorien und Favoriten')}</ul>`,
+   ()=>`<h2>Rezepte importieren</h2><ul class="tlist">${line(`<i class="tp">${ICON.plus}</i>`,'„Hinzufügen“ für Foto oder Text')}${line(`<i class="tp">${ICON.folder}</i>`,'„Importieren“ für Rezeptdateien')}</ul>`
   ][i]();
   const last=i===2;
   sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 3">${[0,1,2].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
    <div class="two"><button class="btn" data-act="${last?'importfile':'closesheet'}">${last?'Importieren':'Überspringen'}</button><button class="btn primary" data-act="${last?'closesheet':'tournext'}">${last?'Fertig':'Weiter'}</button></div></div>`);
-  showChosen();
+  showChosen(); tileFit($('.tour'));
 }
 function lookSheet(){
-  const sym = pref.symbols==='icons'?'icons':'shapes', tiles=pref.view==='tiles';
+  const sym = pref.symbols==='icons'?'icons':'shapes';
   const row=(label,opts,act,val)=>`<div class="lrow"><span>${label}</span><span class="seg small">${opts.map(([k,l])=>`<button class="${val===k?'on':''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</span></div>`;
   sheet(`<div class="sets"><h2>Einstellungen</h2>
    <div class="two">
@@ -1630,9 +1631,7 @@ function lookSheet(){
    </div>
    <label class="lrow"><span>Dein Name</span><input class="in" id="nameInL" value="${esc(myName())}" autocomplete="given-name"></label>
    ${row('Modus',MODI,'setmode',pref.mode||'light')}
-   ${lookRows()}
    ${row('Ecken',ECKEN.map(e=>[e[0],e[1]]),'setcorner',pref.corner||'soft')}
-   ${row('Ansicht',[['list','Liste'],['tiles','Kacheln']],'view',tiles?'tiles':'list')}
    ${row('Fotos',[['on','Anzeigen'],['off','Ausblenden']],'setphotos',pref.photos==='off'?'off':'on')}
    ${row('Foto im Kochmodus',[['off','Aus'],['on','An']],'setkmphoto',pref.kmPhoto?'on':'off')}
    ${row('Symbole',[['shapes','Formen'],['icons','Zeichnungen']],'setsym',sym)}
@@ -2178,7 +2177,16 @@ function renderGaenge(){
   el.innerHTML=`<section class="gsec"><div class="chead"><h2>Kategorien</h2><button data-act="allrec">Alle ${countTxt(recipes.length)}</button></div><div class="ggrid">${usedCourses().map(c=>cell('scope','g:'+c,edgeGlyph(c),c,recipes.filter(r=>(r.courses||[]).includes(c)).length)).join('')}
     ${fav?cell('scope','f',`<svg viewBox="0 0 100 100" fill="currentColor" style="transform:translateX(-1.5px);color:var(--g-ink)" aria-hidden="true"><path d="M50 8L62 38L94 40.500L69 61L77.500 92L50 75L22.500 92L31 61L6 40.500L38 38Z"/></svg>`,'Favoriten',fav):''}</div></section>`;
 }
-function renderHome(){ renderCollBand(); renderSeason(); renderGaenge(); }
+/* Darstellung direkt auf der Startseite: Farbwelt, Schrift und Ansicht einzeln */
+function renderLook(){
+  const el=$('#look'); if(!el) return; if(!loaded||!recipes.length){ el.innerHTML=''; return; }
+  const v=pref.view==='tiles'?'tiles':'list';
+  el.innerHTML=`<section class="gsec lhome"><div class="chead"><h2>Darstellung</h2></div><div class="lgrid">${lookRows()}<div class="lrow"><span>Ansicht der Rezepte</span><span class="seg small">${[['list','Liste'],['tiles','Kacheln']].map(([k,l])=>`<button class="${v===k?'on':''}" data-act="view" data-v="${k}">${l}</button>`).join('')}</span></div></div></section>`;
+  showChosen();
+}
+/* nach einer Änderung neu zeichnen, ohne dass die Seite springt */
+function relook(){ applyLook(); if($('.tour')) tour(0); const y=scrollY; render(); scrollTo(0,y); }
+function renderHome(){ renderCollBand(); renderSeason(); renderGaenge(); renderLook(); }
 /* Beschriftung des Zurück-Knopfs: nennt die Seite, auf die er führt */
 function backLabel(){ const p=navIdx>0&&navRoutes[navIdx-1]; if(!p||(p.v==='list'&&!p.all)) return 'Start'; return p.v==='list'?'Rezepte':p.v==='coll'?'Sammlung':p.v==='colls'?'Sammlungen':'Zurück'; }
 function renderList(){
@@ -2189,7 +2197,7 @@ function renderList(){
     <div class="masthead${route.all?' sub':''}"><h1>${k[0]==='g'?glyph(scopeName()):''}${esc(title)}</h1><div class="mbtns">
       <button class="mb" data-act="look" aria-label="Einstellungen, Teilen und Importieren">${ICON.sliders}</button></div></div>
     <div class="search">${ICON.search}<input id="q" type="search" placeholder="${k?`In ${esc(title)} suchen`:'Suchen'}" value="${esc(filt.q)}" autocomplete="off" enterkeyhint="search"><button type="button" class="sclr" id="qx" aria-label="Suche löschen"${filt.q?'':' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-    <div id="home"><div id="collband"></div><div id="season"></div><div id="gaenge"></div></div>
+    <div id="home"><div id="collband"></div><div id="season"></div><div id="gaenge"></div><div id="look"></div></div>
     <div id="listview" hidden>
     <div class="filters" id="filters"></div>
     <div class="sortline"><span id="hits"></span><span class="count" id="count"></span></div>
@@ -3769,9 +3777,9 @@ document.addEventListener('click', async e=>{
     case 'setphotos': pref.photos=v; savePref(); applyLook(); if(route.v==='list'){ renderResults(); } else render(); lookSheet(); break;
     case 'setkmphoto': pref.kmPhoto=(v==='on'); savePref(); lookSheet(); break;
     case 'look': lookSheet(); break;
-    case 'setpal': pref.pal=v; savePref(); applyLook(); $('.tour')?tour(0):lookSheet(); render(); break;
+    case 'setpal': pref.pal=v; savePref(); relook(); break;
     case 'tournext': tour(tourAt+1); break;
-    case 'setfont': pref.font=v; savePref(); applyLook(); $('.tour')?tour(0):lookSheet(); render(); break;
+    case 'setfont': pref.font=v; savePref(); relook(); break;
     case 'setcorner': pref.corner=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setmode': pref.mode=v; savePref(); applyLook(); lookSheet(); render(); break;
     case 'setsym': pref.symbols=v; savePref(); lookSheet(); render(); break;
@@ -3790,7 +3798,7 @@ document.addEventListener('click', async e=>{
     case 'kmIng': km.ingOn=!km.ingOn; kmPaint(); break;
     case 'kmIngChk': { const li=el; li.classList.toggle('done'); km.chk=km.chk||new Set(); const k=li.dataset.i; km.chk.has(k)?km.chk.delete(k):km.chk.add(k); } break;
     case 'cook': cookStart(); break;
-    case 'view': pref.view=v; savePref(); renderResults(); lookSheet(); break;
+    case 'view': pref.view=v; savePref(); renderResults(); renderLook(); break;
     case 'setsort': filt.sort=v; pref.sort=v; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'sortgap': filt.gap=v==='1'; pref.gap=filt.gap; savePref(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'sortgang': filt.gang=v==='1'; pref.gang=filt.gang; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
