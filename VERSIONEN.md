@@ -98,3 +98,29 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v93 (4.9): Fehler behoben: Mit „Lücke zwischen Gängen“ standen die Gänge auf breiten Bildschirmen als schmale Spalten nebeneinander, mit leeren Spalten dazwischen. Jetzt stehen sie untereinander in voller Breite.
 - v94 (4.9): Startseite als Übersicht: Suche, Sammlungen, „Jetzt: Jahreszeit“ (Rezepte mit dem passenden Schlagwort Winter, Frühling, Sommer oder Herbst, täglich wechselnde Auswahl, nur ab drei Rezepten) und Gänge als Karten. Die Liste mit allen Rezepten steht hinter „Alle Rezepte“, einem Gang oder der Jahreszeit und erscheint sofort beim Suchen; „Start“ führt zurück. Die Gang-Chips in der Filterzeile entfallen, ein gewählter Gang steht dort als Chip mit ✕.
 - v95 (4.9, Entwurf): Lange Schritte (über 420 Zeichen oder mindestens 5 Sätze) werden in Rezeptansicht und Kochmodus beim Anzeigen an Satzenden in gleichmäßige Teile geteilt; reine Hinweise („Alternativ kann man …“, „Wer es schärfer mag, kann …“) erscheinen als ungezählter Hinweis zwischen den Schritten, im Kochmodus klein unter dem Schritt. Gespeicherte Texte, Druck, PDF und Export bleiben unverändert.
+- v96 (5.0): Gang, Jahreszeit und Favoriten sind eigene Seiten statt abwählbarer Filter, Titel, Anzahl und Suche passen immer zur Liste. Startseite ruhiger: Sammlungen zeigen Rezept-Vorschauen, Gänge haben Icons statt Fotos, Jahreszeit mit gezeichnetem Motiv (bis 26. Dezember Weihnachten). Suche zeigt Titeltreffer zuerst. Suche und Filter bleiben beim Zurückgehen bei ihrer Seite. Zurück-Knopf nennt das Ziel. Fehler behoben: Rezepte mit gleicher Kennung aus verschiedenen Büchern gingen beim Import verloren, leere Startseite ohne Rezepte, „geteilt“ bei eigenen Rezepten, falsche Größenangabe beim Teilen, Unterlängen im Sammlungstitel. Sammlungen nicht mehr in den Einstellungen, Erklärtexte und Beispiel-Platzhalter entfernt.
+- v97 (5.0): Jahreszeitenkarte heißt nach den vier Jahreszeiten, mit eigenen Farben und Zeichnungen. Kategorien kompakt in Zeilen. Zahlen immer mit Bezugsgröße. Ein Seitenrand, ein Spaltenabstand und acht feste Schriftgrößen statt stufenloser Werte. Kacheltitel in festen Größen.
+- v98 (5.0): Jahreszeiten-Zeichnungen aus denselben Grundformen wie die Kategorien-Symbole. Die Karte öffnet die Suche mit dem Schlagwort statt einer eigenen Seite.
+- v99 (5.0): Neutrale, kühle Flächen in allen Farbwelten statt Pastell, Akzentfarbe nur noch für Bedienbares, Symbole in Schriftfarbe. Jahreszeiten dunkel und wenig gesättigt mit feinen Linienzeichnungen.
+- v100 (5.0): Jahreszeiten mit eigenen Zeichen als volle Flächen und kräftigen Farbpaaren aus den Farbwelten, gleicher Innenabstand auf allen Seiten, aufeinander abgestimmte Radien, Symbole der Kategorien bündig an der linken Kante.
+- v101 (5.0): Jahreszeit im Farbpaar der gewählten Farbwelt, Fläche über die ganze Breite, eine gemeinsame linke Kante.
+- v102 (5.0): Hintergründe und Symbolfarben der Farbwelten wieder da, Einstellungen auf einem Bildschirm, beim ersten Start drei Tafeln (Stil, Startseite, Importieren).
+- v103 (5.0): Farbwelt, Schrift und Ansicht direkt auf der Startseite, Stil-Tafel mit echten Rezeptkacheln, zweite Version unter `entwurf/`.
+- v104 (5.0): Startseite in einem Raster, Kopf in der Farbe der Farbwelt, ruhigere Hintergründe, Rezepte der Jahreszeit als Kacheln.
+- v105 (5.0): Startseite wieder im bisherigen Aufbau, Sammlungen und Kategorien mit Zeichen statt Fotos, je Seite ein Farbpaar, schlankere Kopfzeile auf Kategorieseiten, „Rezepte“ führt zur Startseite.
+- v106 (5.0): Sammlungen wieder mit Foto-Vorschau, Kategorien wieder als kompakte Zeilen.
+- v107 (5.0): Sammlungskarten wieder wie bis v95 mit großem Foto.
+- v108 (5.0): Hintergründe neutral hell oder dunkel, Farbe nur in Kacheln, Akzenten, Knöpfen und Kochansicht.
+- v109 (5.0): Begrüßung mit vier Tafeln, Erklärungen beim ersten Hinzufügen, ersten Foto und ersten Dateiimport, Fenster heben sich stärker ab, Jahreszeit ohne Kasten, „Mehrfarbig“ wieder bunt, neue Farbwelt „Schwarz · Weiß“.
+- v110 (5.0): Farbwelt, Schrift und Ansicht wieder in den Einstellungen, ohne Untermenü.
+- v111 (5.0): Texte der Begrüßung und Erklärungen neu, einheitliche Begriffe (Teilen, Importieren, Alles exportieren, Markieren), Begrüßung in der Hilfe erneut aufrufbar.
+- v112 (5.0): Überschriften und Texte der Erklärfenster überarbeitet.
+- v113 (5.0): Erklärungen zum Auswählen von Text und zum Nachtragen ergänzt, „Zubereitungsschritte“ und „Coverfoto“ als Begriffe, Begrüßung mit drei Tafeln.
+- v114 (5.0): Begrüßung erklärt, wie die App auf dem Gerät abgelegt wird und wie Rezepte und Sammlungen von anderen importiert werden.
+- v115 (5.0): Alle Erklärungen lassen sich unter „So funktioniert die App“ erneut öffnen.
+- v116 (5.0): „App mit Erklärungen neu starten“ in den Einstellungen.
+- v117 (5.0): „Silber · Schwarz“ und „Schwarz · Weiß“ zu einer ruhigen Farbwelt in Grautönen vereint, Vorschau und Hinweis in der Begrüßung, Texte angepasst.
+- v118 (5.0): Umschalter für Kacheln und Liste direkt über den Rezepten, gleich platziert wie in den Sammlungen, nicht mehr in den Einstellungen.
+- v119 (5.0): Karten auch in den Rezeptlisten, Liste auch quer und am Computer als Zeilen, Kategorie in der Sammlungsliste nur noch einmal.
+- v120 (5.0): Kacheln quer mit versetzten Fugen, Importieren nur noch einmal in den Einstellungen, die dabei offen bleiben, Hinweis zu Links in der Erklärung zum Importieren.
+- v121 (5.0): Kacheln quer 40 px höher, Hinweis zu Links umformuliert.

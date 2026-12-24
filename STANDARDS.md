@@ -10,3 +10,4 @@ Herkunft: externe Empfehlungen (Every Layout, Utopia, Chrome for Developers, Mat
 8. Erst erkunden und planen, dann bauen; jede Prüfung belegen (Test, Screenshot), begrenzt auf die betroffenen Seiten.
 Ablauf: Schritt für Schritt, jeder Schritt mit Freigabe. Entwürfe als vollständige, gescrollte Seiten in Hoch- und Querformat und in mehreren Kombinationen aus Farbwelt, Schrift, Ecken und Ansicht, Stand von `main`, Änderungen getrennt gekennzeichnet. `main` bleibt unverändert, bis der Autor es ausdrücklich sagt.
 Allgemein: Nichts erfinden und nichts streichen; Vorhandenes nur verbessern, in enger Absprache. Sprache Deutsch, sachlich, knapp, keine Ausrufezeichen. Eine App muss ohne Fotos vollständig gut aussehen und funktionieren.
+Antworten: viel kürzer, immer und überall. Wenige Sätze, keine Tabellen und keine langen Aufzählungen, außer der Autor verlangt sie.
