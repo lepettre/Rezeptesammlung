@@ -607,8 +607,6 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .twel{display:flex;align-items:center;gap:16px;margin:0 0 16px} .twel img{flex:none;width:72px;height:72px;border-radius:16px} .sheet .twel h2{margin:0;font-size:24px;text-wrap:balance} @media(max-width:379px){ .twel img{width:56px;height:56px} .sheet .twel h2{font-size:20px} }
 .tour .lcap{border-top:0} .tpv{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px;padding:0} .tpv .rtile{min-height:0;height:128px;cursor:default;border-radius:var(--rt)}
 .sheet .tnote{margin:4px 0 0;font-size:14px;line-height:20px}
-.lhome .lcap{border-top:1px solid var(--line);padding:12px 0 4px;margin:0;color:var(--ink);font-weight:700} .lhome .lrow{font-size:14px} .lhome .lrow:last-child{min-height:56px} .lhome .looks2{margin:0 calc(-1*var(--m));padding:4px var(--m) 12px}
-@media(min-width:1100px){.lgrid,.lhome .lrow:last-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gg)} .lhome .lcap{display:block;padding:12px 0} .lhome .lcap span{display:block} .lhome .looks2{grid-column:2/-1;margin:0;padding:12px 0 12px 4px;border-top:1px solid var(--line);margin-left:calc(-1*var(--gg));padding-left:var(--gg)} .lhome .lrow:last-child{grid-column:1/-1} .lhome .seg{justify-self:start}}
 .tlist{list-style:none;margin:0;padding:0} .tlist li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--line)} .tlist b{display:block;font-size:16px;line-height:20px} .tlist small{display:block;margin-top:4px;font-size:14px;line-height:20px;color:var(--ink2)}
 .tp{flex:none;display:grid;place-items:center;width:24px;height:24px;color:var(--g-rot)} .tp svg{width:24px;height:24px} .tp .seam{width:24px;height:24px}
 .tp.fr{width:24px;height:24px;border-radius:4px;border:1px solid var(--ink2)}
@@ -1643,26 +1641,27 @@ function lookRows(){
 /* gewählten Eintrag in den sichtbaren Bereich der Zeile rücken */
 function showChosen(){ document.querySelectorAll('.looks2').forEach(l=>{ const o=l.querySelector('.on'); if(o) l.scrollLeft=o.offsetLeft-l.offsetLeft-(l.clientWidth-o.offsetWidth)/2; }); }
 /* Erster Start: vier Tafeln, einmal je Gerät, jederzeit überspringbar. 0 Begrüßung, 1 Farbe und Schrift, 2 Startseite, 3 Hinzufügen */
-let tourAt=0; const TOUR_V=2;
+let tourAt=0; const TOUR_V=3, INTRO_V=2;
 const infoRow=(pic,t,d)=>`<li><i class="tp">${pic}</i><span><b>${t}</b><small>${d}</small></span></li>`;
 const infoList=rows=>`<ul class="tlist">${rows.map(x=>infoRow(...x)).join('')}</ul>`;
 function tour(i){
   tourAt=i; pref.tour=TOUR_V; savePref();
-  const n=SEASONS.find(x=>x[1].includes(new Date().getMonth()+1))[0];
+  const n=SEASONS.find(x=>x[1].includes(new Date().getMonth()+1))[0]; /* nur für das Zeichen, der Text gilt immer */
   const body=[
    ()=>`<div class="twel"><img src="../icons/icon-192.png" alt=""><h2>Willkommen in deiner Rezeptesammlung</h2></div>${infoList([
-     [ICON.plus,'Sammeln','Rezepte abfotografieren, als Text einfügen oder selbst eintippen'],
-     [glyph('Hauptgerichte'),'Kochen','Portionen im Rezept ändern, die Mengen rechnen mit, „Kochmodus“ zeigt jeden Schritt groß und einzeln'],
-     [ICON.share,'Sichern','Die Rezepte liegen nur auf diesem Gerät, eine Sicherungsdatei gibt es über den Knopf oben rechts und „Teilen & sichern“']])}`,
-   ()=>`<h2>Farbe und Schrift wählen</h2><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul>${lookRows()}<p class="tnote">Später ändern: ganz unten auf der Startseite</p>`,
-   ()=>`<h2>Das steht auf der Startseite</h2>${infoList([
-     [ICON.search,'Suche','Findet Rezepte nach Titel, Zutat, Schlagwort oder Person, auch mit kleinen Tippfehlern'],
-     [ICON.folder,'Sammlungen','Rezepte aus einem Kochbuch oder zu einem Anlass, mit Kapiteln und eigener Reihenfolge, auch zusammen zu drucken'],
-     [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,n,`Jeden Tag andere Rezepte mit dem Schlagwort „${n}“, ab drei Rezepten`],
-     [glyph('Suppen & Eintöpfe'),'Kategorien','Zum Beispiel alle Suppen, dort weiter nach Zeit und Schlagwort filtern'],
-     [ICON.star,'Favoriten','Alle Rezepte, bei denen der Stern oben angetippt ist'],
-     [glyph('Salate'),'Mehrere Rezepte','In einer Liste ein Rezept gedrückt halten, weitere antippen, dann in eine Sammlung legen oder löschen']])}`,
-   ()=>`<h2>So kommen Rezepte hinein</h2>${infoList(ADD_ROWS())}`
+     [ICON.plus,'Sammeln','Füge Rezepte aus Fotos und Texten hinzu oder schreibe sie selbst'],
+     [glyph('Hauptgerichte'),'Kochen','Der Kochmodus zeigt jeden Schritt einzeln'],
+     [ICON.share,'Sichern','Alle Rezepte liegen datenschutzfreundlich nur auf diesem Gerät. Exportiere deshalb ab und zu alles. Du kannst deine Rezepte auch mit anderen teilen und tauschen']])}`,
+   ()=>`<h2>Farbe und Schrift</h2><ul class="tpv">${SEEDS.map(x=>tileHTML(x).replace(/ data-act="open" data-id="[^"]*"/,'')).join('')}</ul>${lookRows()}<p class="tnote">Beides lässt sich später in den Einstellungen oben rechts ändern</p>`,
+   ()=>`<h2>Startseite</h2>${infoList([
+     [ICON.search,'Suche','Finde Rezepte auch über Zutaten, Schlagwörter und Personen'],
+     [ICON.folder,'Sammlungen','Fasse Rezepte aus einem Buch oder zu einem Thema zusammen'],
+     [`<svg class="seam" viewBox="0 0 40 40" aria-hidden="true">${MOTIF[n]}</svg>`,'Jahreszeiten','Sobald du mindestens drei Rezepte mit dem Schlagwort der aktuellen Jahreszeit sammelst, tauchen sie hier auf'],
+     [ICON.star,'Favoriten','Markiere Lieblingsrezepte mit dem Stern und finde sie später leicht wieder'],
+     [glyph('Salate'),'Mehrere Rezepte','Halte ein Rezept in der Liste gedrückt und wähle weitere aus. Ordne sie einer Sammlung zu oder lösche sie']])}`,
+   ()=>`<h2>Rezepte hinzufügen und importieren</h2>${infoList([
+     [ICON.plus,'Hinzufügen','Lege unten auf der Startseite ein neues Rezept an'],
+     [ICON.folder,'Importieren','Übernimm in den Einstellungen geteilte Rezepte oder eine komplette Rezeptesammlung']])}`
   ][i]();
   const last=i===3;
   sheet(`<div class="tour"><div class="tbody">${body}</div><div class="tdots" role="img" aria-label="Tafel ${i+1} von 4">${[0,1,2,3].map(k=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>
@@ -1670,48 +1669,44 @@ function tour(i){
   $('#scrim').classList.add('mid');
   showChosen(); tileFit($('.tour'));
 }
-const ADD_ROWS=()=>[
-  [ICON.camera,'Foto oder Screenshot','„Hinzufügen“ und das Feld mit der Kamera antippen, die App liest den Text aus dem Bild und füllt das Rezept aus'],
-  [ICON.edit,'Text','Rezept auf einer Website oder in einer Nachricht kopieren, bei „Hinzufügen“ einfügen, ein Link allein reicht nicht'],
-  [ICON.folder,'Rezeptdatei','Sicherung oder Datei von Freunden, über den Knopf oben rechts und „Importieren“'],
-  [ICON.plus,'Selbst eintippen','„Hinzufügen“ und die Felder ausfüllen, nur der Titel ist nötig']];
 /* Erklärung beim ersten Mal: Fenster mit Zeilen und einem Knopf, einmal je Gerät */
 function introOnce(key, html, btn, act){
-  if(pref[key]) return false; pref[key]=1; savePref();
+  if(pref[key]===INTRO_V) return false; pref[key]=INTRO_V; savePref();
   sheet(`<div class="tour"><div class="tbody">${html}</div><div class="two" style="grid-template-columns:1fr;margin-top:16px"><button class="btn primary" data-act="${act||'closesheet'}">${btn}</button></div></div>`);
   $('#scrim').classList.add('mid'); return true;
 }
-const addIntro=()=>introOnce('addIntro',`<h2>Rezept hinzufügen</h2>${infoList([
-  [ICON.camera,'Foto oder Screenshot','Oben auf das Feld mit der Kamera tippen, bei Rezepten über zwei Seiten beide Bilder zusammen wählen'],
-  [ICON.edit,'Text','Zutaten und Zubereitung zusammen kopieren, unter dem Kamerafeld einfügen und „Übernehmen“ antippen, das ist genauer als ein Foto'],
-  [ICON.search,'Prüfen','Mengen und Schritte vor dem Speichern durchsehen, unsichere Mengen sind rot'],
-  [ICON.imp,'Erstes Foto','Einmalig werden etwa 45 MB für die Texterkennung geladen, danach geht es ohne Internet']])}`,'Fertig');
-const FRAME_TXT={auto:'Die App erkennt selbst, was Zutaten und was Zubereitung ist',title:'Der Name des Rezepts',ing:'Die Liste mit den Mengen, zwei Rahmen ergeben zwei Listen, etwa Teig und Füllung',step:'Die Kochschritte',note:'Tipps und Hinweise, sie kommen in das Feld „Notizen“',prose:'Rezepte ohne Zutatenliste, die App sucht die Zutaten aus dem Text'};
+const addIntro=()=>introOnce('addIntro',`<h2>Neues Rezept</h2>${infoList([
+  [ICON.camera,'Foto','Füge Fotos oder Screenshots eines Rezepts hinzu, auch mehrere auf einmal'],
+  [ICON.edit,'Text','Füge den Text eines Rezepts ein und bearbeite ihn'],
+  [ICON.search,'Prüfen','Die Texterkennung macht manchmal Fehler. Überprüfe deshalb vor allem die Mengen']])}`,'Fertig');
+const MARK_TXT={auto:'Die App versucht, Zutaten und Zubereitung selbst zu erkennen',ing:'Markiere jede Zutatenliste einzeln',prose:'Die App sucht in einem längeren Text selbst nach den Zutaten'};
 const frameIntro=()=>new Promise(done=>{
-  if(!introOnce('frameIntro',`<h2>Rahmen auf dem Foto</h2><p>Ohne Rahmen wird das ganze Bild gelesen. Rahmen helfen, wenn noch anderes auf der Seite steht. Erst die Art antippen, dann mit dem Finger einen Rahmen um den Text ziehen. Falsche Rahmen unter dem Bild mit ✕ entfernen, am Ende „Lesen“ antippen.</p>
-   <ul class="tlist">${Object.entries(RT).map(([k,v])=>`<li><i class="tp fr" style="background:${v[1]}"></i><span><b>${v[0]}</b><small>${FRAME_TXT[k]}</small></span></li>`).join('')}</ul>`,'Weiter')) return done();
+  if(!introOnce('frameIntro',`<h2>Rezept markieren</h2><p>Markiere das eigentliche Rezept, damit es leichter erkannt wird. Ohne Markierung liest die App das ganze Bild</p>
+   <ul class="tlist">${Object.entries(RT).map(([k,v])=>`<li><i class="tp fr" style="background:${v[1]}"></i><span><b>${v[0]}</b>${MARK_TXT[k]?`<small>${MARK_TXT[k]}</small>`:''}</span></li>`).join('')}</ul>`,'Weiter')) return done();
   $('#scrim').onclosed=done; });
-const fileIntro=()=>introOnce('fileIntro',`<h2>Rezeptdatei importieren</h2>${infoList([
-  [ICON.folder,'Welche Dateien','HTML- und JSON-Dateien, die mit „Teilen & sichern“ oder „Teilen“ in dieser App entstanden sind'],
-  [ICON.share,'Rezepte von Freunden','Die erhaltene Datei zuerst auf dem Gerät sichern, dann hier wählen'],
-  [ICON.search,'Schon vorhanden','Vor dem Übernehmen zeigt die App, wie viele Rezepte neu sind, vorhandene werden nicht doppelt angelegt'],
-  [ICON.camera,'PDF und Word','Gehen hier nicht, stattdessen einen Screenshot oder den kopierten Text bei „Hinzufügen“ nutzen']])}`,'Datei wählen','importgo');
+const fileIntro=()=>introOnce('fileIntro',`<h2>Datei importieren</h2>${infoList([
+  [ICON.folder,'Passende Dateien','Importiere deine komplette Rezeptesammlung oder Rezepte, die andere mit dir geteilt haben'],
+  [ICON.copy,'Vorhandene Rezepte','Sie werden nicht doppelt importiert. Neuere Fassungen lassen sich übernehmen'],
+  [ICON.camera,'PDF und Word','Diese Dateien lassen sich nicht importieren. Füge stattdessen einen Screenshot als Foto hinzu']])}`,'Datei wählen','importgo');
 function lookSheet(){
   const sym = pref.symbols==='icons'?'icons':'shapes';
+  const y=$('.sets')?$('.sheet').scrollTop:0; /* Scrollstand nach einer Auswahl behalten */
   const row=(label,opts,act,val)=>`<div class="lrow"><span>${label}</span><span class="seg small">${opts.map(([k,l])=>`<button class="${val===k?'on':''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</span></div>`;
   sheet(`<div class="sets"><h2>Einstellungen</h2>
    <div class="two">
-     <button class="btn" data-act="sharelib">${ICON.share}Teilen & sichern</button>
+     <button class="btn" data-act="sharelib">${ICON.share}Alles exportieren</button>
      <button class="btn" data-act="importfile">${ICON.folder}Importieren</button>
    </div>
    <label class="lrow"><span>Dein Name</span><input class="in" id="nameInL" value="${esc(myName())}" autocomplete="given-name"></label>
    ${row('Modus',MODI,'setmode',pref.mode||'light')}
+   ${lookRows()}
    ${row('Ecken',ECKEN.map(e=>[e[0],e[1]]),'setcorner',pref.corner||'soft')}
+   ${row('Ansicht',[['list','Liste'],['tiles','Kacheln']],'view',pref.view==='tiles'?'tiles':'list')}
    ${row('Fotos',[['on','Anzeigen'],['off','Ausblenden']],'setphotos',pref.photos==='off'?'off':'on')}
    ${row('Foto im Kochmodus',[['off','Aus'],['on','An']],'setkmphoto',pref.kmPhoto?'on':'off')}
    ${row('Symbole',[['shapes','Formen'],['icons','Zeichnungen']],'setsym',sym)}
    <button class="btn primary fin" data-act="closesheet">Fertig</button></div>`);
-  showChosen();
+  showChosen(); $('.sheet').scrollTop=y;
   { const ni=$('#nameInL'); if(ni) ni.addEventListener('change', async()=>{ const v=ni.value.trim(); await saveName(v); toast(v?'Name gespeichert':'Name entfernt'); onDataChanged(); }); }
 }
 /* Zeit und Sortierung: Knopf in der Filterzeile, genaue Auswahl im Fenster */
@@ -1874,10 +1869,11 @@ function renderHelp(){
     <h1 class="dtitle" style="font-size:clamp(28px,7vw,44px)">So funktioniert die App</h1>
     ${S('Grundsätzliches', L([
       'Rezepte liegen nur auf diesem Gerät. Kein Konto, keine Übertragung, offline nutzbar.',
-      'Werden App- oder Browserdaten gelöscht, sind auch die Rezepte weg. Darum regelmäßig sichern, siehe „Sichern und wiederherstellen“.']))}
+      'Werden App- oder Browserdaten gelöscht, sind auch die Rezepte weg. Darum ab und zu alles exportieren, siehe „Exportieren und importieren“.']))}
     ${S('Startseite', L([
-      'Oben die Sammlungen, darunter Rezepte der Jahreszeit, dann Kategorien, Favoriten und die Einstellungen für Farbe und Schrift.',
+      'Oben die Sammlungen, darunter Rezepte der Jahreszeit, dann Kategorien und Favoriten.',
       'Zur Jahreszeit gehören Rezepte mit dem Schlagwort Winter, Frühling, Sommer oder Herbst. Ab drei Rezepten erscheinen sie, jeden Tag andere.']))}
+    <button class="btn" data-act="touragain">Begrüßung noch einmal zeigen</button>
     ${S('Sammlungen', L([
       'Eine Sammlung fasst Rezepte zu einem Thema oder Buch zusammen, mit Vortext und Kapiteln.',
       'Rezepte kommen in der Sammlung über „Rezepte hinzufügen“ dazu, im Rezeptformular unter „Sammlungen“ oder aus einer Liste durch Gedrückthalten.',
@@ -1889,10 +1885,10 @@ function renderHelp(){
       '„Hinzufügen“ öffnet ein neues Rezept. Oben Foto, Screenshot oder Datei antippen oder hineinziehen, oder Text einfügen und „Übernehmen“ tippen.',
       'Fotos werden auf dem Gerät gelesen. Beim ersten Mal werden etwa 45 MB geladen. Kopierter Text ist genauer als ein Foto.',
       'Ohne Import die Felder einfach selbst ausfüllen.']))}
-    ${S('Rahmen beim Fotoimport', L([
-      'Optional. Ohne Rahmen wird das ganze Bild gelesen.',
-      'Erst die Art antippen, dann einen Rahmen um den Text ziehen. Falsche Rahmen unter dem Bild mit ✕ entfernen.',
-      ...Object.entries(RT).map(([k,v])=>`${v[0]}: ${FRAME_TXT[k]}`),
+    ${S('Rezept auf dem Foto markieren', L([
+      'Ohne Markierung wird das ganze Bild gelesen.',
+      'Erst die Art antippen, dann den Text farbig umranden. Falsche Markierungen unter dem Bild mit ✕ entfernen.',
+      ...Object.keys(MARK_TXT).map(k=>`${RT[k][0]}: ${MARK_TXT[k]}`),
       'Nach dem Lesen das Ergebnis prüfen. Das Originalbild bleibt unter „Vorlage“.']))}
     ${S('Rezept ansehen', L([
       'Portionen mit – und + ändern. Mengen im Text werden mit umgerechnet.',
@@ -1903,11 +1899,11 @@ function renderHelp(){
       'Weitere Zutatenlisten und Schrittfolgen für Teile wie Teig und Glasur.',
       'Vorhandene Schlagwörter werden vorgeschlagen.']))}
     ${S('Suchen', L(['Sucht in Titel, Schlagwörtern, Zutaten und Personen, Treffer im Titel stehen oben. Kleine Tippfehler spielen keine Rolle.','Auf der Seite einer Kategorie sucht das Feld nur dort.']))}
-    ${S('Sichern und wiederherstellen', L([
-      '„Teilen &amp; sichern“ in den Einstellungen (oben rechts) speichert alle Rezepte in einer HTML-Datei. Sie dient als Sicherung, ist ohne App lesbar und lässt sich Freunden schicken.',
+    ${S('Exportieren und importieren', L([
+      '„Alles exportieren“ in den Einstellungen (oben rechts) speichert die komplette Rezeptesammlung in einer HTML-Datei. Sie ist ohne App lesbar und lässt sich mit anderen teilen.',
       'Die Datei in iCloud, Google Drive oder einem anderen Speicher ablegen.',
-      'Wiederherstellen oder die Datei eines Freundes einlesen: Einstellungen, dann „Importieren“. Das geht auch, wenn noch keine Rezepte vorhanden sind.',
-      'Rezepte von Freunden erhalten den Vermerk „geteilt von“ und lassen sich danach filtern. Die eigene Sicherung wird mit „Als eigenes Rezept übernehmen“ ohne den Vermerk übernommen. Vorhandene Rezepte werden nicht doppelt angelegt.']))}
+      'Eine exportierte oder geteilte Datei übernehmen: Einstellungen, dann „Importieren“. Das geht auch, wenn noch keine Rezepte vorhanden sind.',
+      'Rezepte von Freunden erhalten den Vermerk „geteilt von“ und lassen sich danach filtern. Die eigene Datei wird mit „Als eigenes Rezept übernehmen“ ohne den Vermerk übernommen. Vorhandene Rezepte werden nicht doppelt angelegt.']))}
     ${S('Drucken', L(['Hoch- oder Querformat im Druckdialog wählen. Auf dem iPhone als PDF über Teilen drucken.']))}
     ${S('Darstellung', L(['Modus (Hell, Dunkel, Automatisch), vierzehn Farbwelten, fünf Schriften, drei Eckenformen und zwei Symbolarten. Gilt nur auf diesem Gerät.']))}
     ${S('Als App installieren', L([
@@ -2254,18 +2250,11 @@ function renderGaenge(){
   el.innerHTML=`<section class="gsec"><div class="chead"><h2>Kategorien</h2><button data-act="allrec">Alle ${countTxt(recipes.length)}</button></div><div class="ggrid">${usedCourses().map(c=>cell('scope','g:'+c,edgeGlyph(c),c,recipes.filter(r=>(r.courses||[]).includes(c)).length)).join('')}
     ${fav?cell('scope','f',`<svg viewBox="0 0 100 100" fill="currentColor" style="transform:translateX(-1.5px);color:var(--g-ink)" aria-hidden="true"><path d="M50 8L62 38L94 40.500L69 61L77.500 92L50 75L22.500 92L31 61L6 40.500L38 38Z"/></svg>`,'Favoriten',fav):''}</div></section>`;
 }
-/* Darstellung direkt auf der Startseite: Farbwelt, Schrift und Ansicht einzeln */
-function renderLook(){
-  const el=$('#look'); if(!el) return; if(!loaded||!recipes.length){ el.innerHTML=''; return; }
-  const v=pref.view==='tiles'?'tiles':'list';
-  el.innerHTML=`<section class="gsec lhome"><div class="chead"><h2>Darstellung</h2></div><div class="lgrid">${lookRows()}<div class="lrow"><span>Ansicht der Rezepte</span><span class="seg small">${[['list','Liste'],['tiles','Kacheln']].map(([k,l])=>`<button class="${v===k?'on':''}" data-act="view" data-v="${k}">${l}</button>`).join('')}</span></div></div></section>`;
-  showChosen();
-}
 if(document.fonts) document.fonts.ready.then(()=>tileFit($('#season')||undefined));
 addEventListener('resize',()=>{ const e=$('#season'); if(e) tileFit(e); });
 /* nach einer Änderung neu zeichnen, ohne dass die Seite springt */
-function relook(){ applyLook(); if($('.tdots')) tour(1); const y=scrollY; render(); scrollTo(0,y); }
-function renderHome(){ renderCollBand(); renderSeason(); renderGaenge(); renderLook(); }
+function relook(){ applyLook(); if($('.tdots')) tour(1); else lookSheet(); const y=scrollY; render(); scrollTo(0,y); }
+function renderHome(){ renderCollBand(); renderSeason(); renderGaenge(); }
 /* Beschriftung des Zurück-Knopfs: nennt die Seite, auf die er führt */
 function backLabel(){ const p=navIdx>0&&navRoutes[navIdx-1]; if(!p||(p.v==='list'&&!p.all)) return 'Start'; return p.v==='list'?'Rezepte':p.v==='coll'?'Sammlung':p.v==='colls'?'Sammlungen':'Zurück'; }
 function renderList(){
@@ -2275,7 +2264,7 @@ function renderList(){
     <div class="masthead"><h1><button type="button" data-act="start"${route.all?' aria-label="Zurück zur Startseite"':''}>${route.all?ICON.back:''}Rezepte</button></h1><div class="mbtns">
       <button class="mb" data-act="look" aria-label="Einstellungen, Teilen und Importieren">${ICON.sliders}</button></div></div>
     <div class="search">${ICON.search}<input id="q" type="search" placeholder="${k?`In ${esc(title)} suchen`:'Suchen'}" value="${esc(filt.q)}" autocomplete="off" enterkeyhint="search"><button type="button" class="sclr" id="qx" aria-label="Suche löschen"${filt.q?'':' hidden'}><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
-    <div id="home"><div id="collband"></div><div id="season"></div><div id="gaenge"></div><div id="look"></div></div>
+    <div id="home"><div id="collband"></div><div id="season"></div><div id="gaenge"></div></div>
     <div id="listview" hidden>
     <div class="lhead"><h2>${k[0]==='g'?edgeGlyph(scopeName()):''}${route.all?esc(title):''}</h2><span class="count" id="count"></span></div>
     <div class="filters" id="filters"></div>
@@ -3103,16 +3092,16 @@ function libSheet(){
   const textBytes = 140000 + recipes.reduce((s,r)=>s+JSON.stringify({...r,photo:'',thumb:'',scans:[]}).length*2,0);
   const imp=`<button class="btn" data-act="importfile">${ICON.folder}<span><b>Importieren</b></span></button>`;
   if(!recipes.length){
-    sheet(`<h2>Sichern & importieren</h2>
+    sheet(`<h2>Importieren</h2>
      <div class="stack addopts">${imp}<button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
     return;
   }
-  sheet(`<h2>Teilen & sichern</h2>
+  sheet(`<h2>Alles exportieren</h2>
    <div class="stack">
-     <button class="btn primary" data-act="libshare" data-v="all">${n===1?'Das eine Rezept speichern':`Alle ${n} Rezepte speichern`}</button>
-     ${nf!==n?`<button class="btn" data-act="libshare" data-v="filter">Nur aktuelle Auswahl (${nf}) speichern</button>`:''}
-     <label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libPhotos" checked style="width:20px;height:20px">Mit Fotos teilen <span class="muted" style="font-weight:400">${photoBytes?`(ca. ${fmtSize(textBytes+photoBytes)}, ohne Fotos ca. ${fmtSize(textBytes)})`:''}</span></label>
-     ${LAB&&colls.length?`<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libColl" checked style="width:20px;height:20px"><span>Mit Sammlungen teilen</span></label>`:''}
+     <button class="btn primary" data-act="libshare" data-v="all">${n===1?'Das eine Rezept exportieren':`Alle ${n} Rezepte exportieren`}</button>
+     ${nf!==n?`<button class="btn" data-act="libshare" data-v="filter">Nur aktuelle Auswahl teilen (${countTxt(nf)})</button>`:''}
+     <label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libPhotos" checked style="width:20px;height:20px">Mit Fotos <span class="muted" style="font-weight:400">${photoBytes?`(ca. ${fmtSize(textBytes+photoBytes)}, ohne Fotos ca. ${fmtSize(textBytes)})`:''}</span></label>
+     ${LAB&&colls.length?`<label style="display:flex;gap:10px;align-items:center;font-weight:600;padding:6px 0"><input type="checkbox" id="libColl" checked style="width:20px;height:20px"><span>Mit Sammlungen</span></label>`:''}
      <div class="stack addopts">${imp}</div>
      <button class="btn ghost" data-act="closesheet">Abbrechen</button></div>`);
 }
@@ -3130,7 +3119,7 @@ async function saveFile(filename, data, mime){
   if(window.showSaveFilePicker){
     try{
       const ext=(filename.split('.').pop()||'').toLowerCase();
-      const h=await window.showSaveFilePicker({suggestedName:filename, types:[{description: ext==='json'?'Backup-Datei':'Rezeptdatei', accept:{[mime]:['.'+ext]}}]});
+      const h=await window.showSaveFilePicker({suggestedName:filename, types:[{description: 'Rezeptdatei', accept:{[mime]:['.'+ext]}}]});
       const w=await h.createWritable(); await w.write(blob); await w.close(); toast('Gespeichert'); return true;
     }catch(e){ if(e && e.name==='AbortError') return false; }
   }
@@ -3202,7 +3191,7 @@ async function importFile(file){
   };
   const maybeMine = foreign && !myName();
   if(items.length===1 && !dupes && !maybeMine){ doImport(false); return; }
-  sheet(`<h2>${foreign?`Rezepte von ${esc(from)}`:kind==='backup'?'Backup einspielen':'Rezepte importieren'}</h2>
+  sheet(`<h2>${foreign?`Rezepte von ${esc(from)}`:'Rezepte importieren'}</h2>
     <p>${countTxt(items.length)}${dupes?`, davon ${dupes} schon vorhanden`:''}${inColls.length?`<br>${inColls.length===1?'Sammlung':'Sammlungen'} ${inColls.map(c=>'„'+esc(c.title||'')+'“').join(', ')}`:''}</p>
     <div class="stack">
       ${fresh?`<button class="btn primary" id="impNew">${fresh} neue übernehmen</button>`:''}
@@ -3520,8 +3509,8 @@ function pickRegions(file, idx, total){
     const url=URL.createObjectURL(file);
     let img; try{ img=await loadImg(url); }catch(e){ URL.revokeObjectURL(url); toast('Bild nicht lesbar'); resolve(null); return; }
     const rects=[]; let type='ing';
-    sheet(`<h2>Bereiche markieren${total>1?` <span class="mono muted" style="font-size:14px">Bild ${idx+1}/${total}</span>`:''}</h2>
-      <p style="font-size:14px">Art wählen und Rahmen ziehen, ohne Rahmen wird alles gelesen</p>
+    sheet(`<h2>Rezept markieren${total>1?` <span class="mono muted" style="font-size:14px">Bild ${idx+1}/${total}</span>`:''}</h2>
+      <p style="font-size:14px">Art wählen und den Text farbig umranden, ohne Markierung wird alles gelesen</p>
       <div class="rtgrid" id="rtSeg">${Object.entries(RT).map(([k,v])=>`<button type="button" data-rt="${k}" class="${k===type?'on':''}"><i style="background:${v[1]}"></i>${v[0]}</button>`).join('')}</div>
       <div id="cropWrap" style="position:relative;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none"><img id="cropImg" src="${url}" alt="" style="width:100%;height:100%;display:block;pointer-events:none"><canvas id="cropCv" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas><div id="cropHit" style="position:absolute;inset:-16px -12px;touch-action:none;z-index:2"></div></div>
       <div id="rectList" class="chips" style="margin-top:10px"></div>
@@ -3557,7 +3546,7 @@ function pickRegions(file, idx, total){
         placed.push({x:lx,y:ly,w:lw,h:lh});
         ctx.fillStyle=col; ctx.fillRect(lx,ly,lw,lh); ctx.fillStyle=r.t==='title'?'#1D1B18':'#fff'; ctx.fillText(label,lx+7,ly+14);
       });
-      const L=$('#rectList'); if(L) L.innerHTML = rects.length ? rects.map((r,i)=>`<button type="button" class="chip" data-rdel="${i}" style="border-color:${RT[r.t][1]}"><span style="display:inline-block;width:10px;height:10px;background:${RT[r.t][1]}"></span>${RT[r.t][0]} ✕</button>`).join('') : '<span class="muted" style="font-size:13px">Noch kein Rahmen</span>';
+      const L=$('#rectList'); if(L) L.innerHTML = rects.length ? rects.map((r,i)=>`<button type="button" class="chip" data-rdel="${i}" style="border-color:${RT[r.t][1]}"><span style="display:inline-block;width:10px;height:10px;background:${RT[r.t][1]}"></span>${RT[r.t][0]} ✕</button>`).join('') : '<span class="muted" style="font-size:13px">Noch keine Markierung</span>';
     }
     const pt = e => { const b=cv.getBoundingClientRect(); return {x:Math.max(0,Math.min(dw,e.clientX-b.left))/sc, y:Math.max(0,Math.min(dh,e.clientY-b.top))/sc}; };
     const hit=$('#cropHit');
@@ -3858,6 +3847,7 @@ document.addEventListener('click', async e=>{
     case 'look': lookSheet(); break;
     case 'setpal': pref.pal=v; savePref(); relook(); break;
     case 'tournext': tour(tourAt+1); break;
+    case 'touragain': tour(0); break;
     case 'tourback': tour(tourAt-1); break;
     case 'importgo': closeSheet(); $('#fileImport').click(); break;
     case 'setfont': pref.font=v; savePref(); relook(); break;
@@ -3879,7 +3869,7 @@ document.addEventListener('click', async e=>{
     case 'kmIng': km.ingOn=!km.ingOn; kmPaint(); break;
     case 'kmIngChk': { const li=el; li.classList.toggle('done'); km.chk=km.chk||new Set(); const k=li.dataset.i; km.chk.has(k)?km.chk.delete(k):km.chk.add(k); } break;
     case 'cook': cookStart(); break;
-    case 'view': pref.view=v; savePref(); renderResults(); renderLook(); break;
+    case 'view': pref.view=v; savePref(); renderResults(); lookSheet(); break;
     case 'setsort': filt.sort=v; pref.sort=v; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'sortgap': filt.gap=v==='1'; pref.gap=filt.gap; savePref(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
     case 'sortgang': filt.gang=v==='1'; pref.gang=filt.gang; savePref(); renderFilters(); renderResults(); if(document.querySelector('.ssheet')) sortSheet(); break;
