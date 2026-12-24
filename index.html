@@ -571,7 +571,7 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
  .results.tiles .rtile[data-sz="l"]{grid-row:span 24}
 }
 @media (orientation:landscape){
- .results.tiles .rtile{grid-row:span 18}
+ .results.tiles .rtile{grid-row:span 22}
  .results.tiles .rtile[data-sz="l"]{grid-column:span 2}
 }
 /* quer: doppelt so feines Raster, Breiten je Reihe aus tileRows, damit keine Fuge unter einer anderen liegt */
@@ -1677,7 +1677,7 @@ const frameIntro=()=>new Promise(done=>{
 const fileIntro=()=>introOnce('fileIntro',`<h2>So funktioniert das Importieren von Dateien</h2>${infoList([
   [ICON.folder,'Passende Dateien','Importiere deine komplette Rezeptesammlung oder Rezepte, die andere mit dir geteilt haben'],
   [ICON.copy,'Vorhandene Rezepte','Sie werden nicht doppelt importiert. Neuere Fassungen lassen sich übernehmen'],
-  [ICON.edit,'Links','Über einen Link lassen sich keine Rezepte importieren. Füge stattdessen den Text ein oder einen Screenshot hinzu'],
+  [ICON.edit,'Links','Die App kann keine Rezepte über Links importieren. Füge stattdessen den Text oder einen Screenshot hinzu'],
   [ICON.camera,'PDF und Word','Diese Dateien lassen sich nicht importieren. Füge stattdessen einen Screenshot als Foto hinzu']])}`,'Datei wählen','importgo');
 /* Erklärungen in der Hilfe erneut öffnen; „Datei wählen“ gehört nur zum Importieren selbst, hier steht „Fertig“ */
 const HELP_INTRO=[['tour','Begrüßung'],['app','App auf dem Gerät'],['addIntro','Rezepte hinzufügen'],['frameIntro','Text auswählen'],['fileIntro','Dateien importieren'],['coll','Sammlungen']];
