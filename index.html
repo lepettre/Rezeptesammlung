@@ -414,6 +414,10 @@ mark.sc{ background:color-mix(in srgb, var(--gelb) 70%, transparent); color:inhe
 .step::before{ counter-increment:s; content:counter(s); font:var(--disp-w) 26px/1 var(--f-disp); color:var(--blau); }
 .step p{ margin:0; font-size:17px; line-height:1.55; }
 .step.done{ opacity:.38; }
+.step.hint{ display:block; cursor:default; margin:12px 0; padding:12px 16px; background:var(--card); border-left:6px solid var(--gelb); border-bottom:0; }
+.step.hint::before{ content:none; }
+.step.hint p{ font-size:16px; line-height:1.5; color:var(--ink); }
+.km-note{ display:block; margin-top:.7em; padding-left:.6em; border-left:.18em solid var(--rot); font-size:.62em; line-height:1.35; opacity:.85; }
 .step.done::before{ content:"✓"; color:var(--ink2); }
 .notes{ margin:28px 0 0; padding:16px 16px; background:var(--card); border-left:6px solid var(--gelb); max-width:72ch; white-space:pre-wrap; }
 .sourcebox{ margin:28px 0 0; font-size:15px; color:var(--ink2); }
@@ -2185,6 +2189,30 @@ addEventListener('resize',()=>{if(pref.view==='tiles')tileFit()});
 let ds = null; // Detail-Zustand
 function tickFit(root){ (root||document).querySelectorAll('.stepper .val').forEach(v=>{ const t=v.querySelector('.tk'); if(!t) return; v.classList.remove('run'); v.style.removeProperty('--tkd'); const d=t.scrollWidth-v.clientWidth; if(d>1){ v.classList.add('run'); t.style.setProperty('--tkd',(-d-8)+'px'); v.style.setProperty('--tkd',(-d-8)+'px'); } }); }
 addEventListener('resize',()=>tickFit());
+/* Lange Schritte und Hinweise: wirkt nur beim Anzeigen, der gespeicherte Text bleibt unverändert */
+const STEP_ABBR=/(?:\bca|\bz\. ?B|\bStd|\bMin|\bu\. ?a|\bbzw|\bggf|\bevtl|\betc|\binkl|\bmax|\bNr|\bvgl|\busw|\bd\. ?h|\bo\. ?ä|\bEL|\bTL)\.$/;
+const STEP_HINT=/^(Alternativ\b|Wer\b[^.]{3,120}\bkann\b|Man kann (?:auch|noch|zusätzlich)\b|Die [^.]{2,40} ist wichtig\b|Tipp\b|Hinweis\b|Wichtig\b|Achtung\b)/;
+function splitStep(t){
+  if(t.length<=420 && (t.match(/[.!?]\s+[A-ZÄÖÜ]/g)||[]).length<5) return [t];
+  const re=/(?<=[.!?])\s+(?=[A-ZÄÖÜ„»])/g, sents=[]; let last=0, m;
+  while((m=re.exec(t))){ const x=t.slice(last,m.index); if(STEP_ABBR.test(x)) continue; sents.push(x); last=m.index+m[0].length; }
+  sents.push(t.slice(last));
+  const k=Math.max(2,Math.round(t.length/320)), out=[]; let rem=sents;
+  for(let i=0;i<k-1&&rem.length>1;i++){
+    const target=rem.join(' ').length/(k-i); let cur='', j=0;
+    while(j<rem.length-1){ const nxt=cur?cur+' '+rem[j]:rem[j]; if(cur && Math.abs(nxt.length-target)>Math.abs(cur.length-target)) break; cur=nxt; j++; }
+    out.push(cur); rem=rem.slice(j);
+  }
+  out.push(rem.join(' '));
+  return out.length>1?out:[t];
+}
+function displaySteps(text){
+  const out=[]; parseStepsText(text).forEach(s=>{
+    if(s.h){ out.push(s); return; }
+    if(s.t.length<=320 && STEP_HINT.test(s.t)){ out.push({n:s.t}); return; }
+    splitStep(s.t).forEach(x=>out.push({t:x})); });
+  return out;
+}
 /* Zahl und Einheit nie trennen („1 l“, „150 g“); wirkt nur beim Anzeigen */
 function nbq(h){ return String(h).replace(/(\d(?:[.,]\d+)?|[½¼¾⅓⅔])\s(?=(?:g|kg|mg|ml|cl|dl|l|EL|TL|Min\.?|Std\.?|Grad|cm|mm|Prisen?|Stück|Tassen?|Becher|Dosen?|Zehen?|Bund|Päckchen)(?![A-Za-zÄÖÜäöüß]))/g,'$1\u00a0'); }
 function renderDetail(keep){
@@ -2218,7 +2246,7 @@ function renderDetail(keep){
       return `<li class="ing ${ds.checked.has(i)?'done':''}" data-act="check" data-i="${i}">
         <button class="qty ${d.conv?'conv':''} ${factor!==1&&d.amount?'scaled':''}" ${d.conv?`data-act="unit" data-i="${i}" data-u="${d.u}" aria-label="Einheit wechseln"`:'tabindex="-1"'}>${amt}</button>
         <span class="nm">${d.scaledName?`<mark class="sc">${esc(d.name)}</mark>`:esc(d.name)}</span></li>`; }).join('')+'</ul></div>').join('')+(multiIng?'</div>':'');
-  const stepHTML = G.steps.map(g=>gh(G.steps,g)+'<ol class="steps">'+parseStepsText(g.text).map(s=>{ if(s.h) return `<li class="grp">${esc(s.h)}</li>`; si++; return `<li class="step ${ds.done.has(si)?'done':''}" data-act="stepdone" data-i="${si}"><p>${nbq(factor!==1?scaleStepText(s.t,factor):esc(s.t))}</p></li>`; }).join('')+'</ol>').join('');
+  const stepHTML = G.steps.map(g=>gh(G.steps,g)+'<ol class="steps">'+displaySteps(g.text).map(s=>{ if(s.h) return `<li class="grp">${esc(s.h)}</li>`; if(s.n!=null) return `<li class="step hint"><p>${nbq(factor!==1?scaleStepText(s.n,factor):esc(s.n))}</p></li>`; si++; return `<li class="step ${ds.done.has(si)?'done':''}" data-act="stepdone" data-i="${si}"><p>${nbq(factor!==1?scaleStepText(s.t,factor):esc(s.t))}</p></li>`; }).join('')+'</ol>').join('');
   const partHTML = `<div class="cols${multiIng?' multi':''}">
       <section class="ingbox"><h2 class="sechead">Zutaten</h2>${ingIdx>=0?ingHTML:'<p class="muted">Keine Zutaten erfasst.</p>'}</section>
       <section><h2 class="sechead">Zubereitung</h2>${si>=0?stepHTML:'<p class="muted">Keine Schritte erfasst.</p>'}</section></div>`;
@@ -2264,7 +2292,7 @@ function renderDetail(keep){
 }
 /* Kochmodus aus der Rezeptansicht starten: Schritte wie geschrieben, Mengen im Text auf die gewählten Portionen umgerechnet */
 function cookStart(){const r=getR(route.id);if(!r||!ds)return;const factor=ds.shown/(r.servings||1),G=getGroups(r),steps=[];
- G.steps.forEach(g=>parseStepsText(g.text).forEach(st=>{if(st.h)return;steps.push({g:G.steps.length>1||g.t?g.t||'':'',html:nbq(factor!==1?scaleStepText(st.t,factor):esc(st.t))})}));if(!steps.length)return;
+ G.steps.forEach(g=>displaySteps(g.text).forEach(st=>{if(st.h)return;const gg=G.steps.length>1||g.t?g.t||'':'';if(st.n!=null&&steps.length){steps[steps.length-1].html+=`<span class="km-note">${nbq(factor!==1?scaleStepText(st.n,factor):esc(st.n))}</span>`;return}steps.push({g:gg,html:nbq(factor!==1?scaleStepText(st.t!=null?st.t:st.n,factor):esc(st.t!=null?st.t:st.n))})}));if(!steps.length)return;
  let k=-1;const ingHTML=G.ing.map(g=>((G.ing.length>1||g.t)&&g.t?`<h4 class="grphead">${esc(g.t)}</h4>`:'')+'<ul class="inglist">'+parseIngredientsText(g.text).map(it=>{if(it.h)return`<li class="grp">${esc(it.h)}</li>`;k++;const d=renderIng(it,factor,ds.mode,ds.over[k]);return`<li class="ing" data-act="kmIngChk" data-i="${k}"><span class="qty">${d.amount?`${d.approx?'ca. ':''}${esc(d.amount)}${d.unit?' '+esc(d.unit):''}`:''}</span> <span class="nm">${esc(d.name)}</span></li>`}).join('')+'</ul>').join('');
  const unitName=r.servingsUnit||(r.servings?'Portionen':'');kmOpen({pair:buntPair((r.courses||[])[0]||''),rid:r.id,photo:pref.kmPhoto?(r.photo||''):'',credit:pref.kmPhoto?(r.photoCredit||null):null,title:r.title||'Rezept',steps,ingHTML,servLabel:r.servings?`${fmtFrac(ds.shown)} ${unitName}`:''})}
 function stepServings(dir){

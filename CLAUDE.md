@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 4.9 (technisch `sw.js` VERSION v94). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 4.9 (technisch `sw.js` VERSION v95). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -49,6 +49,7 @@ Aktuelle Version: 4.9 (technisch `sw.js` VERSION v94). Anzeige in der App: `APP_
 - Navigation höchstens drei bis vier Zeilen; gleichartige Elemente (z. B. Filter-Chips) nie auf mehrere Zeilen verteilen, lieber eine seitlich scrollbare Zeile.
 
 ## Wichtige Stellen in index.html
+- Anzeige von Schritten: `displaySteps` (teilt lange Schritte per `splitStep` an Satzenden, erkennt Hinweisschritte per `STEP_HINT`); nur Rezeptansicht und Kochmodus, Druck und Export lesen weiter `parseStepsText`.
 - Parser: `parseIng`, `renderIng`, `preClean` (Vorreinigung für Chat-Nachrichten und Captions), `parseRecipeText`, `parseStepsText`, `proseIngredients` (Fließtext), `decap` (Versalien), `NOISE`, `CHAT_RE`.
 - Import: `ldRecipeFromText` (schema.org-Rezept aus JSON-LD, Seitenquelltext oder Kurzbefehl, Anleitung `KURZBEFEHL.md`; nur vorhandene Angaben), `handleFiles` (Bilder → OCR, .html/.json → Import), `runOCR`, `pickRegions` (Rahmenarten: Auto, Titel, Zutaten, Zubereitung, Notizen, Fließtext), `orderJobs` (mehrere Bilder), `layoutText`, `fixLine`/`fixWord` (Korrektur).
 - Anzeige: `renderList`, `renderDetail`, `renderEditor`, `renderHelp`, `scaleStepText`, Kacheln `tileHTML`/`tileFit`.
