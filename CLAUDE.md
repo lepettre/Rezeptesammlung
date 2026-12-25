@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 5.0 (technisch `sw.js` VERSION v123). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 5.0 (technisch `sw.js` VERSION v124). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -38,7 +38,7 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v123). Anzeige in der App: `APP
 
 ## Navigation, Fotos, Raster
 - Verlauf: `go(route,{replace})`, `goBack`, `leaveTo`, `popstate`; jede Ansicht ist ein Eintrag im Browserverlauf, Scrollposition je Eintrag in `scrollMem`. Zurück-Knöpfe rufen `goBack` auf, nie `go` auf die Liste.
-- Startseite: Suche (`.search`) und Filter (`.filters`) haften (`position:sticky`, Höhe über `--sh`), alles in einem `.wrap`.
+- Startseite: Suche (`.search`) und Filter (`.filters`) haften (`position:sticky`, Höhe über `--sh`), alles in einem `.wrap`. Den Streifen hinter Uhr und Statusanzeige deckt `body::before` ab (Höhe `safe-area-inset-top`), sonst scheint der Inhalt über den haftenden Leisten durch.
 - Fotos: `thumb` (längste Seite 720 px, JPEG .82) und `thumbKey` nur lokal, nie im Export oder in der Sicherung (`ensureThumb`, `backfillThumbs`). Listen, Kacheln, Raster und Inhaltsansicht nutzen `thumbOf`/`cover(r)`, Rezeptansicht, Strecke und große Karten das Original.
 - Titel in Karten: nie angeschnitten, `fitWords` verkleinert die Schrift bis das längste Wort passt (`.ccard .ct`, `.mg .ti`); in Zeilen keine automatische Silbentrennung (`hyphens:manual`). Schwebende Knöpfe (`.fab`, `.selbar`) haben `width:max-content`, damit nichts umbricht oder aus dem Bild läuft.
 - Raster: Container 1120 px mit 18 px Rand (`.wrap` und `.mg`), Umbruchpunkte nur 700, 900 und 1100 px, Schriftgrößen in ganzen Pixeln.
