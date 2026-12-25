@@ -6,11 +6,11 @@ Rezepte-App für den Browser und den Home-Bildschirm. Kein Server, kein Konto, k
 
 ## Funktionen
 
-- **Import** aus Foto, Screenshot, Datei (HTML, JSON) oder eingefügtem Text. Fotos werden lokal per Texterkennung gelesen, optional mit Rahmen für Titel, Zutaten, Zubereitung, Notizen oder Fließtext. Das Originalbild bleibt als Vorlage erhalten.
+- **Hinzufügen** aus Foto, Screenshot oder eingefügtem Text, **Importieren** aus einer Datei (HTML, JSON). Fotos werden lokal per Texterkennung gelesen, Titel, Zutaten, Zubereitung, Notizen und Fließtext lassen sich dafür auf dem Foto markieren. Das Originalbild bleibt als Vorlage erhalten.
 - **Zutaten- und Schrittparser** für Brüche, Spannen, „ca.“-Angaben, ausgeschriebene Zahlen, Zwischenüberschriften und Rezepte ohne Zutatenliste.
 - **Portionen umrechnen**, auch Mengen im Text der Schritte. Einheiten wahlweise Original, Metrisch oder US, einzeln per Antippen umschaltbar.
 - **Ordnen und finden:** feste Kategorien, Schlagwörter, Favoriten, Filter nach Zeit und Person, Suche tolerant gegenüber Umlauten und Tippfehlern.
-- **Teilen und sichern** als eigenständige HTML-Datei, einzeln oder als ganze Sammlung mit Inhaltsverzeichnis. Dieselbe Datei dient als Backup und lässt sich in jeder Rezeptesammlung wieder importieren.
+- **Teilen und exportieren:** einzelne oder ausgewählte Rezepte teilen, mit „Alles exportieren“ die komplette Rezeptesammlung mit Inhaltsverzeichnis als eigenständige HTML-Datei speichern. Die Dateien lassen sich in jeder Rezeptesammlung wieder importieren.
 - **Drucken** in Hoch- oder Querformat, auf dem iPhone als PDF.
 - **Darstellung:** sechs Stile, zwei Symbolarten, Standard ist Moos.
 
@@ -23,7 +23,7 @@ Rezepte liegen in der IndexedDB des Geräts, Einstellungen im localStorage. Es g
 - **iPhone, iPad:** Adresse in Safari öffnen, Teilen, „Zum Home-Bildschirm“.
 - **Android:** Adresse in Chrome öffnen, Menü, „App installieren“.
 
-Als installierte App bleiben die Daten dauerhaft erhalten. Sicherungen über „Teilen & sichern“ in der Rezeptliste.
+Als installierte App bleiben die Daten dauerhaft erhalten. Die komplette Rezeptesammlung speichert „Alles exportieren“ in den Einstellungen.
 
 ## Selbst hosten
 
