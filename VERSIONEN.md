@@ -126,3 +126,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v121 (5.0): Kacheln quer 40 px höher, Hinweis zu Links umformuliert.
 - v122 (5.0): Beim Importieren behalten vorhandene Rezepte ihre Fotos, wenn die Datei keine enthält.
 - v123 (5.0): Englische Rezepte werden nicht mehr mit dem deutschen Wörterbuch korrigiert, Zeiten, Portionen und Überschriften auf Englisch erkannt; Bruchzeichen (⅓ ⅔ ¼ ¾ ⅛) auf Fotos sicherer gelesen; O,5 und 135 mI berichtigt.
+- v124 (5.0): Beim Scrollen scheint auf dem iPhone kein Inhalt mehr hinter der Uhr durch.

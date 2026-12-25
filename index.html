@@ -56,6 +56,8 @@ img{ max-width:100%; display:block; }
 .hidden{ display:none !important; }
 
 /* Kopfzeile */
+/* Streifen hinter Uhr und Statusanzeige: deckt den Inhalt ab, der über die haftenden Leisten hinaus nach oben scrollt */
+@media screen{ body::before{ content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top,0px); background:var(--paper); z-index:21; pointer-events:none; } }
 .bar{ position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:var(--paper); border-bottom:var(--bar-bd); }
 .bar .wrap{ display:flex; align-items:center; gap:8px; min-height:54px; }
 .bar .grow{ flex:1; min-width:0; }
