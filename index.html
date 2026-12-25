@@ -2448,6 +2448,39 @@ function displaySteps(text){
     splitStep(s.t).forEach(x=>out.push({t:x})); });
   return out;
 }
+/* Kochmodus: lange Schritte nur an Satzenden teilen, Richtwert COOK_LEN Zeichen. Sätze nach COOK_BIND gehören zum vorigen Satz (Garprobe, Warnung, Gleichzeitiges)
+   und bleiben bei ihm, solange beide zusammen höchstens COOK_MAX Zeichen haben. Wirkt nur beim Anzeigen. */
+const COOK_LEN=160, COOK_MAX=300;
+const COOK_BIND=new RegExp('^[„»(]?(?:'+[
+  '(?:Dabei|Dazu|Dafür|Dadurch|Daher|Deshalb|Denn|Dort|Hier|So|Sonst|Ansonsten|Andernfalls|Allerdings|Also|Dies|Diese[mnrs]?|Er|Sie|Es|Man|Wer|Auch|Damit|Weil|Da|Ihre?|Manchmal|Bestenfalls|Generell)(?= )',
+  '(?:Um zu prüfen|Nach dem Herausziehen|Zum Testen|Zur Probe|Im Zweifel|In letzterem Fall|Nach der Hälfte)(?= |,)',
+  '(?:Ist|Sind) (?:er|sie|es|der|die|das)(?= )',
+  'Das (?:dauert|gibt|beugt|geht|sorgt|macht|machen|hilft|reicht|verhindert|ist|sind|muss|soll|sollte|kann)(?= )',
+  '(?:Währenddessen|Inzwischen|Unterdessen|Gleichzeitig|Parallel|In der Zwischenzeit)(?![a-zäöüß])',
+  '(?:Nicht|Kein|Keine|Keinen|Keinesfalls|Falls|Sollte|Sollten|Wenn nötig|Bei Bedarf|Nach Bedarf|Eventuell|Alternativ|Idealerweise|Am besten)(?![a-zäöüß])',
+  '(?:Vorsicht|Achtung|Wichtig|Tipp|Hinweis|Richtwert)(?![a-zäöüß])',
+  '(?:Der|Die|Das) [^,.;:]{2,45}? (?:ist|sind|soll|sollen|sollte|sollten|darf|dürfen|muss|müssen|kann|können|hat|haben|bleibt|bleiben|dient|dienen|sorgt|braucht|dauert|sieht|sehen|wird sich|werden sich)(?= )',
+  '(?:Meanwhile|In the meantime|At the same time|While|This|These|They|It|You|If|Otherwise|Alternatively|Do not|Don[’\']t|Be careful|Make sure|Note|Tip|Careful)(?![a-z])',
+  'The [^,.;:]{2,45}? (?:is|are|should|must|will)(?= )'].join('|')+')');
+function splitCook(t){
+  if(t.length<=COOK_LEN) return [t];
+  const re=/(?<=[.!?][)»“"]?)\s+(?=[(„»]?[A-ZÄÖÜ0-9½¼¾])/g, units=[]; let last=0, m;
+  const add=x=>{ const u=units[units.length-1], open=u&&u.split('(').length>u.split(')').length;
+    if(u && (open||COOK_BIND.test(x)) && u.length+1+x.length<=COOK_MAX) units[units.length-1]=u+' '+x; else units.push(x); };
+  while((m=re.exec(t))){ const x=t.slice(last,m.index); if(STEP_ABBR.test(x)||/(?:\d|\b[A-ZÄÖÜ]|\bDr)\.$/.test(x)) continue; add(x); last=m.index+m[0].length; }
+  add(t.slice(last));
+  const out=[];
+  units.forEach((u,i)=>{ const c=out[out.length-1], n=c?c.length+1+u.length:0;
+    if(c && (n<=COOK_LEN || (n<=COOK_LEN+40 && (u.length<40||c.length<40)))) out[out.length-1]=c+' '+u; else out.push(u); });
+  return out;
+}
+function cookSteps(text){
+  const out=[]; parseStepsText(text).forEach(s=>{
+    if(s.h) return;
+    if(s.t.length<=320 && STEP_HINT.test(s.t)){ out.push({n:s.t}); return; }
+    splitCook(s.t).forEach(x=>out.push({t:x})); });
+  return out;
+}
 /* Zahl und Einheit nie trennen („1 l“, „150 g“); wirkt nur beim Anzeigen */
 function nbq(h){ return String(h).replace(/(\d(?:[.,]\d+)?|[½¼¾⅓⅔])\s(?=(?:g|kg|mg|ml|cl|dl|l|EL|TL|Min\.?|Std\.?|Grad|cm|mm|Prisen?|Stück|Tassen?|Becher|Dosen?|Zehen?|Bund|Päckchen)(?![A-Za-zÄÖÜäöüß]))/g,'$1\u00a0'); }
 function renderDetail(keep){
@@ -2525,9 +2558,9 @@ function renderDetail(keep){
   </div>`;
   requestAnimationFrame(()=>{ tickFit(); fitWords(); });
 }
-/* Kochmodus aus der Rezeptansicht starten: Schritte wie geschrieben, Mengen im Text auf die gewählten Portionen umgerechnet */
+/* Kochmodus aus der Rezeptansicht starten: lange Schritte an Satzenden geteilt (cookSteps), Mengen im Text auf die gewählten Portionen umgerechnet */
 function cookStart(){const r=getR(route.id);if(!r||!ds)return;const factor=ds.shown/(r.servings||1),G=getGroups(r),steps=[];
- G.steps.forEach(g=>displaySteps(g.text).forEach(st=>{if(st.h)return;const gg=G.steps.length>1||g.t?g.t||'':'';if(st.n!=null&&steps.length){steps[steps.length-1].html+=`<span class="km-note">${nbq(factor!==1?scaleStepText(st.n,factor):esc(st.n))}</span>`;return}steps.push({g:gg,html:nbq(factor!==1?scaleStepText(st.t!=null?st.t:st.n,factor):esc(st.t!=null?st.t:st.n))})}));if(!steps.length)return;
+ G.steps.forEach(g=>cookSteps(g.text).forEach(st=>{const gg=G.steps.length>1||g.t?g.t||'':'';if(st.n!=null&&steps.length){steps[steps.length-1].html+=`<span class="km-note">${nbq(factor!==1?scaleStepText(st.n,factor):esc(st.n))}</span>`;return}steps.push({g:gg,html:nbq(factor!==1?scaleStepText(st.t!=null?st.t:st.n,factor):esc(st.t!=null?st.t:st.n))})}));if(!steps.length)return;
  let k=-1;const ingHTML=G.ing.map(g=>((G.ing.length>1||g.t)&&g.t?`<h4 class="grphead">${esc(g.t)}</h4>`:'')+'<ul class="inglist">'+parseIngredientsText(g.text).map(it=>{if(it.h)return`<li class="grp">${esc(it.h)}</li>`;k++;const d=renderIng(it,factor,ds.mode,ds.over[k]);return`<li class="ing" data-act="kmIngChk" data-i="${k}"><span class="qty">${d.amount?`${d.approx?'ca. ':''}${esc(d.amount)}${d.unit?' '+esc(d.unit):''}`:''}</span> <span class="nm">${esc(d.name)}</span></li>`}).join('')+'</ul>').join('');
  const unitName=r.servingsUnit||(r.servings?'Portionen':'');kmOpen({pair:buntPair((r.courses||[])[0]||''),rid:r.id,photo:pref.kmPhoto?(r.photo||''):'',credit:pref.kmPhoto?(r.photoCredit||null):null,title:r.title||'Rezept',steps,ingHTML,servLabel:r.servings?`${fmtFrac(ds.shown)} ${unitName}`:''})}
 function stepServings(dir){

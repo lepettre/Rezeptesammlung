@@ -1,7 +1,7 @@
 # Rezeptesammlung – Projektkontext für Claude Code
 
 Rezepte-Web-App (PWA) ohne Server, Konto oder Cloud. Gehostet über GitHub Pages: https://lepettre.github.io/Rezeptesammlung/
-Aktuelle Version: 5.0 (technisch `sw.js` VERSION v124). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
+Aktuelle Version: 5.0 (technisch `sw.js` VERSION v125). Anzeige in der App: `APP_VERSION`, `HISTORY`, `LEGAL` in `renderInfo`. Verlauf in `VERSIONEN.md`.
 
 ## Arbeitsregeln
 - Sprache: Deutsch. Antworten sachlich und knapp. Nie Ausrufezeichen, weder in Antworten noch in der App.
@@ -69,7 +69,7 @@ Aktuelle Version: 5.0 (technisch `sw.js` VERSION v124). Anzeige in der App: `APP
 - Nicht verwenden: Backup, Sicherung, „Teilen & sichern“, Gang, Rahmen, Bildschirmfoto.
 
 ## Wichtige Stellen in index.html
-- Anzeige von Schritten: `displaySteps` (teilt lange Schritte per `splitStep` an Satzenden, erkennt Hinweisschritte per `STEP_HINT`); nur Rezeptansicht und Kochmodus, Druck und Export lesen weiter `parseStepsText`.
+- Anzeige von Schritten: `displaySteps` (teilt lange Schritte per `splitStep` an Satzenden, erkennt Hinweisschritte per `STEP_HINT`); nur Rezeptansicht, Druck und Export lesen weiter `parseStepsText`. Kochmodus: `cookSteps`/`splitCook` teilt lange Schritte an Satzenden (Richtwert `COOK_LEN` 160 Zeichen); Sätze mit einem Anfang aus der festen Liste `COOK_BIND` (Garprobe, Warnung, Gleichzeitiges) bleiben beim vorigen, bis `COOK_MAX` 300. Der gespeicherte Text bleibt unverändert, der Import kennt keine eigene Regel.
 - Parser: `parseIng`, `renderIng`, `preClean` (Vorreinigung für Chat-Nachrichten und Captions), `parseRecipeText`, `parseStepsText`, `proseIngredients` (Fließtext), `decap` (Versalien), `NOISE`, `CHAT_RE`.
 - Import: Beim Aktualisieren vorhandener Rezepte bleiben Foto und Vorlagenfotos erhalten, wenn die Datei keine enthält. Gleiche `id` mit anderem Titel und anderer Quelle ist ein eigenes Rezept und bekommt eine feste neue Kennung. `ldRecipeFromText` (schema.org-Rezept aus JSON-LD, Seitenquelltext oder Kurzbefehl, Anleitung `KURZBEFEHL.md`; nur vorhandene Angaben), `handleFiles` (Bilder → OCR, .html/.json → Import), `runOCR`, `pickRegions` (Rahmenarten: Auto, Titel, Zutaten, Zubereitung, Notizen, Fließtext), `orderJobs` (mehrere Bilder), `layoutText`, `fixLine`/`fixWord` (Korrektur). Das Wörterbuch ist deutsch: Bei englischen Rezepten (`isEn`, je Zeile bei zweisprachigen Seiten) bleibt es aus, `fixChars` (O,5 → 0,5, 135 mI → 135 ml) gilt für beide Sprachen und auch beim Einfügen. Bruchzeichen liest `fracLine` gesondert (`findFracs`), weil das Modell ⅓ ⅔ ⅛ nicht kennt. Englische Zeiten, Portionen und Überschriften: `metaLines`, `META_EN`, `SERV_EN`, `ING_HEAD_EN`, Fließtext `proseIngredientsEn`.
 - Anzeige: `renderList`, `renderDetail`, `renderEditor`, `renderHelp`, `scaleStepText`, Kacheln `tileHTML`/`tileFit`.
