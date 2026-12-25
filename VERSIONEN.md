@@ -125,3 +125,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v120 (5.0): Kacheln quer mit versetzten Fugen, Importieren nur noch einmal in den Einstellungen, die dabei offen bleiben, Hinweis zu Links in der Erklärung zum Importieren.
 - v121 (5.0): Kacheln quer 40 px höher, Hinweis zu Links umformuliert.
 - v122 (5.0): Beim Importieren behalten vorhandene Rezepte ihre Fotos, wenn die Datei keine enthält.
+- v123 (5.0): Englische Rezepte werden nicht mehr mit dem deutschen Wörterbuch korrigiert, Zeiten, Portionen und Überschriften auf Englisch erkannt; Bruchzeichen (⅓ ⅔ ¼ ¾ ⅛) auf Fotos sicherer gelesen; O,5 und 135 mI berichtigt.

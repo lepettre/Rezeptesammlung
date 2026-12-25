@@ -668,7 +668,7 @@ const UNIT_ALIAS = {
   oz:'oz', ounce:'oz', ounces:'oz', lb:'lb', lbs:'lb', pound:'lb', pounds:'lb',
   ml:'ml', milliliter:'ml', millilitre:'ml', cl:'cl', dl:'dl', l:'l', ltr:'l', liter:'l', litre:'l', litres:'l', liters:'l',
   tl:'tl', teel:'tl', 'teelöffel':'tl', tsp:'tl', teaspoon:'tl', teaspoons:'tl',
-  el:'el', essl:'el', 'esslöffel':'el', tbsp:'el', tablespoon:'el', tablespoons:'el', tbs:'el',
+  el:'el', essl:'el', 'esslöffel':'el', tbsp:'el', tablespoon:'el', tablespoons:'el', tbs:'el', tbsps:'el', tsps:'tl',
   cup:'cup', cups:'cup', 'fl-oz':'floz', floz:'floz',
   msp:'msp', messerspitze:'msp', messerspitzen:'msp', prise:'prise', prisen:'prise', pinch:'prise', pinches:'prise',
   'stück':'stk', stk:'stk', st:'stk', stck:'stk', piece:'stk', pieces:'stk',
@@ -880,7 +880,7 @@ function fmtDuration(min){
 
 /* ===== Freitext-Import ===== */
 const H_ING = /^(zutaten|ingredients?|einkaufsliste|du brauchst|ihr braucht|man braucht|was (?:ihr|du) brauch\w*|you(?:'|’)?ll need|what you need|rezept\b[^:]{0,40})\s*(:|$|für\s+(ca\.\s*)?\d|for\s+\d|\(|-)/i;
-const H_STEP = /^(zubereitung|method|instructions?|directions?|preparation|anleitung|so geht(?:'|’)?s|und so geht(?:'|’)?s|so wird(?:'|’)?s gemacht|schritte|steps|step by step)\s*(:|$)/i;
+const H_STEP = /^(zubereitung|method|instructions?|directions?|preparation(?: method)?|cooking instructions|how to (?:make|cook)(?: it)?|anleitung|so geht(?:'|’)?s|und so geht(?:'|’)?s|so wird(?:'|’)?s gemacht|schritte|steps|step by step)\s*(:|$)/i;
 const NOISE = /(ist am Kiosk|als Abo\b|zeit\.de\/|faz\.net|^Foto\s|^Anzeige$|^Von [A-ZÄÖÜ][a-zäöü]+ [A-ZÄÖÜ][a-zäöü]+$|^Vor \d+ (Tagen|Stunden|Minuten|Wochen)$|^(Gespeichert|Antworten|Zurück|Sprechen.*|Pause|Mehr anzeigen|Rezept speichern|Drucken|Teilen|Zum Rezept springen|Das neue|Abonnieren|Kommentieren|Alle Zutaten|Z\+|Q)$|^\d{1,2}:\d{2}\b|^[\d.,\s]{3,}$|^([@#]\S+\s*)+$|ZEITmagazin \d+\/\d{4}|ZEITmagazin WOCHENMARKT|^Seite \d+$|\b\d+ von \d+$|^Zeitmagazin\b|\bkcal\b|^Pro Portion)/i;
 const hdr = l => l.replace(/^[^\p{L}\d]+/u,'').trim();
 const ING_HEAD = /^(?:(?:für|for)\s+(?:den|die|das|the)\s+|zum\s+|zur\s+)?(teig|boden|füllung|glasur|guss|soße|sosse|sauce|dressing|topping|toppings|belag|marinade|creme|streusel|deko|dekoration|garnitur|garnish|tofu|mushrooms|pilze|dough|crust|filling|glaze|frosting|icing|salat|salad|gemüse|vegetables|reis|rice|nudeln|noodles|pasta|fleisch|meat|sirup|syrup|brühe|broth|kompott|meringue|pangrattato|pesto|dip|servieren|to serve|außerdem|optional|basis|base|vinaigrette|chili-öl|chiliöl|würzpaste|paste|curry|suppe|soup)$/i;
@@ -947,7 +947,17 @@ const PROSE_UNITS='Kilogramm|Kilo|Gramm|Pfund|Milliliter|Würfel|Schuss|Spritzer
 const PROSE_QTY='\\d+(?:[.,]\\d+)?(?:\\s?[-–]\\s?\\d+)?|\\d\\/\\d|[½¼¾⅓]|[Ee]ine?n?|ne|nen|(?:ein(?:en)? )?halbe[rsn]?|ein bisschen|bisschen|[Zz]wei|[Dd]rei|[Vv]ier|[Ff]ünf|[Ss]echs|[Ss]ieben|[Aa]cht|[Nn]eun|[Zz]ehn|[Zz]wölf|ein paar|einige|mehrere|etwas|reichlich|wenig';
 const PROSE_NOFOOD=/^(Minuten?|Stunden?|Sekunden?|Seiten?|Grad|Mal|Male|Teil|Teile|Schluss|Essen|Topf|Töpfe|Pfanne|Schüssel|Deckel|Ofen|Herd|Hitze|Zeit|Weile|Löffel|Ende|Anfang|Rezept|Suppe|Sauce|Masse|Teig|Portionen?|Personen?|Leute|Stückchen|Ringen|Würfel|Würfeln|Streifen|Scheibchen|Tag|Tage|Nacht)$/;
 const SEASON_RE=/(?<![\wäöüßÄÖÜ])(Senf|Brühe|Curry|Salz|Pfeffer|Zucker|Muskatnuss|Muskat|Paprikapulver|Chili|Kreuzkümmel|Zimt|Petersilie|Schnittlauch|Dill|Wasser|Olivenöl|Öl|Butter|Essig)(?![\wäöüß])/g;
+/* Englischer Fließtext: Menge, Einheit und bis zu vier Wörter („2 tbsp olive oil“, „a pinch of salt“) */
+const NOFOOD_EN=/\b(?:minutes?|mins?|hours?|seconds?|oven|bowl|pan|pot|wok|skillet|tray|dish|heat|time|times|degrees|bit|while|boil|simmer|half|lid|sides?|spoon|forks?|fridge|pieces?|chunks?|slices?|cubes?|cm|inch|inches|stir|day|days|night|batch(?:es)?|people|servings?|recipe|mixture|paste|sauce|dough|lot|few|little|plate|sieve|whisk|knife|blender|rack|jar|mixer|processor|towel)$/i;
+function proseIngredientsEn(text){
+  const out=[], seen=new Set(), re=/(?:^|[\s(])(\d+\s?[½¼¾⅓⅔⅛]|\d+\s\d\/\d|\d\/\d|\d+(?:\.\d+)?(?:\s?[-–]\s?\d+)?|[½¼¾⅓⅔⅛]|half an?|an?|one|two|three|four|five|six|some)(?:\s?((?:g|kg|ml|l|oz|lbs?|pounds?|ounces?|cups?|tbsp|tsp|tablespoons?|teaspoons?|tins?|cans?|cloves?|handfuls?|pinch(?:es)?|bunch(?:es)?|sprigs?|slices?|sticks?|splash|drizzle|knob|jars?|packs?)\s+(?:of\s+)?)|\s+)((?:[a-z][a-z'’-]*\s+){0,3}?[a-z][a-z'’-]+)(?=\s*[,.;:!()]|\s+(?:and|with|in|into|to|until|for|over|on|or|then|from|at|if|plus|through)\b|\s*$)/gi;
+  let m; while((m=re.exec(text))){ const name=m[3].trim(), q=m[1], u=(m[2]||'').trim(); if(NOFOOD_EN.test(name) || (!u && /^(?:an?|some|half an?)$/i.test(q) && name.split(/\s+/).length>2)) continue;
+    const k=name.toLowerCase().split(/\s+/).pop().replace(/s$/,''); if(seen.has(k)) continue; seen.add(k); out.push([q.toLowerCase(),u,name].filter(Boolean).join(' ')); re.lastIndex=m.index+m[0].length; }
+  const S=/\b(salt|pepper|olive oil|soy sauce|butter|sugar|lemon juice|garlic|parsley|basil)\b/gi; let x; if(out.length) while((x=S.exec(text))){ const k=x[1].toLowerCase().split(' ').pop(); if(!seen.has(k)){ seen.add(k); out.push(x[1].toLowerCase()); } }
+  return out;
+}
 function proseIngredients(text){
+  if(isEn(text)) return proseIngredientsEn(text);
   const t=text.replace(/([a-zäöüß])([A-ZÄÖÜ])/g,'$1 $2').replace(/,(?=\S)/g,', ').replace(/(\d)(g|kg|ml|l|EL|TL)(?![\wäöüß])/g,'$1 $2');
   const re=new RegExp('(?:^|[\\s(])('+PROSE_QTY+')\\s+((?:[a-zäöüß][\\wäöüß-]*\\s+){0,3}?)(?:('+PROSE_UNITS+')\\s+)?(?:(?:von|vom|der|den|dem|des)\\s+)*((?:[a-zäöüß][\\wäöüß-]*\\s+){0,3}?)(?!(?:'+PROSE_UNITS+')(?![\\wäöüß]))([A-ZÄÖÜ][\\wäöüß-]{1,})','g');
   const out=[], seen=new Set();
@@ -1072,13 +1082,30 @@ function ldRecipeFromText(t){
   if(url) p.source.url=url; if(pub) p.source.name=pub; else if(au) p.source.name=au;
   return p;
 }
+/* Englische Rezepte: Zeiten, Portionen und Überschriften in den üblichen Schreibweisen */
+const META_EN=/^(?:prep(?:aration)?|cook(?:ing)?|bak(?:e|ing)|roast(?:ing)?|rest(?:ing)?|chill(?:ing)?|soak(?:ing)?|marinat(?:e|ing)|total|active|hands-on|ready in)(?:\s+time)?\s*:?\s*(?:about\s+|approx\.?\s+|overnight\b|\d)(?=.*(?:\d|night)).*(?:min|h(?:ou)?rs?\b|overnight|\bh\b)[^.]*$/i;
+const SERV_EN=/^(?:serves|servings?|yields?|makes|portions?)\s*:?\s*(?:about\s+|around\s+|approx\.?\s+|ca\.?\s*)?(\d+)(?:\s*(?:[-–]|to)\s*(\d+))?\s*([A-Za-z]+)?/i;
+const ING_HEAD_EN=/^(?:for (?:the|serving)\b[^,.]{0,40}|to (?:serve|finish|garnish|decorate)|(?:pickling |basting )?brine|batter|coating|buttercream|ganache|crumble|spice mix|(?:dry |spice )?rub|salsa|gravy|stuffing|pastry|sponge|dry ingredients|wet ingredients|for garnish)\s*:?$/i;
+const ING_START_EN=/^(?:sea|flaky|kosher|salt|pepper|black|white|ground|freshly|fresh|olive|vegetable|oil|butter|water|ice|lemon|lime|parsley|basil|coriander|cilantro|mint|dill|thyme|chives|rice|bread|sugar|cooking)\b/i;
+const NOISE_EN=/^(?:jump to (?:the )?recipe|print(?: recipe)?|save(?: recipe)?|share|pin(?: recipe)?|rate(?: this recipe)?|advertisement|(?:read |leave a )?(?:comments?|reviews?)|cook mode.*|prevent your screen.*|us customary|metric|(?:de)?select all|add to shopping list|(?:\d ?x\s*)+|calories\b.*|nutrition(?: facts)?)$/i;
+function metaLines(lines){
+  const out=[], LAB=/^(?:prep(?:aration)?|cook(?:ing)?|total|rest(?:ing)?|chill(?:ing)?|active)(?: time)?\s*:?$|^(?:servings?|serves|yields?|makes)\s*:?$/i;
+  for(let i=0;i<lines.length;i++){ const l=lines[i].replace(/^step\s+(\d{1,2})\s*$/i,'$1').replace(/^step\s+(\d{1,2})\s*[:.–-]\s*(?=\S)/i,'$1. ');
+    if(NOISE_EN.test(l)) continue;
+    const ps=l.split(/\s*[|•·]\s*/).filter(Boolean);
+    if(ps.length>1 && ps.every(p=>META_EN.test(p)||SERV_EN.test(p)||/^(?:difficulty|level|easy|medium|hard)\b/i.test(p))){ out.push(...ps); continue; }
+    if(LAB.test(l)){ let j=i+1; while(j<lines.length && !lines[j]) j++; if(j<lines.length && /^\d/.test(lines[j]) && lines[j].length<30){ out.push(l.replace(/:$/,'')+': '+lines[j]); i=j; continue; } }
+    out.push(l); }
+  return out;
+}
 function parseRecipeText(text){
   { const ld=ldRecipeFromText(text); if(ld) return ld; }
-  text=String(text||'').replace(/<!--quelle:.*?-->/g,'');
-  const PC=preClean(text); text=PC.text;
+  text=String(text||'').replace(/<!--quelle:.*?-->/g,'').split('\n').map(fixChars).join('\n');
+  const PC=preClean(text); text=PC.text; const en=isEn(text);
   const r = {title:'', intro:'', ingredientsText:'', stepsText:'', notes:'', servings:null, servingsUnit:'', prep:null, cook:null, rest:null, difficulty:'', shelfLife:'', tags:[], source:{}};
   let lines = String(text||'').replace(/\r/g,'').replace(/\u00a0/g,' ').split('\n').map(l=>l.replace(/\s+/g,' ').trim());
-  lines = joinWrapped(lines);
+  lines = joinWrapped(en ? metaLines(lines) : lines);
+  const stepHead=en ? lines.findLastIndex(l=>H_STEP.test(hdr(l))) : -1;
   // Sektionen markieren
   let sec='pre', lastPre='', skipTeaser=false; const blocks={pre:[],ing:[],step:[],post:[]};
   const meta=[];
@@ -1091,6 +1118,8 @@ function parseRecipeText(text){
     if(H_NOTES.test(hdr(l)) && sec!=='pre'){ sec='post'; continue; }
     const lh0=hdr(l);
     // Metazeilen
+    if(en && sec!=='step' && l.length<60 && META_EN.test(l)){ meta.push(l); continue; }
+    if(en && sec!=='step' && l.length<60){ const sm=l.match(SERV_EN); if(sm){ r.servings=+sm[1]; r.servingsUnit=/^(as|with|or|and|generously|hungry|adults?)$/i.test(sm[3]||'')?'':(sm[3]||''); continue; } }
     if(/^(zeitbedarf|zubereitungszeit|arbeitszeit|kochzeit|backzeit|ruhezeit|gesamtzeit|prep(?:aration)? time|cook(?:ing)? time|total time|dauer)\b/i.test(l) || (/^\d+\s*(?:[-–]\s*\d+\s*)?(min|minuten|std|stunden|h)\b/i.test(l) && l.length<45)){ meta.push(l); continue; }
     if(/^(schwierigkeit|schwierigkeitsgrad|difficulty|level)\b/i.test(l)){ meta.push(l); continue; }
     if(/^(haltbarkeit|hält sich|haltbar)\b/i.test(l)){ meta.push(l); continue; }
@@ -1119,7 +1148,7 @@ function parseRecipeText(text){
       let k=0; for(let j=i;j<Math.min(lines.length,i+4);j++) if(lines[j] && looksIng(lines[j])) k++;
       if(k>=2) sec='ing';
     }
-    if(sec==='ing' && l && !ING_RE.test(l) && !/[,;]\s*\d/.test(l) && !/^(etwas|einige|ein paar|some|a|an|optional|nach belieben)\b/i.test(l) && (l.split(/\s+/).length>=9 || (/[.!?]$/.test(l) && l.split(/\s+/).length>=4))){ sec='step'; }
+    if(sec==='ing' && i>stepHead && l && !ING_RE.test(l) && !/[,;]\s*\d/.test(l) && !/^(etwas|einige|ein paar|some|a|an|optional|nach belieben)\b/i.test(l) && (l.split(/\s+/).length>=9 || (/[.!?]$/.test(l) && l.split(/\s+/).length>=4))){ sec='step'; }
     if(sec==='ing' && /^\d+[.)]\s+[A-ZÄÖÜ]/.test(l) && l.length>40){ sec='step'; }
     blocks[sec].push(l); if(sec==='pre') lastPre=l;
   }
@@ -1130,7 +1159,7 @@ function parseRecipeText(text){
     r.title = pre[firstIdx]; pre.splice(firstIdx,1);
     const nxt = pre.findIndex(x=>x);
     if(nxt===firstIdx && pre[nxt] && pre[nxt].length<60 && !/[.!?]$/.test(pre[nxt]) && blocks.ing.length){
-      r.title += ' – ' + pre[nxt]; pre.splice(nxt,1);
+      r.title += (STEP_STOP.test(r.title) || /\s–\s/.test(r.title) || /^(?:[a-zäöüß]|&)/.test(pre[nxt]) ? ' ' : ' – ') + pre[nxt]; pre.splice(nxt,1);
     }
   }
   r.title = r.title.replace(/\s+–\s+$/,'');
@@ -1145,8 +1174,8 @@ function parseRecipeText(text){
   for(const l of blocks.ing){
     if(!l){ flushBuf(); continue; }
     if(/:$/.test(l) && l.length<50 && !ING_RE.test(l)){ flushBuf(); ingLines.push('## '+l.replace(/:$/,'')); continue; }
-    if(buf && (/[,(\-]$/.test(buf) || (buf.match(/\(/g)||[]).length>(buf.match(/\)/g)||[]).length || (/^[a-zäöüß(]/.test(l) && l.split(/\s+/).length<=2 && !/\d/.test(l) && !/^(etwas|reichlich|mehrere|einige|wenig|ein paar)\b/i.test(l)) || (/^[a-zäöüß]/.test(l) && !/\d/.test(l) && !/^(a|an|some|etwas|eine?|zest|juice|sea)\b/i.test(l) && !/^[a-zäöüß]+\s+(und|and|oder|or)\s/.test(l) && /\b(aus|von|mit|in|of|with|for|und|and|or|oder)$/i.test(buf)))){ buf+=' '+l; continue; }
-    if(ING_HEAD.test(l.replace(/:$/,'')) && !/\d/.test(l)){ flushBuf(); ingLines.push('## '+l.replace(/:$/,'')); continue; }
+    if(buf && (/[,(\-]$/.test(buf) || (buf.match(/\(/g)||[]).length>(buf.match(/\)/g)||[]).length || (/^[a-zäöüß(]/.test(l) && l.split(/\s+/).length<=2 && !/\d/.test(l) && !(en && ING_START_EN.test(l)) && !/^(etwas|reichlich|mehrere|einige|wenig|ein paar)\b/i.test(l)) || (/^[a-zäöüß]/.test(l) && !/\d/.test(l) && !/^(a|an|some|etwas|eine?|zest|juice|sea)\b/i.test(l) && !/^[a-zäöüß]+\s+(und|and|oder|or)\s/.test(l) && /\b(aus|von|mit|in|of|with|for|und|and|or|oder)$/i.test(buf)))){ buf+=' '+l; continue; }
+    if((ING_HEAD.test(l.replace(/:$/,'')) || (en && ING_HEAD_EN.test(l))) && !/\d/.test(l)){ flushBuf(); ingLines.push('## '+l.replace(/:$/,'')); continue; }
     flushBuf(); buf=l;
   }
   flushBuf();
@@ -1190,8 +1219,8 @@ function parseRecipeText(text){
     if(d==null) continue;
     if(/einweich|ruhe|ruhen|kühl|marinier|über nacht|rest|chill|soak|gehen/.test(lm)) r.rest=(r.rest||0)+d;
     else if(/koch|back|gar|schmor|cook|bake|roast/.test(lm)) r.cook=(r.cook||0)+d;
-    else if(/zubereit|arbeit|prep|vorbereit/.test(lm)) r.prep=(r.prep||0)+d;
-    else if(/gesamt|total|dauer/.test(lm)) r.total=d;
+    else if(/zubereit|arbeit|prep|vorbereit|active|hands-on/.test(lm)) r.prep=(r.prep||0)+d;
+    else if(/gesamt|total|dauer|ready/.test(lm)) r.total=d;
   }
   if(!r.ingredientsText){
     const prose=[r.title, r.intro, r.stepsText.replace(/^##.*$/gm,'')].filter(Boolean).join('\n');
@@ -3268,6 +3297,17 @@ function backup(){
   const d=new Date(); saveFile(`rezeptkasten-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`, data, 'application/json');
 }
 
+/* Sprache eines Textes: Zählt typische kurze Wörter und Küchenwörter. Englisch nur, wenn sie klar überwiegen */
+const EN_W=new Set('the and with of until for add into heat minutes minute mins hour hours cup cups tbsp tsp teaspoon teaspoons tablespoon tablespoons ounce ounces pound oz lb lbs oven to a an or cook stir then from it is are you your chopped sliced diced minced peeled fresh freshly large small ground finely ingredients method directions instructions serves servings clove cloves bake whisk preheat serve sugar flour butter eggs water oil pepper about over'.split(' '));
+const DE_W=new Set('und der die das mit den dem des etwas bis oder ca el tl ein eine einen einem einer im auf zu zum zur für geben backen aus von vom nach bei sich ist sind dann nicht gehackt geschnitten frisch frische kleine große zutaten zubereitung minuten stunden grad ofen stück prise bund zehe zehen dose zucker mehl eier wasser öl salz pfeffer zwiebel zwiebeln knoblauch lassen über unter'.split(' '));
+function langCount(t){ let en=0, de=0; for(const w of String(t||'').toLowerCase().match(/[a-zäöüß]+/g)||[]){ if(EN_W.has(w)) en++; else if(DE_W.has(w)) de++; } return {en,de}; }
+const isEn=t=>{ const c=langCount(t); return c.en>=3 && c.en>c.de*2; };
+/* Verwechselte Zeichen neben Zahlen, in jeder Sprache: O,5 → 0,5 · 135 mI → 135 ml · 1OO g → 100 g · l50 g → 150 g */
+function fixChars(l){
+  return l.replace(/\bO(?=[,.]\d)/g,'0').replace(/(\d)O(?=O*(?:\d|\s?(?:g|kg|ml|cl|l|Min|Grad)\b|\s?°))/g,'$10').replace(/(\d)O(?=\d|\s?(?:g|kg|ml|cl|l|Min|Grad)\b|\s?°)/g,'$10')
+    .replace(/(^|[\s(])[lI](?=\d{1,3}\s?(?:g|kg|ml|cl|Min|Grad)\b)/g,'$11').replace(/([\d½⅓⅔¼¾⅛]\s?)m[I|](?![A-Za-zÄÖÜäöüß|])/g,'$1ml').replace(/°?\s?℉/g,'°F').replace(/°?\s?℃/g,'°C');
+}
+
 /* ===================== Texterkennung (lokal, PaddleOCR) ===================== */
 let OCR=null, ocrLoading=null;
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('script')); document.head.appendChild(s); }); }
@@ -3376,6 +3416,11 @@ async function recognize(o, src, b, opt={}){
   cx.fillStyle='#fff'; cx.fillRect(0,0,cw,ch);
   cx.setTransform(b.ux, vx, b.uy, vy, -(b.ux*b.c0[0]+b.uy*b.c0[1]), -(vx*b.c0[0]+vy*b.c0[1]));
   cx.drawImage(src,0,0);
+  let line=crop; try{ line=await fracLine(o, crop); }catch(e){}
+  const r=await readLine(o, line, opt); r.text=fracSigns(r.text); return r;
+}
+async function readLine(o, crop, opt={}){
+  const cw=crop.width, ch=crop.height;
   const rw=Math.min(3200,Math.max(8,Math.ceil(48*cw/ch))), W=Math.max(320,rw);
   const r=document.createElement('canvas'); r.width=rw; r.height=48; const rc=r.getContext('2d'); rc.imageSmoothingQuality='high'; if(opt.contrast) rc.filter='grayscale(1) contrast(1.6)'; rc.drawImage(crop,0,0,rw,48);
   const d=rc.getImageData(0,0,rw,48).data, P=48*W, f=new Float32Array(3*P);
@@ -3386,6 +3431,64 @@ async function recognize(o, src, b, opt={}){
   for(let k=0;k<T;k++){ let mi=0, mv=-1; for(let c=0;c<C;c++){ const v=p[k*C+c]; if(v>mv){ mv=v; mi=c; } }
     if(mi && mi!==prev){ txt+=o.chars[mi]||''; cs+=mv; n++; } prev=mi; }
   return {text:txt.trim(), conf:n?cs/n:0};
+}
+/* Bruchzeichen (⅔ ¼ …): Das Modell kennt nur ½ ¼ ¾ und verwechselt sie. Deshalb das Zeichen im Bild suchen (Schrägstrich, kleine Ziffer
+   oben links und unten rechts), beide Ziffern einzeln lesen und im Bild durch „2/3“ in normaler Größe ersetzen, das sicher gelesen wird. */
+const FRAC_SIGN={'1/2':'½','1/3':'⅓','2/3':'⅔','1/4':'¼','3/4':'¾','1/8':'⅛','1/5':'⅕','2/5':'⅖'};
+const fracSigns=t=>t.replace(/(^|[^\d\/.,])(\d{1,2}\s?)?([1-3])\/([2-58])(?![\d\/])/g,(m,a,w,n,d)=>FRAC_SIGN[n+'/'+d] ? a+(w?w.trim()+' ':'')+FRAC_SIGN[n+'/'+d] : m).replace(/([½⅓⅔¼¾⅛⅕⅖])(?=[A-Za-zÄÖÜäöü])/g,'$1 ');
+function findFracs(crop){
+  const H=96, k=H/crop.height, W=Math.round(crop.width*k); if(W<40 || W>9000) return [];
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(crop,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data, g=new Uint8Array(W*H), hist=new Array(256).fill(0);
+  for(let i=0;i<W*H;i++){ g[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11; hist[g[i]]++; }
+  let sum=0; hist.forEach((n,i)=>sum+=n*i); let wb=0, sb=0, bv=-1, th=128;
+  for(let i=0;i<256;i++){ wb+=hist[i]; if(!wb || wb===W*H) continue; sb+=hist[i]*i; const mb=sb/wb, mf=(sum-sb)/(W*H-wb), v=wb*(W*H-wb)*(mb-mf)**2; if(v>bv){ bv=v; th=i; } }
+  let dark=0; for(let i=0;i<=th;i++) dark+=hist[i]; const inv=dark>W*H/2;
+  const ink=(px,py)=>px>=0&&py>=0&&px<W&&py<H&&((g[py*W+px]<=th)!==inv);
+  // dünne Schrägstriche sind blasser als die Ziffern: dafür eine weichere Schwelle
+  let hg=0; hist.forEach((n,i)=>{ if(n>hist[hg]) hg=i; }); const t2=th+(hg-th)*.55, soft=(px,py)=>px>=0&&py>=0&&px<W&&py<H&&((g[py*W+px]<=t2)!==inv);
+  const cand=[], mid=H>>1;
+  for(let my=mid-8;my<=mid+8;my+=8) for(let mx=8;mx<W-8;mx++){ if(!soft(mx,my)) continue;
+    for(let q=.3;q<=1.1;q+=.08){ let a=my, b=my; while(a>0 && soft(Math.round(mx+(my-a+1)*q),a-1)) a--; while(b<H-1 && soft(Math.round(mx-(b+1-my)*q),b+1)) b++;
+      if(b-a>=H*.34) cand.push({mx,my,q,a,b,len:b-a}); } }
+  cand.sort((p,q)=>q.len-p.len);
+  const out=[], used=[];
+  for(const s of cand){ const X=y=>s.mx+(s.my-y)*s.q, cx=X((s.a+s.b)/2), S=s.b-s.a; if(used.some(u=>Math.abs(u-cx)<S*.3)) continue;
+    // Strichbreite, dann den Schrägstrich ausblenden und die Teile links und rechts davon suchen
+    let tw=[]; for(let y=s.a+2;y<s.b-2;y+=3){ let l=Math.round(X(y)), r=l; while(soft(l-1,y)) l--; while(soft(r+1,y)) r++; tw.push([X(y)-l,r-X(y)]); }
+    const med=i=>tw.map(t=>t[i]).sort((p,q)=>p-q)[tw.length>>1]; const tl=med(0)+1.5, tr=med(1)+1.5; if(tl+tr>S*.4) continue;
+    const x0=Math.max(0,Math.floor(cx-S*1.5)), x1=Math.min(W,Math.ceil(cx+S*1.5)), w=x1-x0, lab=new Int32Array(w*H), parts=[];
+    const on=(px,py)=>ink(px,py) && !(py>=s.a-2 && py<=s.b+2 && px>=X(py)-tl && px<=X(py)+tr);
+    for(let y=0;y<H;y++) for(let px=x0;px<x1;px++){ if(lab[y*w+px-x0] || !on(px,y)) continue;
+      const id=parts.length+1, p={id,l:px,r:px,t:y,b:y,n:0}, st=[[px,y]]; lab[y*w+px-x0]=id;
+      while(st.length){ const [u,v]=st.pop(); p.n++; p.l=Math.min(p.l,u); p.r=Math.max(p.r,u); p.t=Math.min(p.t,v); p.b=Math.max(p.b,v);
+        for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ const e=u+dx, f=v+dy; if(e<x0||e>=x1||f<0||f>=H||lab[f*w+e-x0]||!on(e,f)) continue; lab[f*w+e-x0]=id; st.push([e,f]); } }
+      parts.push(p); }
+    const join=ps=>ps.length ? {ids:ps.map(p=>p.id), l:Math.min(...ps.map(p=>p.l)), r:Math.max(...ps.map(p=>p.r)), t:Math.min(...ps.map(p=>p.t)), b:Math.max(...ps.map(p=>p.b))} : null;
+    const pick=(ps,side)=>{ ps=ps.filter(p=>p.n>12); const big=ps.filter(p=>p.b-p.t>=S*.3).sort((p,q)=>side<0?q.r-p.r:p.l-q.l)[0]; if(!big) return null; return join(ps.filter(p=>p===big || (p.l<=big.r && p.r>=big.l))); };
+    const N=pick(parts.filter(p=>(p.l+p.r)/2<X((p.t+p.b)/2) && p.t>=s.a-S*.25 && p.b<=s.a+S*.74), -1), D=pick(parts.filter(p=>(p.l+p.r)/2>X((p.t+p.b)/2) && p.t>=s.a+S*.26 && p.b<=s.b+S*.25), 1);
+    if(!N || !D || N.b-N.t<S*.32 || D.b-D.t<S*.32 || N.r-N.l>S*.75 || D.r-D.l>S*.75 || cx-N.r>S*.5 || D.l-cx>S*.5) continue;
+    used.push(cx);
+    // beide Ziffern nebeneinander auf Weiß
+    const z=document.createElement('canvas'); z.width=150; z.height=48; const zx=z.getContext('2d'); zx.fillStyle='#fff'; zx.fillRect(0,0,150,48); zx.imageSmoothingQuality='high';
+    [[N,30],[D,85]].forEach(([p,at])=>{ const pw=p.r-p.l+1, ph=p.b-p.t+1, e=document.createElement('canvas'); e.width=pw; e.height=ph; const ex=e.getContext('2d'), im=ex.createImageData(pw,ph);
+      for(let y=0;y<ph;y++) for(let u=0;u<pw;u++){ const i=(y*pw+u)*4, hit=p.ids.includes(lab[(y+p.t)*w+u+p.l-x0]); im.data[i]=im.data[i+1]=im.data[i+2]=0; im.data[i+3]=hit?255:0; }
+      ex.putImageData(im,0,0); zx.drawImage(e,at,8,pw*32/ph,32); });
+    out.push({l:N.l/k, r:(D.r+1)/k, t:s.a/k, b:s.b/k, z});
+  }
+  return out.sort((p,q)=>p.l-q.l);
+}
+async function fracLine(o, crop){
+  const fs=[]; for(const f of findFracs(crop)){ const m=(await readLine(o,f.z)).text.replace(/[lI|i!]/g,'1').replace(/\s/g,'').match(/^(\d)(\d)$/); if(m && FRAC_SIGN[m[1]+'/'+m[2]]) fs.push({...f, txt:m[1]+'/'+m[2]}); }
+  if(!fs.length) return crop;
+  const S=Math.max(...fs.map(f=>f.b-f.t)), c=document.createElement('canvas'), H=crop.height, fw=Math.ceil(S*2.6); c.width=crop.width+fs.length*fw; c.height=H; const x=c.getContext('2d');
+  const px=crop.getContext('2d').getImageData(0,0,crop.width,H).data, lum=[]; for(let i=0;i<px.length;i+=4*7) lum.push([px[i]*.3+px[i+1]*.59+px[i+2]*.11,i]); lum.sort((p,q)=>p[0]-q[0]);
+  const col=i=>`rgb(${px[i]},${px[i+1]},${px[i+2]})`, bg=lum[lum.length>>1][1], lo=lum[Math.floor(lum.length*.02)], hi=lum[Math.floor(lum.length*.98)], m=lum[lum.length>>1][0];
+  const fg=m-lo[0]>=hi[0]-m ? lo[1] : hi[1];
+  x.fillStyle=col(bg); x.fillRect(0,0,c.width,H); x.textBaseline='alphabetic'; x.font=`${S*1.36}px Arial, Helvetica, sans-serif`;
+  let from=0, at=0; for(const f of fs){ const w=Math.max(0,f.l-from); if(w>0){ x.drawImage(crop,from,0,w,H,at,0,w,H); at+=w; } at+=S*.45; x.fillStyle=col(fg); x.fillText(f.txt,at,f.b); at+=x.measureText(f.txt).width+S*.3; from=f.r; }
+  const w=crop.width-from; if(w>0){ x.drawImage(crop,from,0,w,H,at,0,w,H); at+=w; }
+  const r=document.createElement('canvas'); r.width=Math.ceil(at); r.height=H; r.getContext('2d').drawImage(c,0,0); return r;
 }
 /* Spalten erkennen und in Lesereihenfolge bringen: Zeilen werden zu Textflüssen verkettet */
 function layoutText(lines, pageW, rules={h:[],v:[]}, keep=null){
@@ -3469,11 +3572,12 @@ function* wordVariants(w){
   for(let mask=1; mask<(1<<n); mask++){ const l=[...w]; for(let k=0;k<n;k++) if(mask&(1<<k)) l[idx[k]]=CONF[w[idx[k]]][0]; yield l.join(''); }
   if(w.length>=6) for(let i=1;i<w.length;i++) for(const ch of 'äöüß') yield w.slice(0,i)+ch+w.slice(i);
 }
-function fixWord(o,w){
+function fixWord(o,w,en){
   const m=w.match(/^([^A-Za-zÄÖÜäöüßáàóúù]*)([A-Za-zÄÖÜäöüßáàóúù]+)([^A-Za-zÄÖÜäöüßáàóúù]*)$/);
   if(!m || m[2].length<3) return w;
   let core=m[2];
   const lw=LEARN[core.toLowerCase()]; if(lw && lw.n>=1) return m[1]+matchCase(core,lw.to)+m[3];
+  if(en) return w; // das Wörterbuch ist deutsch
   const core2=core.replace(/(?<=[a-zäöü])B(?=[a-zäöü])/g,'ß');
   const s0=wordScore(o,core2);
   if(s0>=1000) return m[1]+core2+m[3];
@@ -3497,14 +3601,18 @@ function segmentWord(o, w){
   let out=[], k=0; for(const c of best[n].cut){ out.push(w.slice(k,c)); k=c; }
   return out.join(' ');
 }
-function fixLine(o,l){
+function fixLine(o,l,en){
+  { const c=langCount(l); if(en ? c.de>=2 && c.de>c.en : c.en>=3 && !c.de) en=!en; } // zweisprachige Seiten: Zeile entscheidet
+  l=fixChars(l).replace(/^(\d{1,3})(?=[A-ZÄÖÜ][a-zäöüß]{2})/,'$1 ').replace(/(\d)(?=(?:Grad|Minuten|Stunden|cups?|tbsp|tsp|oz|lbs?|minutes|mins?)\b)/g,'$1 ').replace(/\b(for|about|into|to|of|and|with|add|at|bis|auf|für|etwa|mit)(?=[\d½⅓⅔¼¾⅛])/g,'$1 ').replace(/([a-zäöüß])(?=[½⅓⅔¼¾⅛])/g,'$1 ');
+  if(en) return l.replace(/(\d)(?=(?:g|kg|ml|l)\b)/g,'$1 ').replace(/(^|\s)[Il|](?=\s(?:tsp|tbsp|cups?|oz|lb|teaspoons?|tablespoons?|pound|clove|large|small|medium|can|tin)\b)/g,'$11').split(' ').map(w=>fixWord(o,w,true)).join(' ');
+  l=l.replace(/(^|\s)([13]\/[248])1\s?(?=[A-ZÄÖÜ][a-zäöü])/g,'$1$2 l ').replace(/([\d½⅓⅔¼¾⅛])\s?[IL](?=[A-ZÄÖÜ][a-zäöü])/g,'$1 l ').replace(/([\d½⅓⅔¼¾⅛])\s?I(?=\s[A-ZÄÖÜa-zäöü])/g,'$1 l');
   if(l.length<40 && /^[Il|]\s+\S/.test(l) && l.split(/\s+/).length<=5 && /^[Il|]\s+(tsp|tbsp|cups?|oz|lb|EL|TL|g|kg|ml|l|[A-ZÄÖÜ][a-zäöü])/.test(l)) l='1'+l.slice(1);
   l=l.replace(/(^|\s)[ıI|l](?=\s?(?:TL|EL|Dose|Bund|Kopf|Prise|Msp|Pck|Glas|Becher)\b)/g,'$11');
   l=l.replace(/(\d)o(?=\d|\s?(?:g|ml|kg|cl|Min)\b)/g,'$10').replace(/(\d)o(?=\d|\s?(?:g|ml|kg|cl|Min)\b)/g,'$10').replace(/^\/\s?(?=(TL|EL)\b)/,'½ ').replace(/\bItr\b/g,'l').replace(/\bO(?=[,.]\d)/g,'0').replace(/\b(\d+)o\b/g,'$10');
   l=l.replace(/(?<=\d)(EL|TL|g|gr|kg|ml|l|cl)\b/g,' $1');
   l=l.replace(/\b([1-9])o\b/g,'$10').replace(/(^|\s)ı\s?l\b/g,'$11 l').replace(/(^|\s)[iI]l(?=\s+[A-ZÄÖÜ])/g,'$11 l');
   l=l.replace(/^(\d)\s?%\s?/,'$1½ ').replace(/^[#%Y*]\s?(?=(l|ml|g|kg|TL|EL|Tasse|Bund|Dose|Becher|Prise)\b)/,'? ');
-  l=l.replace(/\b(\d*[05])8(?=\s+[A-ZÄÖÜa-zäöü]|\))/g,'$1 g');
+  l=l.replace(/\b(\d*[05])8(?=\s+(?!(?:Min|Std|Stund|Sek|Grad|cm|mm|ml|cl|kg|Stück|Personen|Portionen|bis)|(?:g|l|h|EL|TL|x)\b)[A-ZÄÖÜa-zäöü]|\))/g,'$1 g');
   l=l.replace(/^(\d+)\.(?=[A-ZÄÖÜ])/,'$1. ').replace(/(^|\s)[sS]0(?=\s?(g|ml|cl|kg)\b)/g,'$150');
   return l.split(' ').map(w=>fixWord(o,w)).join(' ');
 }
@@ -3549,7 +3657,7 @@ async function ocrLines(o, src, label, keep, dropEdge, hi){
     const cs=[b.c0,[b.c0[0]+b.ux*b.w,b.c0[1]+b.uy*b.w],[b.c0[0]+b.ux*b.w-b.uy*b.h,b.c0[1]+b.uy*b.w+b.ux*b.h],[b.c0[0]-b.uy*b.h,b.c0[1]+b.ux*b.h]].map(p=>rotPt(p,CX,CY,ca,sa));
     const xs=cs.map(p=>p[0]), ys=cs.map(p=>p[1]);
     const ccx=(b.x0+b.x1)/2, ccy=(b.y0+b.y1)/2; const inK = !keep || (ccx>=keep[0] && ccx<=keep[0]+keep[2] && ccy>=keep[1] && ccy<=keep[1]+keep[3]);
-    lines.push({x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys), text:fixLine(o, r.text), conf:r.conf, inK, ang:Math.atan2(b.uy,b.ux)});
+    lines.push({x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys), text:r.text, conf:r.conf, inK, ang:Math.atan2(b.uy,b.ux)});
   }
   let rules={h:[],v:[]}; try{ rules=findRules(src); }catch(e){}
   return {lines, rules};
@@ -3635,7 +3743,7 @@ async function runOCR(files){
   const o = await loading;
   if(o instanceof Error || !o){ ocrProgress('Die Texterkennung konnte nicht geladen werden. Beim ersten Mal braucht es Internet; auf sehr alten Geräten läuft sie nicht. Text kopieren und einfügen funktioniert immer.', 0); return; }
   const area=r=>r[2]*r[3], inR=(x,y,r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
-  const res=[];
+  const res=[], read=[]; let en=false;
   try{
     let n=0; const total=jobs.reduce((s,j)=>s+Math.max(1,j.rects.length),0);
     for(const j of jobs){
@@ -3644,6 +3752,11 @@ async function runOCR(files){
       for(const g of regs){ n++; const rc=regionCanvas(j.img, g.r); const r=await ocrLines(o, rc.c, total>1?`Bereich ${n} von ${total}`:'Erkenne Text', rc.keep, jobs.length>1, {img:j.img, ox:rc.ox, oy:rc.oy, s:rc.s});
         r.lines.forEach(l=>{ l.icx=rc.ox+(l.x0+l.x1)/2/rc.s; l.icy=rc.oy+(l.y0+l.y1)/2/rc.s; l.h=(l.y1-l.y0)/rc.s; });
         out.push({g, rc, r}); }
+      read.push({j, out});
+    }
+    en=isEn(read.flatMap(x=>x.out.flatMap(y=>y.r.lines.map(l=>l.text))).join('\n'));
+    for(const {j,out} of read){
+      out.forEach(x=>x.r.lines.forEach(l=>l.text=fixLine(o,l.text,en)));
       // überlappende Rahmen: jede Zeile nur in einem Rahmen (dem kleineren, in dem sie liegt)
       for(const A of out){ if(!A.g.r) continue; A.r.lines=A.r.lines.filter(l=>!out.some(B=>B!==A && B.g.r && inR(l.icx,l.icy,B.g.r) && (!inR(l.icx,l.icy,A.g.r) || area(B.g.r)<area(A.g.r)))); }
       const regions=out.map(x=>({t:x.g.t, lines:x.r.lines, text:layoutText(x.r.lines, x.rc.c.width, x.r.rules, x.rc.keep)}));
@@ -3654,8 +3767,8 @@ async function runOCR(files){
   // Titel: Titel-Rahmen, sonst größte Zeile
   let title='';
   const tRegs=ordered.flatMap(j=>j.regions.filter(r=>r.t==='title'));
-  if(tRegs.length) title=titleFromLines(tRegs.flatMap(r=>r.lines), true);
-  else { const al=ordered.length?ordered[0].regions.flatMap(r=>r.lines):[]; title=titleFromLines(al, false); }
+  if(tRegs.length) title=titleFromLines(tRegs.flatMap(r=>r.lines), true, en);
+  else { const al=ordered.length?ordered[0].regions.flatMap(r=>r.lines):[]; title=titleFromLines(al, false, en); }
   // Texte je Art; mehrere Rahmen einer Art im selben Bild = getrennte Listen, über Bilder hinweg = Fortsetzung
   const grp={ing:[], step:[]}, auto=[], notes=[]; let derivedFromProse=false;
   for(const j of ordered){ const k={ing:0, step:0};
@@ -3687,7 +3800,7 @@ async function runOCR(files){
   if(draft.title) draft.title=decap(draft.title);
   if(title && (tRegs.length || !draft._titleStrong)){ draft.title=decap(title); if(draft.intro && draft.intro.startsWith(title)) draft.intro=draft.intro.slice(title.length).trim(); re=true; }
   // Wörter, die erst nach dem Zusammenfügen getrennter Zeilen vollständig sind, noch einmal prüfen
-  const fixT=s=>String(s||'').replace(/[A-Za-zÄÖÜäöüßáàóúùôâûāō]{4,}/g, w=>fixWord(o,w));
+  const fixT=s=>String(s||'').replace(/[A-Za-zÄÖÜäöüßáàóúùôâûāō]{4,}/g, w=>fixWord(o,w,en));
   draft.ingGroups.forEach(g=>g.text=fixT(g.text)); draft.stepGroups.forEach(g=>g.text=fixT(g.text)); draft.title=fixT(draft.title); re=true;
   if(re){ const msg=$('#parseMsg').textContent, p=$('#pasteText').value; renderEditor(true); $('#pasteText').value=p; $('#parseMsg').textContent=msg; }
   draft._ocrWords=[...new Set((txt.match(/[A-Za-zÄÖÜäöüß]{4,}/g)||[]))];
@@ -3747,11 +3860,11 @@ const cleanTitle=s=>{
   return t;
 };
 const joinT=(a,b)=> !a ? b : (/[A-Za-zÄÖÜäöüß]-$/.test(a) ? a+b : a+' '+b);
-function titleFromLines(lines, isFrame){
+function titleFromLines(lines, isFrame, en){
   const angs=lines.map(l=>l.ang||0).sort((x,y)=>x-y), ma=angs[Math.floor(angs.length/2)]||0;
   const ok=lines.filter(l=>l.conf>=(isFrame?0.6:0.8) && Math.abs((l.ang||0)-ma)<0.15 && (l.text.match(/[A-Za-zÄÖÜäöüß]/g)||[]).length>=(isFrame?3:4) && !NOISE.test(l.text) && !H_ING.test(hdr(l.text)) && !H_STEP.test(hdr(l.text)) && !H_NOTES.test(hdr(l.text)));
   // Zeilen aus lauter unbekannten Wörtern (z. B. fremde Schrift, als Buchstabensalat gelesen) sind kein Titel
-  const realWords=t=>{ const ws=(t.match(/[A-Za-zÄÖÜäöüß]{3,}/g)||[]); if(!ws.length||!OCR) return true; return ws.filter(w=>wordScore(OCR,w)>0).length >= Math.ceil(ws.length/2); };
+  const realWords=t=>{ const ws=(t.match(/[A-Za-zÄÖÜäöüß]{3,}/g)||[]); if(!ws.length||!OCR||en) return true; return ws.filter(w=>wordScore(OCR,w)>0).length >= Math.ceil(ws.length/2); };
   { const mh=Math.max(...ok.map(l=>l.h)); for(let i=ok.length-1;i>=0;i--) if(!realWords(ok[i].text) && (ok[i].h<mh*0.9 || ok[i].conf<0.92)) ok.splice(i,1); }
   if(!ok.length) return '';
   const hs=ok.map(l=>l.h).sort((x,y)=>x-y), med=hs[Math.floor(hs.length/2)], mx=hs[hs.length-1];
