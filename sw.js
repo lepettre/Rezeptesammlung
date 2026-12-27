@@ -58,8 +58,6 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  // Andere Seiten im selben Ordner (werkzeug/, entwurf/) gehen am Cache vorbei, sonst läge ihre Seite unter der Adresse der App
-  if (req.mode === 'navigate' && !/^(index\.html)?$/.test(url.href.split(/[?#]/)[0].slice(self.registration.scope.length))) return;
   // App-Seite: sofort aus dem Cache (startet auch im Flugmodus ohne Warten), im Hintergrund still erneuern
   if (req.mode === 'navigate') {
     e.respondWith((async () => {

@@ -332,6 +332,14 @@ body.nophotos.selmode #results .card{ padding-right:40px; } body.nophotos.selmod
 @media(min-width:900px){ .srow{ margin:0; padding:0 0 4px; scroll-padding:0; } .srow .rtile{ flex-basis:calc((100% - 5*var(--gg))/6); } }
 .gsec{ margin:var(--s2) 0; }
 .sheet:focus{ outline:none; }
+/* Auswahl der Rezepte vor dem Übernehmen */
+.pkall,.pkg label{ display:grid; grid-template-columns:20px 1fr; gap:12px; align-items:center; min-height:44px; padding:8px 0; box-sizing:border-box; }
+.pklist{ max-height:44vh; overflow:auto; border-block:1px solid var(--line); margin-bottom:16px; }
+.pkg{ display:grid; grid-template-columns:32px 1fr; } .pkg .pkc{ min-height:60px; align-self:start; } .pkg+.pkg{ border-top:1px solid var(--line); }
+.pkall input,.pkg input{ width:20px; height:20px; margin:0; accent-color:var(--rot); }
+.pkg summary{ display:grid; grid-template-columns:1fr 20px; align-items:center; min-height:60px; padding:8px 0; cursor:pointer; list-style:none; } .pkg summary::-webkit-details-marker{ display:none; }
+.pkg summary::after{ content:""; grid-area:1/2/3/3; width:8px; height:8px; border:solid var(--ink2); border-width:0 2px 2px 0; transform:rotate(45deg); } .pkg details[open] summary::after{ transform:rotate(-135deg); }
+.pkg small{ font-size:14px; color:var(--ink2); }
 .ggrid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:var(--gg); }
 @media(min-width:700px){ .ggrid{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
 .gang{ display:flex; align-items:center; gap:12px; min-width:0; min-height:56px; padding:8px 0; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); text-align:left; }
@@ -3239,7 +3247,7 @@ async function copyText(t){
 }
 
 /* ===================== Import & Backup ===================== */
-async function importFile(file){
+async function importFile(file, pick){
   if(!file) return;
   const text = await file.text();
   let items=[], from='', kind='', inColls=[];
@@ -3290,6 +3298,7 @@ async function importFile(file){
     toast(msg ? msg+(foreign?` – von ${from}`:'') : 'Nichts Neues dabei');
     if(items.length===1 && lastId) go({v:'detail', id:lastId}); else go({v:'list'});
   };
+  if(pick){ pickSheet(items.filter(it=>!getR(it.id)), inColls, (list,cs)=>{ items=list; inColls=cs; doImport(false); }); return; }
   const maybeMine = foreign && !myName();
   if(items.length===1 && !dupes && !maybeMine){ closeSheet(); doImport(false); return; }
   const set=!!$('.sets');
@@ -3306,7 +3315,7 @@ async function importFile(file){
   if($('#impNew')) $('#impNew').onclick=()=>run(false);
   if($('#impUpd')) $('#impUpd').onclick=()=>run(true);
 }
-/* Rezeptpaket mit Passwort: Adresse mit #freebie oder #freebie in der Suche. freebie.bin liegt neben der Seite, erstellt mit werkzeug/paket.html.
+/* Rezeptpaket mit Passwort: Adresse mit #freebie oder #freebie in der Suche. freebie.bin liegt neben der Seite, vom Autor außerhalb der App erstellt.
    Aufbau: 'RKP1', 16 Byte Salz, 12 Byte Startwert, danach AES-GCM über die gepackte JSON-Datei; Schlüssel aus dem Passwort per PBKDF2 */
 const isFreebie=t=>/^#freebie$/i.test(String(t||'').trim());
 const freebieDone=()=>{ try{ return localStorage.getItem('rkFreebie')==='1'; }catch(e){ return false; } };
@@ -3322,7 +3331,7 @@ function freebie(){
     ${isIOS()&&!isInstalled()?'<p>Lege die App zuerst auf dem Home-Bildschirm ab und öffne sie dort. Fragt sie nicht nach dem Passwort, gib #freebie in die Suche ein</p>':''}
     <form data-form="freebie"><label class="fld"><span>Passwort</span><input class="in" name="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <p id="frMsg" role="status" style="min-height:24px;margin:8px 0"></p>
-    <div class="stack"><button class="btn primary">Weiter</button><button type="button" class="btn ghost" data-act="closesheet">Abbrechen</button></div></form>`);
+    <div class="stack"><button class="btn primary fin">Weiter</button><button type="button" class="btn ghost fin" data-act="closesheet">Abbrechen</button></div></form>`);
 }
 async function freebieGo(f){
   const btn=f.querySelector('.primary'), say=t=>{ const m=f.querySelector('#frMsg'); if(m) m.textContent=t; }, pw=f.pw.value;
@@ -3333,10 +3342,30 @@ async function freebieGo(f){
     if(!res.ok) throw new Error('paket');
     const text=await openPaket(await res.arrayBuffer(), pw);
     if(!f.isConnected) return;
-    await importFile(new File([text],'rezepte.json'));
-    /* erst nach dem Übernehmen fragt die Adresse nicht mehr */
-    ['#impNew','#impUpd','#impMine'].forEach(k=>{ const x=$(k); if(x) x.addEventListener('click',()=>{ try{ localStorage.setItem('rkFreebie','1'); }catch(e){} }); });
+    await importFile(new File([text],'rezepte.json'), true);
   }catch(e){ say({netz:'Dafür ist eine Internetverbindung nötig',passwort:'Das Passwort stimmt nicht',paket:'Zurzeit gibt es keine Rezepte zum Freischalten'}[e.message]||'Die Rezepte lassen sich auf diesem Gerät nicht öffnen'); btn.disabled=false; }
+}
+/* Auswahl vor dem Übernehmen: nach Sammlungen geordnet, alles vorausgewählt. Ein Rezept in mehreren Sammlungen wird überall zugleich an- und abgewählt */
+function pickSheet(list, cs, done){
+  if(!list.length){ sheet(`<h2>Rezepte auswählen</h2><p>Du hast schon alle Rezepte</p><div class="stack"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`); return; }
+  const inC=(r,c)=>(r.memberships||[]).some(m=>m.c===c.id), rest=list.filter(r=>!cs.some(c=>inC(r,c))), on=new Set(list.map(r=>r.id));
+  const groups=[...cs.map(c=>({t:c.title,rs:list.filter(r=>inC(r,c))})), {t:cs.length?'Weitere Rezepte':'Rezepte',rs:rest}].filter(g=>g.rs.length);
+  sheet(`<h2>Rezepte auswählen</h2>
+    <label class="pkall"><input type="checkbox" id="pkAll"><b>Alle ${countTxt(list.length)}</b></label>
+    <div class="pklist">${groups.map((g,i)=>`<div class="pkg"><label class="pkc"><input type="checkbox" data-g="${i}" aria-label="${esc(g.t)}"></label><details><summary><b>${esc(g.t)}</b><small></small></summary>${g.rs.map(r=>`<label><input type="checkbox" data-r="${esc(r.id)}"><span>${esc(r.title)}</span></label>`).join('')}</details></div>`).join('')}</div>
+    <div class="stack"><button class="btn primary fin" id="pkGo"></button><button class="btn ghost fin" data-act="closesheet">Abbrechen</button></div>`, true);
+  const box=$('#scrim'), state=(el,n,all)=>{ el.checked=n===all; el.indeterminate=n>0&&n<all; };
+  const paint=()=>{
+    state($('#pkAll'),on.size,list.length);
+    box.querySelectorAll('[data-r]').forEach(x=>x.checked=on.has(x.dataset.r));
+    box.querySelectorAll('[data-g]').forEach(x=>{ const rs=groups[x.dataset.g].rs, n=rs.filter(r=>on.has(r.id)).length; state(x,n,rs.length); x.closest('.pkg').querySelector('small').textContent=n===rs.length?countTxt(n):`${n} von ${rs.length} ${rs.length===1?'Rezept':'Rezepten'}`; });
+    $('#pkGo').textContent=on.size?`${countTxt(on.size)} übernehmen`:'Rezepte übernehmen'; $('#pkGo').disabled=!on.size;
+  };
+  box.addEventListener('change',e=>{ const x=e.target, rs=x.id==='pkAll'?list:x.dataset.g?groups[x.dataset.g].rs:list.filter(r=>r.id===x.dataset.r); rs.forEach(r=>x.checked?on.add(r.id):on.delete(r.id)); paint(); });
+  $('#pkGo').onclick=()=>{ const sel=list.filter(r=>on.has(r.id)); if(!sel.length) return;
+    try{ localStorage.setItem('rkFreebie','1'); }catch(e){} /* danach fragt die Adresse nicht mehr */
+    closeSheet(); done(sel, cs.filter(c=>sel.some(r=>inC(r,c)))); };
+  paint();
 }
 addEventListener('hashchange',()=>{ if(!isFreebie(location.hash)) return; try{ history.replaceState({i:navIdx,r:route},''); }catch(e){} freebie(); });
 function backup(){
