@@ -1,5 +1,5 @@
 /* Rezeptesammlung – Offline-Cache. Bei Änderungen an index.html VERSION erhöhen. */
-const VERSION = 'v125';
+const VERSION = 'v126';
 const SHELL = 'rk-shell-' + VERSION;
 const OCR = 'rk-ocr-v4';
 const IMG = 'rk-img-v1';
@@ -58,6 +58,8 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
+  // Andere Seiten im selben Ordner (werkzeug/, entwurf/) gehen am Cache vorbei, sonst läge ihre Seite unter der Adresse der App
+  if (req.mode === 'navigate' && !/^(index\.html)?$/.test(url.href.split(/[?#]/)[0].slice(self.registration.scope.length))) return;
   // App-Seite: sofort aus dem Cache (startet auch im Flugmodus ohne Warten), im Hintergrund still erneuern
   if (req.mode === 'navigate') {
     e.respondWith((async () => {

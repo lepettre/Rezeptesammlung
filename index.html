@@ -1455,7 +1455,9 @@ async function initStore(){
   try{ if(navigator.storage && navigator.storage.persist) persisted = await navigator.storage.persist(); }catch(e){}
   onDataChanged();
   setTimeout(()=>backfillThumbs().catch(()=>{}),2500);
-  if(isNew && (pref.tour||0)<TOUR_V) tour(0);
+  const first=isNew && (pref.tour||0)<TOUR_V;
+  if(isFreebie(location.hash) && !freebieDone()){ freebie(); tourWait=first; }
+  else if(first) tour(0);
 }
 async function persist(r){
   r.updatedAt = Date.now(); delete r._local;
@@ -2313,7 +2315,8 @@ function renderList(){
     <p class="helplink"><button type="button" data-act="help">So funktioniert die App</button><span aria-hidden="true">·</span><button type="button" data-act="info">Version und Rechtliches</button></p>
   </div>
   <button class="fab" data-act="new">${ICON.plus}Hinzufügen</button>`;
-  $('#q').addEventListener('input', e=>{ filt.q=e.target.value; $('#qx').hidden=!filt.q; syncHome(); renderResults(); });
+  $('#q').addEventListener('input', e=>{ if(isFreebie(e.target.value)){ e.target.value=''; e.target.blur(); freebie(); }
+    filt.q=e.target.value; $('#qx').hidden=!filt.q; syncHome(); renderResults(); });
   $('#qx').addEventListener('click',()=>{ const q=$('#q'); q.value=''; filt.q=''; $('#qx').hidden=true; syncHome(); renderResults(); q.focus(); });
   renderHome(); renderFilters(); renderResults(); syncHome(); requestAnimationFrame(()=>fitWords(app));
 }
@@ -2848,6 +2851,7 @@ function unPick(i){const p=UNRES[i];if(!p||!phTarget)return;
  setRecipePhoto(phTarget,p.urls.regular,{name:p.user.name,link:p.user.links.html+'?utm_source=rezeptesammlung&utm_medium=referral'}).then(()=>toast('Foto übernommen'))}
 async function photoFromBlob(b){ const u=URL.createObjectURL(b); try{ const d=await shrinkDataURL(u,1100); await setRecipePhoto(phTarget,d,null); toast('Foto übernommen'); } finally{ URL.revokeObjectURL(u); } }
 function photoSheet(id){ sheet(`<h2>Coverfoto</h2><div class="ph-dr">${photoDrawerHTML(id)}</div><div class="stack" style="margin-top:14px"><button class="btn primary fin" data-act="closesheet">Fertig</button></div>`); unSearch((id==='draft'?draft.title:getR(id).title)||''); }
+document.addEventListener('submit',e=>{ const f=e.target.closest('form[data-form="freebie"]'); if(f){ e.preventDefault(); freebieGo(f); } });
 document.addEventListener('submit',e=>{ const f=e.target.closest('form[data-form="un"]'); if(!f) return; e.preventDefault(); const q=(f.q.value||'').trim(); if(q) unSearch(q); });
 document.addEventListener('change',e=>{ if(e.target.id==='phFile'){ const f=e.target.files[0]; e.target.value=''; if(f) photoFromBlob(f).catch(()=>toast('Bild nicht lesbar')); } });
 async function onPhotoPicked(file){
@@ -3302,6 +3306,39 @@ async function importFile(file){
   if($('#impNew')) $('#impNew').onclick=()=>run(false);
   if($('#impUpd')) $('#impUpd').onclick=()=>run(true);
 }
+/* Rezeptpaket mit Passwort: Adresse mit #freebie oder #freebie in der Suche. freebie.bin liegt neben der Seite, erstellt mit werkzeug/paket.html.
+   Aufbau: 'RKP1', 16 Byte Salz, 12 Byte Startwert, danach AES-GCM über die gepackte JSON-Datei; Schlüssel aus dem Passwort per PBKDF2 */
+const isFreebie=t=>/^#freebie$/i.test(String(t||'').trim());
+const freebieDone=()=>{ try{ return localStorage.getItem('rkFreebie')==='1'; }catch(e){ return false; } };
+async function openPaket(buf, pw){
+  const b=new Uint8Array(buf); if(new TextDecoder().decode(b.slice(0,4))!=='RKP1') throw new Error('paket');
+  const base=await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFKC').trim()), 'PBKDF2', false, ['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b.slice(4,20),iterations:600000}, base, {name:'AES-GCM',length:256}, false, ['decrypt']);
+  let zip; try{ zip=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(20,32)}, key, b.slice(32)); }catch(e){ throw new Error('passwort'); }
+  return new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+function freebie(){
+  sheet(`<h2>Rezepte freischalten</h2>
+    ${isIOS()&&!isInstalled()?'<p>Lege die App zuerst auf dem Home-Bildschirm ab und öffne sie dort. Fragt sie nicht nach dem Passwort, gib #freebie in die Suche ein</p>':''}
+    <form data-form="freebie"><label class="fld"><span>Passwort</span><input class="in" name="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <p id="frMsg" role="status" style="min-height:24px;margin:8px 0"></p>
+    <div class="stack"><button class="btn primary">Weiter</button><button type="button" class="btn ghost" data-act="closesheet">Abbrechen</button></div></form>`);
+}
+async function freebieGo(f){
+  const btn=f.querySelector('.primary'), say=t=>{ const m=f.querySelector('#frMsg'); if(m) m.textContent=t; }, pw=f.pw.value;
+  if(!pw.trim() || btn.disabled) return;
+  btn.disabled=true; say('Rezepte werden geladen');
+  try{
+    let res; try{ res=await fetch('freebie.bin',{cache:'no-store'}); }catch(e){ throw new Error('netz'); }
+    if(!res.ok) throw new Error('paket');
+    const text=await openPaket(await res.arrayBuffer(), pw);
+    if(!f.isConnected) return;
+    await importFile(new File([text],'rezepte.json'));
+    /* erst nach dem Übernehmen fragt die Adresse nicht mehr */
+    ['#impNew','#impUpd','#impMine'].forEach(k=>{ const x=$(k); if(x) x.addEventListener('click',()=>{ try{ localStorage.setItem('rkFreebie','1'); }catch(e){} }); });
+  }catch(e){ say({netz:'Dafür ist eine Internetverbindung nötig',passwort:'Das Passwort stimmt nicht',paket:'Zurzeit gibt es keine Rezepte zum Freischalten'}[e.message]||'Die Rezepte lassen sich auf diesem Gerät nicht öffnen'); btn.disabled=false; }
+}
+addEventListener('hashchange',()=>{ if(!isFreebie(location.hash)) return; try{ history.replaceState({i:navIdx,r:route},''); }catch(e){} freebie(); });
 function backup(){
   const data = JSON.stringify({format:'rezeptkasten', version:2, kind:'backup', name:myName(), exported:new Date().toISOString(), recipes:recipes.map(r=>{ const c={...r}; delete c._local; delete c.thumb; delete c.thumbKey; return c; }), ...(colls.length?{collections:colls}:{})}, null, 1);
   const d=new Date(); saveFile(`rezeptkasten-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`, data, 'application/json');
@@ -3899,7 +3936,8 @@ function ocrIntro(then){
 }
 
 /* ===================== PDF zum Drucken (iPhone/iPad als Home-Bildschirm-App) ===================== */
-const isIOSApp = () => (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent))) && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone);
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent));
+const isIOSApp = () => isIOS() && (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone);
 let pdfLoading=null;
 function preloadPDF(){ if(window.jspdf && window.PDF_FONTS) return Promise.resolve(); if(!pdfLoading) pdfLoading=Promise.all([window.jspdf?null:loadScript('pdf/jspdf.umd.min.js'), window.PDF_FONTS?null:loadScript('pdf/fonts.js')]).catch(e=>{ pdfLoading=null; throw e; }); return pdfLoading; }
 function buildPDF(r, doc0){
@@ -3981,7 +4019,9 @@ function sheet(html, modal){
   document.body.appendChild(s);
   const f=s.querySelector('.sheet'); f.tabIndex=-1; f.focus({preventScroll:true});
 }
-function closeSheet(){ const s=$('#scrim'); if(s){ s.remove(); if(s.onclosed) s.onclosed(); } }
+/* wartet die Begrüßung auf das Passwortfenster (tourWait), öffnet sie, sobald kein Fenster mehr offen ist */
+let tourWait=false;
+function closeSheet(){ const s=$('#scrim'); if(s){ s.remove(); if(s.onclosed) s.onclosed(); if(tourWait) setTimeout(()=>{ if(tourWait && !$('#scrim')){ tourWait=false; tour(0); } },0); } }
 let confirmCb=null;
 function confirmSheet(title, text, label, cb){ confirmCb=cb; sheet(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="stack"><button class="btn red" data-act="confirmyes">${esc(label)}</button><button class="btn" data-act="closesheet">Abbrechen</button></div>`); }
 let toastT;

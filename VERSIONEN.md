@@ -128,3 +128,4 @@ Rückblickend zusammengestellt. Die Versionsnummer ist die des Service Workers (
 - v123 (5.0): Englische Rezepte werden nicht mehr mit dem deutschen Wörterbuch korrigiert, Zeiten, Portionen und Überschriften auf Englisch erkannt; Bruchzeichen (⅓ ⅔ ¼ ¾ ⅛) auf Fotos sicherer gelesen; O,5 und 135 mI berichtigt.
 - v124 (5.0): Beim Scrollen scheint auf dem iPhone kein Inhalt mehr hinter der Uhr durch.
 - v125 (5.0): Der Kochmodus teilt lange Schritte an Satzenden in kürzere, der gespeicherte Text bleibt unverändert.
+- v126 (5.0): Rezepte lassen sich als verschlüsseltes Paket mit Passwort weitergeben.
